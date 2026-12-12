@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="PRANSETU(android)/docs/assets/pransetu_logo.png" width="140" height="140" alt="PRANSETU Logo" style="border-radius: 20px;" />
+  <img src="docs/assets/pransetu_logo.png" width="140" height="140" alt="PRANSETU Logo" style="border-radius: 20px;" />
 </p>
 
 <h1 align="center">PRANSETU &nbsp;(ପ୍ରାଣସେତୁ)</h1>
@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://pransetu-v1.vercel.app/"><strong>Open live EOC dashboard</strong></a>
   &nbsp;·&nbsp;
-  <a href="PRANSETU(android)/apk/PRANSETU-latest.apk">Download Android APK</a>
+  <a href="apk/PRANSETU-latest.apk">Download Android APK</a>
   &nbsp;·&nbsp;
   <a href="#2-system-architecture">Explore the architecture</a>
 </p>
@@ -449,81 +449,12 @@ PRANSETU is designed for India's linguistic diversity from the ground up.
 
 ## 9. Repository Structure
 
-```
-PRANSETU-SIH'26/
-│
-├── PRANSETU(android)/                    # Android Citizen Application
-│   ├── android/PRANSETU/app/src/
-│   │   └── main/java/com/pransetu/app/
-│   │       ├── core/
-│   │       │   ├── auth/                 # Firebase Phone Auth manager
-│   │       │   ├── network/
-│   │       │   │   ├── nearby/           # Google Nearby Connections mesh engine
-│   │       │   │   ├── sync/             # Offline queue drain service
-│   │       │   │   └── supabase/         # Supabase Kotlin client
-│   │       │   ├── sos/                  # SOS repository & canonical data model
-│   │       │   ├── data/                 # Room DB, UserProfileStore (DataStore)
-│   │       │   ├── relay/                # TTL packet relay engine
-│   │       │   ├── sensor/               # Barometric pressure sensor
-│   │       │   ├── location/             # GPS location provider & observer
-│   │       │   ├── battery/              # Battery monitor (Flow)
-│   │       │   ├── dispatch/             # Shelter compass HUD & azimuth
-│   │       │   ├── localization/         # Language preference store
-│   │       │   └── tts/                  # Text-to-speech service
-│   │       ├── feature/
-│   │       │   ├── home/                 # HomeViewModel, HomeUiState, SOS UI
-│   │       │   └── onboarding/           # OnboardingContract, phone auth flow
-│   │       ├── navigation/               # Navigation graph (Compose)
-│   │       └── ui/                       # Material 3 design tokens
-│   ├── apk/                              # Pre-built APK artefacts
-│   ├── docs/assets/                      # Logos and architecture diagrams
-│   ├── AGENTS.md                         # AI-agent engineering rules
-│   ├── CONTRIBUTING.md
-│   ├── SECURITY.md
-│   └── README.md                         # Android-specific documentation
-│
-└── PRANSETU(web)/                        # Web EOC Dashboard + Backend
-    ├── src/
-    │   ├── components/
-    │   │   ├── CommandCenter.tsx          # KPI engine, triage gauge, event bus
-    │   │   ├── MissionMap.tsx             # Full-canvas GIS mission map
-    │   │   ├── SOSLogs.tsx                # SOS audit stream & CSV export
-    │   │   ├── VoiceCampaigns.tsx         # IVR campaign management
-    │   │   ├── Resources.tsx              # Shelter & fleet logistics
-    │   │   ├── Support.tsx                # SOPs, contacts, diagnostics
-    │   │   ├── map/                       # InteractiveEOCMap, layer controllers
-    │   │   ├── modules/
-    │   │   │   ├── AIRouteInspector.tsx   # GNN route viability analyser
-    │   │   │   ├── DisasterDominoEffect.tsx # Cascade risk modeller
-    │   │   │   ├── LiveWeatherWidget.tsx  # Environmental radar
-    │   │   │   └── RegisteredCitizensWidget.tsx
-    │   │   ├── dispatch/                  # RescueDispatchModal
-    │   │   ├── alerts/                    # State emergency alert system
-    │   │   └── voice/                     # IVR response UI components
-    │   ├── context/
-    │   │   └── EOCContext.tsx             # Global EOC state (signals, campaigns)
-    │   ├── services/
-    │   │   └── api.ts                     # apiFetch(), isBackendOffline(), back-off
-    │   └── types/                         # TypeScript domain types
-    │
-    └── backend/
-        ├── app/
-        │   ├── api/
-        │   │   ├── sos.py                 # SOS ingestion & acknowledgement
-        │   │   ├── command_center.py      # KPI aggregation endpoint
-        │   │   ├── voice_campaigns.py     # IVR broadcast & webhook handler
-        │   │   ├── citizens.py            # Registered citizen registry
-        │   │   ├── shelters.py            # Shelter network telemetry
-        │   │   └── resources.py           # Fleet resource management
-        │   ├── core/
-        │   │   ├── db.py                  # Supabase client dependency injection
-        │   │   ├── security.py            # JWT validation, require_permissions()
-        │   │   └── rbac.py                # Permission enum
-        │   └── services/
-        │       └── exotel_provider.py     # IVR telephony abstraction layer
-        ├── tests/                         # pytest async integration tests
-        └── requirements.txt
-```
+| Location | Contents |
+|---|---|
+| [`android/PRANSETU/`](android/PRANSETU/) | Kotlin citizen app, offline SOS storage, and nearby-device relay |
+| [`apk/`](apk/) | Android builds available for download |
+| [`backend/`](backend/) | FastAPI backend files and SQL schema |
+| [Web dashboard repository](https://github.com/MDWASIULLAH/pransetu) | React operator dashboard and Supabase migrations |
 
 ---
 
@@ -536,7 +467,7 @@ PRANSETU-SIH'26/
 ```bash
 # Clone the repository
 git clone https://github.com/nirmalya-ghosh/PRANSETU-sih-26.git
-cd "PRANSETU-SIH'26/PRANSETU(android)"
+cd PRANSETU-sih-26
 
 # Configure local properties
 echo "sdk.dir=/path/to/android/sdk" > android/PRANSETU/local.properties
@@ -560,7 +491,8 @@ cd android/PRANSETU
 **Prerequisites:** Node.js ≥ 20 · npm ≥ 10
 
 ```bash
-cd "PRANSETU(web)"
+git clone https://github.com/MDWASIULLAH/pransetu.git
+cd pransetu
 
 # Install dependencies
 npm install
@@ -590,7 +522,7 @@ npm run build
 **Prerequisites:** Python 3.12 · pip · (optional) PostgreSQL with PostGIS extension for local development
 
 ```bash
-cd "PRANSETU(web)/backend"
+cd backend
 
 # Create and activate virtual environment
 python -m venv venv
@@ -632,7 +564,7 @@ pytest tests/ -v
 | **Build (Android)** | Gradle CI workflow | Tag push |
 | **APK Artefact** | GitHub Actions upload | Signed release tag |
 
-Vercel configuration is defined in `PRANSETU(web)/vercel.json`. All SPA routes are rewritten to `index.html` to support client-side routing.
+Vercel configuration is defined in the [web project’s Vercel configuration](https://github.com/MDWASIULLAH/pransetu/blob/main/vercel.json). All SPA routes are rewritten to `index.html` to support client-side routing.
 
 ---
 
@@ -657,7 +589,7 @@ Plan → Implement → Build → Test → Review → Physical Validation → Com
 ## 13. License
 
 Developed for **Smart India Hackathon (SIH) 2026** — Disaster Management Initiative.  
-See [LICENSE](PRANSETU(android)/LICENSE) for terms.
+See [LICENSE](LICENSE) for terms.
 
 ---
 
