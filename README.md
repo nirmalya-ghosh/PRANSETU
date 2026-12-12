@@ -5,21 +5,21 @@
 <h1 align="center">PRANSETU &nbsp;(ପ୍ରାଣସେତୁ)</h1>
 
 <p align="center">
-  <strong>Resilient Emergency Communication &amp; Zero-Cellular Disaster Mesh Network</strong><br/>
-  <em>Bridging every life to help — even when every network fails.</em>
+  <strong>Offline-first emergency communication for Odisha</strong>
 </p>
 
 <p align="center">
-  <a href="PRANSETU(android)/apk/PRANSETU-latest.apk">
-    <img src="https://img.shields.io/badge/Download-Android%20APK%20v1.0-brightgreen?style=for-the-badge&logo=android&logoColor=white" alt="Download APK" />
-  </a>
-  &nbsp;
-  <img src="https://img.shields.io/badge/Platform-Android%20%7C%20Web%20EOC-blue?style=for-the-badge&logo=react" alt="Platform" />
-  &nbsp;
-  <img src="https://img.shields.io/badge/Built%20For-SIH%202026-orange?style=for-the-badge" alt="SIH 2026" />
-  &nbsp;
-  <img src="https://img.shields.io/badge/Backend-FastAPI%20%2B%20Supabase-purple?style=for-the-badge&logo=fastapi" alt="Backend" />
+  <a href="https://pransetu-v1.vercel.app/"><strong>Open live EOC dashboard</strong></a>
+  &nbsp;·&nbsp;
+  <a href="PRANSETU(android)/apk/PRANSETU-latest.apk">Download Android APK</a>
+  &nbsp;·&nbsp;
+  <a href="#2-system-architecture">Explore the architecture</a>
 </p>
+
+<p align="center">Smart India Hackathon 2026 · Android · React · FastAPI · Supabase</p>
+
+PRANSETU connects a citizen’s SOS to an emergency operations centre during connectivity disruptions. The Android app saves SOS requests locally and can relay them through nearby devices. When a connected gateway reaches the backend, operators can review incoming signals, the citizen’s message, and response status in the web dashboard.
+
 
 ---
 
@@ -58,17 +58,16 @@
 
 ## 1. Overview
 
-**PRANSETU** *(ପ୍ରାଣସେତୁ — "Bridge of Life")* is an Odisha-first, India-scalable, full-stack disaster management platform engineered to maintain citizen-to-government emergency communication even under complete cellular and internet blackout conditions.
+**PRANSETU** *(ପ୍ରାଣସେତୁ, “Bridge of Life”)* is an Odisha-first disaster response project that connects citizen reporting with operator coordination.
 
-The system is composed of three tightly integrated subsystems:
+| Component | What it does |
+|---|---|
+| **Android citizen app** | Creates and stores SOS records offline, relays them via nearby devices, and supports family check-ins and shelter navigation. |
+| **Web emergency operations centre (EOC)** | Displays incoming signals, citizen messages, and incident status alongside a GIS map and response tools. |
+| **FastAPI and Supabase** | Handle SOS ingestion, geospatial data, role-based access, and updates to the dashboard. |
 
-| Subsystem | Role | Primary Users |
-|---|---|---|
-| **Android Citizen App** | SOS dispatch, family check-in, offline mesh relay, shelter navigation | Citizens, field responders |
-| **Web EOC Dashboard** | Real-time situational awareness, resource command, AI triage, IVR coordination | Duty officers, OSDMA, NDRF |
-| **FastAPI Backend** | SOS ingestion, geospatial indexing, IVR webhook, RBAC, event streaming | Services-to-services |
+Each SOS has a stable ID across storage, relay, and retries. The workflow distinguishes local storage, server receipt, and operator acknowledgment so citizens and responders can track the same request. The mesh can forward an SOS locally during an outage. Delivery to the EOC requires a connected gateway.
 
-The platform has been designed around a **resilience-first** engineering principle: every critical feature degrades gracefully and continues to function across zero-connectivity, partial-connectivity, and fully-online operational modes.
 
 ---
 
