@@ -195,7 +195,7 @@ fun SettingsScreenContent(
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
-                                text = "ODISHA-FIRST • INDIA-SCALABLE",
+                                text = "ONE NATION · ONE SAFETY NETWORK",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White,
