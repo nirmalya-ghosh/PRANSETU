@@ -1,14 +1,69 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Download, QrCode, Smartphone, X, ChevronDown } from 'lucide-react';
 
-const FALLBACK_URL = 'https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk';
+export interface ApkManifest {
+  versionName: string;
+  versionCode: number;
+  releaseTag: string;
+  downloadUrl: string;
+  qrImage: string;
+  sizeBytes: number;
+  sizeLabel: string;
+  sha256: string;
+  minApi: number;
+  updatedAt: string;
+}
+
+export const PERMANENT_APK_URL =
+  'https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk';
+export const PERMANENT_QR_IMAGE = '/assets/pransetu-latest-qr.png';
+
+const DEFAULT_MANIFEST: ApkManifest = {
+  versionName: '1.3.0-dev',
+  versionCode: 5,
+  releaseTag: 'v1.3.0-dev.20261219',
+  downloadUrl: PERMANENT_APK_URL,
+  qrImage: PERMANENT_QR_IMAGE,
+  sizeBytes: 46442294,
+  sizeLabel: '44.3 MB',
+  sha256: '5DE47D43666022FD1E5A8E5666CCC9A9CBCCB81286566697B2E83059F6DD1B4E',
+  minApi: 24,
+  updatedAt: '2026-12-19T00:08:00+05:30',
+};
+
+export function useApkManifest(): ApkManifest {
+  const [manifest, setManifest] = useState<ApkManifest>(DEFAULT_MANIFEST);
+
+  useEffect(() => {
+    let active = true;
+    fetch(`/assets/apk-manifest.json?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && data && typeof data.versionName === 'string') {
+          setManifest({
+            ...DEFAULT_MANIFEST,
+            ...data,
+            downloadUrl: PERMANENT_APK_URL,
+            qrImage: PERMANENT_QR_IMAGE,
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return manifest;
+}
 
 export const ApkQrCode: React.FC<{ collapsed?: boolean }> = ({ collapsed = false }) => {
   const [expanded, setExpanded] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const manifest = useApkManifest();
 
-  const apkUrl = FALLBACK_URL;
-  const qrImageUrl = '/assets/pransetu-1.2.0.png';
+  const apkUrl = manifest.downloadUrl;
+  const qrImageUrl = manifest.qrImage;
 
   if (collapsed) {
     return (
@@ -17,7 +72,7 @@ export const ApkQrCode: React.FC<{ collapsed?: boolean }> = ({ collapsed = false
           type="button"
           onClick={() => setModalOpen(true)}
           className="w-full flex items-center justify-center py-2.5 rounded-xl text-on-surface-variant hover:text-primary hover:bg-primary/10 transition-colors cursor-pointer"
-          title="Download PRANSETU Android APK (QR Code)"
+          title={`Download PRANSETU Android APK v${manifest.versionName} (QR Code)`}
         >
           <QrCode className="w-4 h-4" />
         </button>
@@ -29,7 +84,9 @@ export const ApkQrCode: React.FC<{ collapsed?: boolean }> = ({ collapsed = false
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Smartphone className="w-4 h-4 text-secondary" />
-                  <span className="text-xs font-bold text-on-surface uppercase tracking-wider">PRANSETU Android APK</span>
+                  <span className="text-xs font-bold text-on-surface uppercase tracking-wider">
+                    PRANSETU v{manifest.versionName}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -39,16 +96,19 @@ export const ApkQrCode: React.FC<{ collapsed?: boolean }> = ({ collapsed = false
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="flex justify-center p-3 rounded-xl bg-surface-container-lowest border border-outline-variant">
-                <img src={qrImageUrl} alt="Scan to download PRANSETU APK" className="w-44 h-44 rounded-lg" />
+              <div className="flex justify-center p-3 rounded-xl bg-white border border-outline-variant">
+                <img src={qrImageUrl} alt={`Scan to download PRANSETU Android v${manifest.versionName}`} className="w-44 h-44 rounded-lg" />
               </div>
+              <p className="text-[11px] text-center text-on-surface-variant">
+                Always links to the latest Android build ({manifest.sizeLabel})
+              </p>
               <a
                 href={apkUrl}
-                download="PRANSETU.apk"
+                download="PRANSETU-latest.apk"
                 className="w-full py-2.5 rounded-xl bg-secondary/15 hover:bg-secondary/25 border border-secondary/35 text-secondary text-xs font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 <Download className="w-4 h-4" />
-                Download APK Directly
+                Download Latest APK ({manifest.sizeLabel})
               </a>
             </div>
           </div>
@@ -70,7 +130,7 @@ export const ApkQrCode: React.FC<{ collapsed?: boolean }> = ({ collapsed = false
       >
         <span className="flex items-center gap-2">
           <QrCode className="w-4 h-4 text-primary" />
-          <span>Citizen Android APK</span>
+          <span>Citizen APK v{manifest.versionName}</span>
         </span>
         <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
       </button>
@@ -82,20 +142,20 @@ export const ApkQrCode: React.FC<{ collapsed?: boolean }> = ({ collapsed = false
       >
         <div className="rounded-xl border border-outline-variant bg-surface-container-lowest/80 p-3 space-y-2.5">
           <div className="flex justify-center">
-            <div className="relative rounded-xl overflow-hidden bg-[#0b1120] p-2 border border-outline-variant">
-              <img src={qrImageUrl} alt="Scan to download PRANSETU APK" className="w-[136px] h-[136px] rounded" loading="eager" />
+            <div className="relative rounded-xl overflow-hidden bg-white p-2 border border-outline-variant">
+              <img src={qrImageUrl} alt={`Scan to download PRANSETU Android v${manifest.versionName}`} className="w-[136px] h-[136px] rounded" loading="eager" />
             </div>
           </div>
           <p className="text-[10px] text-center text-on-surface-variant">
-            Scan QR or download offline-mesh Android build
+            Permanent QR — always serves latest build (v{manifest.versionName})
           </p>
           <a
             href={apkUrl}
-            download="PRANSETU.apk"
+            download="PRANSETU-latest.apk"
             className="w-full py-2 rounded-lg bg-secondary/15 hover:bg-secondary/25 border border-secondary/35 text-secondary text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors"
           >
             <Download className="w-3.5 h-3.5" />
-            Download APK (27 MB)
+            Download APK ({manifest.sizeLabel})
           </a>
         </div>
       </div>

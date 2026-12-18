@@ -1,6 +1,6 @@
 # PRANSETU command centre
 
-This folder in [nirmalya-ghosh/PRANSETU](https://github.com/nirmalya-ghosh/PRANSETU) is the website deployment root. [Website](https://pransetu-command.vercel.app) · [Android release](https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk)
+This folder in [nirmalya-ghosh/PRANSETU](https://github.com/nirmalya-ghosh/PRANSETU) is the website deployment root. [Website](https://pransetu-command.vercel.app) · [Latest Android APK](https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk)
 
 ## Deployment and identity
 

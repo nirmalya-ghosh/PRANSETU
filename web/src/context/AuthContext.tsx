@@ -1,5 +1,6 @@
 import { ShieldCheck, Mail, Eye, EyeOff, ArrowRight, Download, RadioTower } from 'lucide-react';
 import { useOperatorAccess, Waiting } from './OperatorAccess';
+import { useApkManifest } from '../components/layout/ApkQrCode';
 import { supabase } from '../lib/supabase';
 import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -44,6 +45,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const {session,grant,ready,check,logout}=useOperatorAccess()
+  const apk = useApkManifest()
   const [notice, setNotice] = useState('');
   const [link,setLink] = useState(true);
   const [visible,setVisible] = useState(false);
@@ -104,9 +106,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           <p className="mt-2">Verify your email, then request access. The owner reviews each request. Your dashboard opens automatically after approval.</p>
         </details>
       </section>
-      <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk" className="md:col-span-2 flex items-center gap-4 bg-slate-50 p-5 sm:px-10 border-t border-slate-200">
-        <img src="/assets/pransetu-1.2.0.png" width="100" height="100" alt="Android download QR"/>
-        <span className="text-sm text-slate-600"><strong className="flex items-center gap-2 mb-1 text-blue-700"><Download size={17}/>Download Android app</strong>Version 1.2.0 · Evaluation only</span>
+      <a href={apk.downloadUrl} className="md:col-span-2 flex items-center gap-4 bg-slate-50 p-5 sm:px-10 border-t border-slate-200">
+        <img src={apk.qrImage} width="100" height="100" alt="Scan to download latest PRANSETU Android APK"/>
+        <span className="text-sm text-slate-600"><strong className="flex items-center gap-2 mb-1 text-blue-700"><Download size={17}/>Download Android app</strong>Version {apk.versionName} · {apk.sizeLabel} · Always latest release</span>
       </a>
     </div>
   </main>;

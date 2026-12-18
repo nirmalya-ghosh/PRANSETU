@@ -7,7 +7,7 @@
 <p align="center">An offline-first Android app and emergency command centre for India</p>
 
 <p align="center">
-  <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk"><strong>Download Android 1.2.0</strong></a>
+  <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk"><strong>Download Latest Android (1.3.0-dev)</strong></a>
   &nbsp; · &nbsp; <a href="https://pransetu-command.vercel.app/"><strong>Operator sign-in</strong></a>
   &nbsp; · &nbsp; <a href="#how-an-sos-travels">Follow an SOS</a>
   &nbsp; · &nbsp; <a href="https://github.com/nirmalya-ghosh/PRANSETU/blob/feature/nationwide-jurisdictions/NATIONAL.md">Nationwide test report</a>
@@ -92,7 +92,7 @@ See [location validation tests](web/scripts/verifiedFix.test.mjs), [incident map
 
 Open the [operator portal](https://pransetu-command.vercel.app/) and verify your email in the same desktop browser profile. In this branch the verified owner opens the dashboard automatically. Everyone else requests access and waits for approval. Compare the request reference with the owner without sharing the email link. Only the owner can approve, decline or revoke an operator.
 
-See [owner approval rollout](web/README.md#owner-approval-rollout) for the required server migration and client compatibility checks. This workflow is pending production activation.
+See [owner approval rollout](web/README.md#owner-approval-rollout) for the required server migration and client compatibility checks. The owner approval RPCs (`command_role`, `command_access`, `command_queue`, `command_decide`) and `weather_warnings` are activated on Supabase while keeping `sos_events` / `realtime_events` SELECT/INSERT compatible with existing Android clients.
 
 ## Weather warnings and nationwide routing
 
@@ -115,14 +115,14 @@ The proposed rule requires severity 4 or 5 and five to seven consecutive severe 
 ## Android evaluation build
 
 <p align="center">
-  <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk"><img src="web/public/assets/pransetu-1.2.0.png" width="172" height="172" alt="Scan to download the Android 1.2.0 evaluation APK"></a>
+  <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk"><img src="web/public/assets/pransetu-latest-qr.png" width="172" height="172" alt="Scan to download the latest PRANSETU Android APK"></a>
 </p>
 
-**[Download Android 1.2.0](https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk)** · Minimum Android API 24 · Debug signed
+**[Download Latest Android (1.3.0-dev · 44.3 MB)](https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk)** · Minimum Android API 24 · Debug signed
 
-SHA-256 `D22BEC6A6D2B17CC2DCDE3696204130EE35E805A8B70B96FA7FC72485FF428B0`
+SHA-256 `5DE47D43666022FD1E5A8E5666CCC9A9CBCCB81286566697B2E83059F6DD1B4E`
 
-The QR code and download link target the same release. The nationwide APK depends on additional server functions and is excluded from this public download.
+This permanent QR code and download URL always redirect to the newest published GitHub Release (`PRANSETU-latest.apk`). GitHub Actions automatically rebuilds and updates the latest release and `web/public/assets/apk-manifest.json` whenever `android/` changes on `main`.
 
 ## Run the project
 

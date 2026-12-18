@@ -14,6 +14,20 @@ export function useOperatorAccess(){
     localStorage.removeItem('pransetu_cached_citizens')
     localStorage.removeItem('access_token')
     let identity:string|undefined
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('pransetu-auth') : null
+    const syncFromStorage = () => {
+      void supabase.auth.getSession().then(({data}) => {
+        const next = data.session
+        if (next?.user.id !== identity) {
+          identity = next?.user.id
+          generation.current++
+          setGrant({status:'checking'})
+          retry(n=>n+1)
+        }
+        setSession(next)
+        setReady(true)
+      })
+    }
     const {data}=supabase.auth.onAuthStateChange((event,next)=>{
       if(event==='SIGNED_OUT'||next?.user.id!==identity){
         identity=next?.user.id
@@ -23,8 +37,23 @@ export function useOperatorAccess(){
       }
       setSession(next)
       setReady(true)
+      if (event==='SIGNED_IN' || event==='TOKEN_REFRESHED' || event==='SIGNED_OUT') {
+        try { channel?.postMessage({event}) } catch {}
+      }
     })
-    return ()=>{generation.current++;data.subscription.unsubscribe()}
+    const onStorage = (e: StorageEvent) => {
+      if (!e.key || e.key.includes('auth-token')) syncFromStorage()
+    }
+    const onBroadcast = () => syncFromStorage()
+    window.addEventListener('storage', onStorage)
+    channel?.addEventListener('message', onBroadcast)
+    return ()=>{
+      generation.current++
+      window.removeEventListener('storage', onStorage)
+      channel?.removeEventListener('message', onBroadcast)
+      channel?.close()
+      data.subscription.unsubscribe()
+    }
   },[])
   const check=useCallback(async(request=false)=>{
     if(!session)return

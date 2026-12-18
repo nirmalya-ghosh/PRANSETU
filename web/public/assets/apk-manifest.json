@@ -1,0 +1,12 @@
+{
+  "versionName": "1.3.0-dev",
+  "versionCode": 5,
+  "releaseTag": "v1.3.0-dev.20261219",
+  "downloadUrl": "https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk",
+  "qrImage": "/assets/pransetu-latest-qr.png",
+  "sizeBytes": 46442294,
+  "sizeLabel": "44.3 MB",
+  "sha256": "5DE47D43666022FD1E5A8E5666CCC9A9CBCCB81286566697B2E83059F6DD1B4E",
+  "minApi": 24,
+  "updatedAt": "2026-12-19T00:08:00+05:30"
+}
