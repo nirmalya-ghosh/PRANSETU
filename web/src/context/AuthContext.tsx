@@ -1,5 +1,5 @@
 import { ShieldCheck, Mail, Eye, EyeOff, ArrowRight, Download, RadioTower } from 'lucide-react';
-import { useEffect } from 'react';
+import { useOperatorAccess, Waiting } from './OperatorAccess';
 import { supabase } from '../lib/supabase';
 import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -43,33 +43,16 @@ const rolePermissions: Record<Role, Permission[]> = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const {session,grant,ready,check,logout}=useOperatorAccess()
   const [notice, setNotice] = useState('');
-  const [link,setLink] = useState(false);
+  const [link,setLink] = useState(true);
   const [visible,setVisible] = useState(false);
   const [sent,setSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    localStorage.removeItem('pransetu_cached_citizens');
-    localStorage.removeItem('access_token');
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      const identity = session?.user;
-      const role = identity?.app_metadata?.pransetu_role as Role;
-      if (!identity || !['SUPER_ADMIN','EOC_OPERATOR','RESCUE_COORDINATOR'].includes(role)) {
-        setUser(null);
-        if (identity) setNotice('Signed in, but this account has no operator role. Ask your PRANSETU administrator to grant access, then sign in again.');
-        return;
-      }
-      setNotice('');
-      setUser({ id: identity.id, email: identity.email || '', name: identity.email || 'Operator',
-        role, permissions: rolePermissions[role] });
-    });
-    return () => data.subscription.unsubscribe();
-  }, []);
-  const logout = () => {
-    setUser(null);
-    void supabase.auth.signOut({ scope: 'local' });
-  };
+  if(!ready)return <main className="grid min-h-dvh place-items-center">Checking your session…</main>
+  if(session&&(!grant.role||grant.status!=='approved'))return <Waiting account={session.user.id} email={session.user.email} status={grant.status} check={check} logout={logout}/>
+  const role=grant.role
+  const user:User|null=session&&role?{id:session.user.id,email:session.user.email||'',name:session.user.email||'Operator',role,permissions:rolePermissions[role]}:null
   if (!user) return <main className="min-h-dvh grid place-items-center bg-[#06142b] text-slate-900 p-4 sm:p-8" style={{backgroundImage:'radial-gradient(ellipse at top left,#103e66,transparent 65%)'}}>
     <div className="grid md:grid-cols-2 max-w-4xl w-full rounded-3xl overflow-hidden shadow-2xl border border-white/15">
       <section className="bg-[#0b2545] text-white p-6 sm:p-10 flex flex-col justify-between gap-8">
@@ -83,7 +66,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       </section>
       <section className="bg-white p-6 sm:p-10">
         <h2 className="font-bold text-2xl">Operator sign-in</h2>
-        <p className="text-sm text-slate-600 mt-2">Use the email assigned by your command centre.</p>
+        <p className="text-sm text-slate-600 mt-2">Use your verified email for access or to request approval.</p>
         <form className="grid gap-4 mt-6" onSubmit={async e=>{
           e.preventDefault()
           if(busy)return
@@ -91,8 +74,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           const email=String(form.get('email')).trim()
           setBusy(true); setNotice(''); setSent(false)
           try {
+            const readiness=await supabase.rpc('command_role')
+            if(readiness.error){
+              setNotice('The owner approval service is unavailable. Please try again later.')
+              return
+            }
             const {error}=link
-              ? await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+'/'}})
+              ? await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:window.location.origin+'/'}})
               : await supabase.auth.signInWithPassword({email,password:String(form.get('password'))})
             if(error) setNotice(error.status===429?'Too many attempts. Please wait before trying again.':link?'Unable to send a link. Check your operator email or contact your administrator.':'Sign-in failed. Check your details or try an email link.')
             else if(link)setSent(true)
@@ -108,12 +96,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               <button type="button" aria-label={visible?'Hide password':'Show password'} className="absolute right-0 inset-y-0 px-3 text-slate-600 cursor-pointer" onClick={()=>setVisible(!visible)}>{visible?<EyeOff size={19}/>:<Eye size={19}/>}</button>
             </div></div>}
           {notice&&<p role="alert" className="text-red-800 text-sm">{notice}</p>}
-          {sent&&<p role="status" className="text-emerald-800 text-sm">Check your inbox and spam folder. Open the sign-in link on this device.</p>}
+          {sent&&<p role="status" className="text-emerald-800 text-sm">Check your inbox and spam folder. Open the verification link in this desktop browser. Leave this tab open for automatic sign-in.</p>}
           <button disabled={busy} className="bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white p-3 rounded-lg flex justify-center items-center gap-2 font-medium cursor-pointer">{busy?'Please wait…':link?'Send sign-in link':'Sign in'}<ArrowRight size={18}/></button>
           <button type="button" disabled={busy} className="text-blue-700 flex justify-center items-center gap-2 text-sm font-medium cursor-pointer" onClick={()=>{setLink(!link);setNotice('');setSent(false);setVisible(false)}}><Mail size={16}/>{link?'Use password instead':'Sign in with an email link'}</button>
         </form>
         <details className="text-sm mt-5 text-slate-700"><summary className="cursor-pointer font-semibold">First time here?</summary>
-          <p className="mt-2">Ask your administrator to invite your email and assign a command centre role. Accept the invitation, then return here. An email link works only for an existing account.</p>
+          <p className="mt-2">Verify your email, then request access. The owner reviews each request. Your dashboard opens automatically after approval.</p>
         </details>
       </section>
       <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk" className="md:col-span-2 flex items-center gap-4 bg-slate-50 p-5 sm:px-10 border-t border-slate-200">

@@ -90,9 +90,9 @@ See [location validation tests](web/scripts/verifiedFix.test.mjs), [incident map
 
 ### Command centre access
 
-Open the [operator portal](https://pransetu-command.vercel.app/) and use the assigned email and password or request an email sign-in link. The link works only for an existing account. Citizen phone registration does not grant operator access.
+Open the [operator portal](https://pransetu-command.vercel.app/) and verify your email in the same desktop browser profile. In this branch the verified owner opens the dashboard automatically. Everyone else requests access and waits for approval. Compare the request reference with the owner without sharing the email link. Only the owner can approve, decline or revoke an operator.
 
-Administrators provision named Supabase Auth accounts and assign `app_metadata.pransetu_role` on the server. The portal accepts `EOC_OPERATOR`, `RESCUE_COORDINATOR` and `SUPER_ADMIN`. A valid login without a supported role cannot enter the dashboard. Database permissions require separate verification.
+See [owner approval rollout](web/README.md#owner-approval-rollout) for the required server migration and client compatibility checks. This workflow is pending production activation.
 
 ## Weather warnings and nationwide routing
 

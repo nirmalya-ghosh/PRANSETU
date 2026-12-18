@@ -16,8 +16,8 @@ export default async function handler(req: any, res: any) {
   const url = process.env.VITE_SUPABASE_URL;
   const apikey = process.env.VITE_SUPABASE_ANON_KEY;
   if (!url || !apikey) return res.status(503).json({error:'Operator verification unavailable'});
-  const verified = await fetch(url + '/auth/v1/user', {headers: {apikey, Authorization: bearer}});
-  if (!verified.ok || (await verified.json()).app_metadata?.pransetu_role !== 'SUPER_ADMIN')
+  const verified = await fetch(url + '/rest/v1/rpc/command_role', {method:'POST',headers: {apikey, Authorization: bearer}});
+  if (!verified.ok || (await verified.json()) !== 'SUPER_ADMIN')
     return res.status(403).end();
   const {EXOTEL_ACCOUNT_SID:accountSid,EXOTEL_API_KEY:apiKey,EXOTEL_API_TOKEN:apiToken,
     EXOTEL_EXOPHONE:callerId,EXOTEL_APP_ID:appId} = process.env;

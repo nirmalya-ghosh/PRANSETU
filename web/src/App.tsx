@@ -1,3 +1,4 @@
+import {OwnerPanel} from './context/OperatorAccess';
 import { useState, useEffect } from 'react';
 import { UnifiedLayout } from './components/layout/UnifiedLayout';
 import { CommandCenter } from './components/CommandCenter';
@@ -16,7 +17,7 @@ import { GlobalSirenManager } from './components/common/GlobalSirenManager';
 import { EmergencyBroadcast } from './components/modules/EmergencyBroadcast';
 
 export default function App() {
-  const { logout } = useAuth();
+  const { logout,user } = useAuth();
 
   const getHashNav = () => {
     const hash = window.location.hash.replace('#', '');
@@ -76,6 +77,7 @@ export default function App() {
     >
       <GlobalSirenManager />
       <div key={activeNav} className="flex-1 flex flex-col animate-fade-in">
+        {user?.role==='SUPER_ADMIN'&&<OwnerPanel/>}
         {renderActiveModule()}
       </div>
     </UnifiedLayout>
