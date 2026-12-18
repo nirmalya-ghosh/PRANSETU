@@ -1,11 +1,18 @@
-export type Role = 
+export type Role =
   | 'SUPER_ADMIN'
+  | 'NATIONAL_COORDINATOR'
+  | 'STATE_ADMIN'
+  | 'DISTRICT_ADMIN'
+  | 'MUNICIPAL_OPERATOR'
+  | 'EMERGENCY_RESPONDER'
   | 'DISASTER_MANAGEMENT_OFFICER'
   | 'EOC_OPERATOR'
   | 'RESCUE_COORDINATOR'
   | 'OBSERVER';
 
-export type Permission = 
+export type ScopeLevel = 'INDIA' | 'STATE' | 'DISTRICT' | 'MUNICIPAL' | 'INCIDENT';
+
+export type Permission =
   // SOS
   | 'sos.view'
   | 'sos.acknowledge'
@@ -36,4 +43,11 @@ export interface User {
   email: string;
   role: Role;
   permissions: Permission[];
+  sentinelId?: string;
+  scopeLevel?: ScopeLevel;
+  stateName?: string | null;
+  districtName?: string | null;
+  municipalityName?: string | null;
+  validUntil?: string | null;
+  isFounder?: boolean;
 }
