@@ -59,11 +59,33 @@ export function DesktopWaitingScreen({ tx, onCancel, onAuthenticated }: DesktopW
           exchangingRef.current = true;
           setStatusText('Identity verified! Establishing secure desktop session…');
 
-          const res = await fetch('/api/psap/exchange', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ txId: tx.txId, desktopSecret: tx.desktopSecret }),
-          });
+          const supabaseUrl = (
+            (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ||
+            'https://jdgypmmixkzamzcqdewk.supabase.co'
+          ).replace(/\/$/, '');
+          const anonKey =
+            (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpkZ3lwbW1peGt6YW16Y3FkZXdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczMjc5NTQsImV4cCI6MjEwMjkwMzk1NH0.M_BS1bOQZ_PxblmX7zY5RJeyU6FB8kmISymHvfMityI';
+
+          const reqBody = JSON.stringify({ txId: tx.txId, desktopSecret: tx.desktopSecret });
+          let res: Response | null = null;
+          try {
+            const efRes = await fetch(`${supabaseUrl}/functions/v1/psap-exchange`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', apikey: anonKey },
+              body: reqBody,
+            });
+            if (efRes.status !== 404) res = efRes;
+          } catch {
+            // Edge Function not yet deployed or blocked — try Vercel API route fallback
+          }
+          if (!res) {
+            res = await fetch('/api/psap/exchange', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: reqBody,
+            });
+          }
           const payload = await res.json().catch(() => ({}));
           if (!res.ok || !payload?.tokenHash) {
             exchangingRef.current = false;
