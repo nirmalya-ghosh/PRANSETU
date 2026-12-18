@@ -480,8 +480,8 @@ PRANSETU is designed for India's linguistic diversity from the ground up.
 
 ```bash
 # Clone the repository
-git clone https://github.com/nirmalya-ghosh/PRANSETU-sih-26.git
-cd PRANSETU-sih-26
+git clone https://github.com/nirmalya-ghosh/PRANSETU.git
+cd PRANSETU
 
 # Configure local properties
 echo "sdk.dir=/path/to/android/sdk" > android/PRANSETU/local.properties

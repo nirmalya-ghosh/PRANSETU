@@ -1,3 +1,4 @@
+/// <reference types="node" />
 export default async function handler(req: any, res: any) {
   // CORS Headers
   res.setHeader('Access-Control-Allow-Credentials', 'true');
