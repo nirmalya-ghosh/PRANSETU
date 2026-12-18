@@ -1,6 +1,10 @@
 ﻿package com.pransetu.app
 
 import androidx.compose.foundation.*
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.*
 import androidx.compose.material.icons.Icons
@@ -54,7 +58,9 @@ import java.text.DateFormat
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(label(R.string.ps_kit), style = MaterialTheme.typography.titleLarge)
                 Text("${mask.countOneBits()} / ${kit.size}", style = MaterialTheme.typography.headlineMedium)
-                LinearProgressIndicator(progress = { mask.countOneBits().toFloat() / kit.size }, modifier = Modifier.fillMaxWidth())
+                val progress = animateFloatAsState(mask.countOneBits().toFloat() / kit.size,
+                    tween(260), label = "Preparedness progress")
+                LinearProgressIndicator(progress = { progress.value }, modifier = Modifier.fillMaxWidth())
             }
         }
         Surface(shape = RoundedCornerShape(18.dp)) {
@@ -62,7 +68,10 @@ import java.text.DateFormat
                 kit.forEachIndexed { index, key ->
                     val bit = 1 shl index
                     val toggle = { mask = mask xor bit; store.edit().putInt("kit_v1",mask).apply() }
-                    Row(Modifier.fillMaxWidth().clickable { toggle() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val tint by animateColorAsState(
+                        if (mask and bit != 0) MaterialTheme.colorScheme.primary.copy(alpha = 0.09f)
+                        else Color.Transparent, tween(160), label = "Packed item")
+                    Row(Modifier.fillMaxWidth().background(tint).clickable { toggle() }.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(mask and bit != 0, null)
                         Spacer(Modifier.width(14.dp))
                         Text(label(key))
@@ -162,8 +171,8 @@ import java.text.DateFormat
                 Card(onClick = {
                     open = if (open == alert.alertId) null else alert.alertId
                     if (!unread) scope.launch(Dispatchers.IO) { dao.markAsRead(alert.alertId) }
-                }, modifier = Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                }, modifier = Modifier.animateItem().fillMaxWidth()) {
+                    Column(Modifier.animateContentSize(tween(180)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text(alert.source + " · " + DateFormat.getDateTimeInstance().format(Date(alert.timestamp)),
                             style = MaterialTheme.typography.labelSmall)
                         Text(alert.title, fontWeight = if (alert.isRead) FontWeight.Normal else FontWeight.Bold)

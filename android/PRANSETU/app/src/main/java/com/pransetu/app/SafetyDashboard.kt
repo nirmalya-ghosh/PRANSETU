@@ -190,7 +190,9 @@ fun SafetyDashboard(state: HomeUiState, route: (String) -> Unit, languages: () -
         ).chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEach { tile ->
-                    Surface(onClick = { route(tile.path) }, modifier = Modifier.weight(1f).fillMaxHeight(),
+                    val presses = remember(tile.path) { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                    Surface(onClick = { route(tile.path) }, interactionSource = presses,
+                        modifier = Modifier.weight(1f).fillMaxHeight().pressFeedback(presses),
                         shape = RoundedCornerShape(18.dp), border = BorderStroke(1.dp, colors.outlineVariant)) {
                         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Icon(tile.icon, null, tint = accent)

@@ -43,7 +43,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 internal fun WelcomeCard() {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Icon(Icons.Default.HealthAndSafety,null,Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Default.HealthAndSafety,null,Modifier.size(48.dp).welcomeReveal(), tint = MaterialTheme.colorScheme.primary)
             Text("PRANSETU", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black)
             Text(label(R.string.onboarding_welcome_desc))
             listOf(Icons.Default.Sos to R.string.ps_hold, Icons.Default.Hub to R.string.ps_mesh,
@@ -177,7 +177,7 @@ private fun PeopleCounter(title:Int, count:Int, min:Int, max:Int, change:(Int)->
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
         Text(label(title),Modifier.weight(1f),fontWeight=FontWeight.Medium)
         IconButton({change(count-1)}, enabled=count>min) { Icon(Icons.Default.Remove,"− " + label(title)) }
-        Text(count.toString(),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+        Text(count.toString(),Modifier.numberFeedback(count),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
         IconButton({change(count+1)}, enabled=count<max) { Icon(Icons.Default.Add,"+ " + label(title)) }
     }
 }
