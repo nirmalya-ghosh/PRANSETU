@@ -1,3 +1,17 @@
+## Android 1.1.0 · Field review build
+
+[Download the APK](https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.1.0-sync.20261218/PRANSETU-latest.apk) · [Command centre](https://pransetu-v1.vercel.app)
+
+SHA-256 `FFC025FCC1F0961CBC362201370AF2D8C56729C396C4B660B93986BE4D47A33A`
+
+This debug-signed build is for supervised evaluation. Use Preparedness → Practice SOS for a drill. Ordinary SOS controls can reach live services. Emergency response and government dispatch are unverified.
+
+Verified phone sessions sync profile and language when the server migration and Firebase token integration are enabled. Enable foreground tracking in Profile to share current fixes during an active SOS for up to six hours. Older or invalid fixes are rejected. Background tracking is not guaranteed. Only a new high-severity command-centre weather warning can request a two-second notification sound. Android notification preferences and Do Not Disturb apply.
+
+Server setup lives in the [operations repository](https://github.com/MDWASIULLAH/pransetu). The older project overview below includes design goals and historical demonstrations. It is not a release certification.
+
+---
+
 <p align="center">
   <img src="docs/assets/pransetu_logo.png" width="140" height="140" alt="PRANSETU Logo" style="border-radius: 20px;" />
 </p>

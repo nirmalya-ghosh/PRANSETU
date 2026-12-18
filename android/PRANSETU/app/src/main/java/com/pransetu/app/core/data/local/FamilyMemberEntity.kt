@@ -52,11 +52,12 @@ interface FamilyDao {
     @Query("UPDATE family_members SET status = :status, lastLocationName = :locationName, lastLocationLat = :lat, lastLocationLon = :lon, lastCheckedInAt = :timestamp, batteryPercent = COALESCE(:batteryPercent, batteryPercent) WHERE isSelf = 1")
     fun updateSelfStatus(status: String, locationName: String, lat: Double?, lon: Double?, timestamp: Long, batteryPercent: Int? = null): Int
 
+    @Query("UPDATE family_members SET name = :name, phoneNumber = :phone WHERE isSelf = 1")
+    fun setIdentity(name: String, phone: String): Int
+
     @Query("UPDATE family_members SET batteryPercent = :batteryPercent WHERE isSelf = 1")
     fun updateSelfBattery(batteryPercent: Int): Int
 
-    @Query("UPDATE family_members SET status = :status, lastLocationName = :locationName, lastLocationLat = :lat, lastLocationLon = :lon, lastCheckedInAt = :timestamp, batteryPercent = COALESCE(:batteryPercent, batteryPercent) WHERE isSelf = 0 AND (phoneNumber = :phoneNumber OR name LIKE '%' || :name || '%' OR :name LIKE '%' || name || '%')")
-    fun updateMemberByContact(name: String, phoneNumber: String, status: String, locationName: String, lat: Double?, lon: Double?, timestamp: Long, batteryPercent: Int? = null): Int
 
     @Query("UPDATE family_members SET status = :status, lastCheckedInAt = :timestamp WHERE id = :id")
     fun updateMemberStatus(id: String, status: String, timestamp: Long): Int

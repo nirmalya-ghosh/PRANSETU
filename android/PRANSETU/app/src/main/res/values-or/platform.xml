@@ -1,0 +1,36 @@
+<resources>
+    <string name="ps_overview">ସୁରକ୍ଷା ସ୍ଥିତି</string>
+    <string name="ps_network">ସୁରକ୍ଷା ନେଟୱର୍କ</string>
+    <string name="ps_map">ମାନଚିତ୍ର</string>
+    <string name="ps_inbox">ସୂଚନା</string>
+    <string name="ps_read">ସବୁ ପଢ଼ା ହେଲା</string>
+    <string name="ps_unread">ଅପଠିତ</string>
+    <string name="ps_empty">ଏଠାରେ ସଞ୍ଚିତ ସତର୍କତା ନାହିଁ</string>
+    <string name="ps_hold">୩ ସେକେଣ୍ଡ ଦବାନ୍ତୁ</string>
+    <string name="ps_tap">ନିଶ୍ଚିତ କରିବାକୁ ଛୁଅନ୍ତୁ</string>
+    <string name="ps_mesh">ଅଫଲାଇନ ମେଶ୍</string>
+    <string name="ps_peers">ସଂଯୁକ୍ତ ଉପକରଣ</string>
+    <string name="ps_location">ଶେଷ ଅବସ୍ଥାନ</string>
+    <string name="ps_prep">ପ୍ରସ୍ତୁତି</string>
+    <string name="ps_kit">ଜରୁରୀ ସାମଗ୍ରୀ</string>
+    <string name="ps_drill">SOS ଅଭ୍ୟାସ</string>
+    <string name="ps_sim">କେବଳ ଅଭ୍ୟାସ। କିଛି ପଠାଯିବ ନାହିଁ।</string>
+    <string name="ps_done">ଅଭ୍ୟାସ ସମ୍ପୂର୍ଣ୍ଣ</string>
+    <string name="ps_water">ପିଇବା ପାଣି</string>
+    <string name="ps_food">ପ୍ୟାକେଟ୍ ଖାଦ୍ୟ</string>
+    <string name="ps_light">ଟର୍ଚ୍ଚ ଓ ବ୍ୟାଟେରୀ</string>
+    <string name="ps_docs">ଜରୁରୀ କାଗଜପତ୍ରର ନକଲ</string>
+    <string name="ps_power">ଚାର୍ଜର ଓ ପାୱାର ବ୍ୟାଙ୍କ</string>
+    <string name="ps_aid">ପ୍ରାଥମିକ ଚିକିତ୍ସା ବାକ୍ସ</string>
+    <string name="ps_layers">ମାନଚିତ୍ର ସ୍ତର</string>
+    <string name="ps_cached">କେବଳ ସଞ୍ଚିତ ମାନଚିତ୍ର</string>
+    <string name="ps_missing">ଅବସ୍ଥାନ ଉପଲବ୍ଧ ନାହିଁ</string>
+    <string name="ps_queued">ବାକି ଅପଲୋଡ୍</string>
+    <string name="ps_search">ସତର୍କତା ଖୋଜନ୍ତୁ</string>
+    <string name="ps_consent">ମେଶ୍ ଦ୍ୱାରା ଜରୁରୀ ତଥ୍ୟ ଅନ୍ୟ ଉପକରଣକୁ ଯାଇପାରେ।</string>
+    <string name="ps_medical">ଚିକିତ୍ସା ସହାୟତା ଆବଶ୍ୟକ</string>
+    <string name="ps_retry">ପୁଣି SOS ପଠାଇବେ କି?</string>
+    <string name="ps_retry_info">ସମାନ ପରିଚୟ ଓ ସଞ୍ଚିତ ଅବସ୍ଥାନ ସହ ପୁଣି ପଠାନ୍ତୁ।</string>
+    <string name="ps_recorded">ସଞ୍ଚିତ ଅବସ୍ଥାନ</string>
+    <string name="ps_check">ସ୍ଥିତି ଦେଖନ୍ତୁ</string>
+</resources>

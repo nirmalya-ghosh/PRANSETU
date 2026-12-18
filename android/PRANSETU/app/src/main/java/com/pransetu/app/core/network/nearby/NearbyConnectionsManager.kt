@@ -59,12 +59,12 @@ data class MeshRelayLog(
  * 1. True Device Name resolution across Bluetooth & Wi-Fi Direct.
  * 2. Force continuous Discovery & Simultaneous Advertising (Strategy.P2P_CLUSTER).
  * 3. Multi-Hop Store-and-Forward Flooding with bounded TTL & Hop perimeter.
- * 4. Autonomous Internet Gateway Uplink to OSDMA / EOC.
+ * 4. Autonomous Internet Gateway Uplink to PRANSETU.
  * 5. Emergency Heads-Up Push Notifications & Real-Time Alerts on every relay phone: "PRANSETU SOS FORWARDED".
  * 6. Local Room Store-and-Forward Queue: flushes to newly discovered devices automatically.
  */
 class NearbyConnectionsManager(
-    private val context: Context,
+    val context: Context,
     private val sosDao: SosDao? = null,
     private val meshPacketDao: MeshPacketDao? = null,
     private val familyDao: FamilyDao? = null,
@@ -76,10 +76,14 @@ class NearbyConnectionsManager(
     private val SERVICE_ID = "com.pransetu.app.SOS_MESH_V2"
     private val STRATEGY = Strategy.P2P_CLUSTER
     private val NOTIFICATION_CHANNEL_ID = "pransetu_mesh_emergency_channel"
+    private val RELAY_NOTIFICATION_ID = 7700 // Fixed ID for consolidated relay notification
 
     private var connectionsClient: ConnectionsClient? = null
     private val coroutineScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    // Track SOS IDs that have been successfully delivered via gateway (ACK received)
+    private val deliveredSosIds = ConcurrentHashMap.newKeySet<String>()
 
     // Discovered & Connected True Endpoint Names Map
     private val endpointTrueNames = ConcurrentHashMap<String, String>()
@@ -103,11 +107,100 @@ class NearbyConnectionsManager(
 
     private val relayValidator = RelayValidator()
     val myDeviceName: String by lazy { getMyAdvertisedDeviceName() }
+    val myUniqueDeviceId: String by lazy { buildUniqueDeviceId() }
 
     private var externalPacketListener: ((RelayPacket) -> Unit)? = null
 
     init {
         createNotificationChannel()
+        observeNetworkForGatewayUplink()
+    }
+
+    private fun observeNetworkForGatewayUplink() {
+        networkObserver?.let { observer ->
+            coroutineScope.launch {
+                observer.networkStatus.collect { status ->
+                    if (status.name == "Available") { // Using name to avoid explicit import issues if not imported
+                        Log.d(TAG, "Network became available! Checking offline mesh queue...")
+                        flushOfflineMeshQueueToGateway()
+                    }
+                }
+            }
+        }
+    }
+
+    private suspend fun flushOfflineMeshQueueToGateway() {
+        if (remoteSosRepo == null || meshPacketDao == null || sosDao == null) return
+        
+        try {
+            val pendingPackets = withContext(Dispatchers.IO) {
+                meshPacketDao.getPendingForwardPackets()
+            }
+            
+            if (pendingPackets.isEmpty()) return
+            Log.d(TAG, "Found ${pendingPackets.size} offline mesh packets to uplink to gateway.")
+            
+            for (packetEntity in pendingPackets) {
+                if (deliveredSosIds.contains(packetEntity.sosId)) continue
+                
+                val packet = RelayPacket.fromJson(packetEntity.payloadJson) ?: continue
+                val sos = packet.payload
+                
+                addLog(
+                    eventType = "GATEWAY_UPLINK",
+                    message = "🌐 AUTO-RECOVERY: Internet restored. Uplinking SOS #${sos.sosId.take(8)} to OSDMA...",
+                    hopCount = packet.hopCount,
+                    ttl = packet.ttl,
+                    sosId = sos.sosId
+                )
+                
+                val uplinkResult = remoteSosRepo.submitSos(sos)
+                if (uplinkResult.isSuccess) {
+                    sosDao.applyRemoteState(sos.sosId, DeliveryState.SERVER_RECEIVED, System.currentTimeMillis())
+                    meshPacketDao.updatePacketRelayStatus(packet.packetId, "DELIVERED_TO_GATEWAY", System.currentTimeMillis(), 0)
+                    deliveredSosIds.add(sos.sosId)
+                    
+                    updateRelayNotification(
+                        sosShortId = sos.sosId.take(8),
+                        originDevice = packet.originDeviceId,
+                        hopCount = packet.hopCount,
+                        routeStr = packet.relayRoute.joinToString(" ➔ "),
+                        isDelivered = true
+                    )
+                    
+                    addLog(
+                        eventType = "GATEWAY_SUCCESS",
+                        message = "✅ SOS #${sos.sosId.take(8)} successfully recovered & delivered to PRANSETU!",
+                        sosId = sos.sosId
+                    )
+                    
+                    val ackPacket = RelayPacket(
+                        packetType = RelayPacketType.SOS_ACK,
+                        originDeviceId = myUniqueDeviceId,
+                        originTimestamp = System.currentTimeMillis(),
+                        ttl = 8,
+                        hopCount = 0,
+                        relayRoute = listOf(myUniqueDeviceId),
+                        payload = sos.copy(deliveryState = DeliveryState.SERVER_RECEIVED.name)
+                    )
+                    broadcastBytes(ackPacket.toJson().toByteArray(Charsets.UTF_8))
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to flush offline mesh queue to gateway", e)
+        }
+    }
+
+    /**
+     * Creates a globally unique device identifier:
+     * e.g. "Samsung Galaxy S24 FE [A3F2]"
+     */
+    private fun buildUniqueDeviceId(): String {
+        val androidId = try {
+            Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: ""
+        } catch (_: Exception) { "" }
+        val hash = androidId.takeLast(4).uppercase()
+        return "$myDeviceName [$hash]"
     }
 
     /**
@@ -182,7 +275,11 @@ class NearbyConnectionsManager(
         }
     }
 
-    private fun showEmergencyNotification(title: String, message: String) {
+    /**
+     * Shows a ONE-TIME high-priority notification (for gateway success, etc.)
+     * Uses a unique notification ID to avoid clutter.
+     */
+    private fun showEmergencyNotification(title: String, message: String, notificationId: Int? = null) {
         try {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
             val intent = Intent(context, MainActivity::class.java).apply {
@@ -195,7 +292,7 @@ class NearbyConnectionsManager(
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val notification = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID)
+            val notification = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID).setSilent(true)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle(title)
                 .setContentText(message)
@@ -207,9 +304,63 @@ class NearbyConnectionsManager(
                 .setVibrate(longArrayOf(0, 500, 200, 500))
                 .build()
 
-            notificationManager.notify((System.currentTimeMillis() % 10000).toInt(), notification)
+            notificationManager.notify(notificationId ?: (System.currentTimeMillis() % 10000).toInt(), notification)
         } catch (e: Exception) {
             Log.e(TAG, "Failed to display emergency notification", e)
+        }
+    }
+
+    /**
+     * Updates the SINGLE consolidated relay tracking notification.
+     * Uses a fixed notification ID so it updates in-place instead of creating clutter.
+     */
+    private fun updateRelayNotification(sosShortId: String, originDevice: String, hopCount: Int, routeStr: String, isDelivered: Boolean = false) {
+        try {
+            val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            val title: String
+            val body: String
+            val icon: Int
+
+            if (isDelivered) {
+                title = "✅ SOS #$sosShortId received by PRANSETU"
+                body = "Distress signal from $originDevice successfully transmitted to PRANSETU via internet gateway.\nRoute: $routeStr"
+                icon = R.drawable.ic_launcher_foreground
+            } else {
+                title = "🔄 SOS #$sosShortId Relay Active • Hop $hopCount"
+                body = "Relaying distress signal from $originDevice via mesh network.\nRoute: $routeStr"
+                icon = R.drawable.ic_launcher_foreground
+            }
+
+            val notification = NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID).setSilent(true)
+                .setSmallIcon(icon)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(if (isDelivered) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                .setContentIntent(pendingIntent)
+                .setOngoing(!isDelivered)
+                .setOnlyAlertOnce(true) // Don't vibrate/sound on update
+                .build()
+
+            notificationManager.notify(RELAY_NOTIFICATION_ID, notification)
+
+            // Auto-dismiss the delivered notification after 30 seconds
+            if (isDelivered) {
+                mainHandler.postDelayed({
+                    try { notificationManager.cancel(RELAY_NOTIFICATION_ID) } catch (_: Exception) {}
+                }, 30_000L)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to update relay notification", e)
         }
     }
 
@@ -217,12 +368,12 @@ class NearbyConnectionsManager(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 NOTIFICATION_CHANNEL_ID,
-                "PRANSETU Emergency Mesh Forwarding",
+                "PRANSETU Emergency Dispatch & Mesh Relay",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Real-time alerts whenever a disaster SOS is forwarded across Bluetooth/Wi-Fi mesh."
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0, 500, 200, 500)
+                description = "High-priority alerts for critical SOS distress transmissions, gateway uplinks, and peer-to-peer mesh routing."
+                enableVibration(false)
+                setSound(null, null)
             }
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             manager?.createNotificationChannel(channel)
@@ -306,10 +457,31 @@ class NearbyConnectionsManager(
 
     // --- Mesh Lifecycle Control ---
 
+    private fun isHardwareAvailable(): Boolean {
+        var btEnabled = false
+        var wifiEnabled = false
+        try {
+            val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager
+            btEnabled = btManager?.adapter?.isEnabled == true
+        } catch (_: Exception) {}
+        try {
+            val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? android.net.wifi.WifiManager
+            wifiEnabled = wifiManager?.isWifiEnabled == true
+        } catch (_: Exception) {}
+        return btEnabled || wifiEnabled
+    }
+
     fun startMesh() {
         try {
+            if (!isHardwareAvailable()) {
+                Log.w(TAG, "Cannot start mesh: Both Bluetooth and Wi-Fi are disabled.")
+                _isMeshActive.value = false
+                addLog("BLUETOOTH_DISABLED", "⚠️ Bluetooth/Wi-Fi is off. Mesh relay unavailable. SOS will wait in local queue.")
+                return
+            }
             if (getClient() == null) {
                 Log.w(TAG, "Cannot start mesh: Nearby Connections client is null")
+                _isMeshActive.value = false
                 return
             }
             _isMeshActive.value = true
@@ -318,6 +490,7 @@ class NearbyConnectionsManager(
             addLog("MESH_STARTED", "📡 PRANSETU Zero-Cellular Mesh Active • Device: $myDeviceName")
         } catch (e: Exception) {
             Log.e(TAG, "Error in startMesh", e)
+            _isMeshActive.value = false
         }
     }
 
@@ -347,6 +520,11 @@ class NearbyConnectionsManager(
                 Log.d(TAG, "Advertising active as $myDeviceName")
             }?.addOnFailureListener {
                 Log.e(TAG, "Advertising failed", it)
+                addLog("HARDWARE_ERROR", "⚠️ Mesh Advertising failed (Code: ${it.message}). Radios may be busy or disabled.")
+                if (it.message?.contains("8002") == true || it.message?.contains("8001") == true) {
+                    // Nearby API often returns 8001 (STATUS_ERROR) or 8002 (STATUS_OUT_OF_ORDER) when BT is off.
+                    _isMeshActive.value = false
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Exception in startAdvertising", e)
@@ -364,6 +542,10 @@ class NearbyConnectionsManager(
                 Log.d(TAG, "Discovery active for $SERVICE_ID")
             }?.addOnFailureListener {
                 Log.e(TAG, "Discovery failed", it)
+                addLog("HARDWARE_ERROR", "⚠️ Mesh Discovery failed (Code: ${it.message}).")
+                if (it.message?.contains("8002") == true || it.message?.contains("8001") == true) {
+                    _isMeshActive.value = false
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Exception in startDiscovery", e)
@@ -400,16 +582,23 @@ class NearbyConnectionsManager(
         val routeStr = packet.relayRoute.joinToString(" ➔ ")
         val senderName = endpointTrueNames[senderEndpointId] ?: "Nearby Device"
 
-        // 1. Emergency On-Screen Toast & Heads-Up Notification on THIS relay phone!
-        showMainThreadToast("⚡ PRANSETU SOS FORWARDED: #$sosShortId from ${packet.originDeviceId} relayed to all nearby devices (Hop ${packet.hopCount + 1})")
-        showEmergencyNotification(
-            title = "🚨 PRANSETU SOS FORWARDED",
-            message = "Emergency SOS #$sosShortId from ${packet.originDeviceId} was received from $senderName and forwarded over Bluetooth & Wi-Fi mesh (Hop ${packet.hopCount + 1})."
+        // 0. If this SOS was already delivered via gateway, drop it immediately
+        if (deliveredSosIds.contains(sos.sosId)) {
+            Log.d(TAG, "Dropping SOS #$sosShortId — already delivered to backend via ACK.")
+            return
+        }
+
+        // 1. Update the single consolidated relay notification (no clutter)
+        updateRelayNotification(
+            sosShortId = sosShortId,
+            originDevice = packet.originDeviceId,
+            hopCount = packet.hopCount + 1,
+            routeStr = routeStr
         )
 
         addLog(
             eventType = "PACKET_RECEIVED",
-            message = "📥 RECEIVED & FORWARDED SOS #$sosShortId from ${packet.originDeviceId} via $senderName (Hop ${packet.hopCount}, TTL ${packet.ttl})\nRoute: $routeStr",
+            message = "📥 RECEIVED SOS #$sosShortId from ${packet.originDeviceId} via $senderName (Hop ${packet.hopCount}, TTL ${packet.ttl})\nRoute: $routeStr",
             hopCount = packet.hopCount,
             ttl = packet.ttl,
             sosId = sos.sosId
@@ -444,10 +633,9 @@ class NearbyConnectionsManager(
         // 4. Autonomous Gateway Uplink Check: Does THIS device have internet connectivity?
         val isOnline = networkObserver?.isCurrentlyConnected() == true
         if (isOnline && remoteSosRepo != null) {
-            // THIS PHONE IS THE INTERNET GATEWAY! Transmit directly to OSDMA / EOC Server!
             addLog(
                 eventType = "GATEWAY_UPLINK",
-                message = "🌐 GATEWAY DETECTED: This device has internet! Transmitting SOS #$sosShortId to OSDMA / EOC Disaster Command...",
+                message = "🌐 GATEWAY: This device has internet! Transmitting SOS #$sosShortId to PRANSETU...",
                 hopCount = packet.hopCount,
                 ttl = packet.ttl,
                 sosId = sos.sosId
@@ -455,31 +643,35 @@ class NearbyConnectionsManager(
 
             val uplinkResult = remoteSosRepo.submitSos(sos)
             if (uplinkResult.isSuccess) {
-                sosDao?.updateDeliveryState(sos.sosId, DeliveryState.SERVER_RECEIVED)
+                sosDao?.applyRemoteState(sos.sosId, DeliveryState.SERVER_RECEIVED, System.currentTimeMillis())
                 meshPacketDao?.updatePacketRelayStatus(packet.packetId, "DELIVERED_TO_GATEWAY", System.currentTimeMillis(), 0)
+                deliveredSosIds.add(sos.sosId)
 
-                showMainThreadToast("✅ PRANSETU: SOS #$sosShortId Transmitted to OSDMA / EOC Command Platform via Internet Gateway!")
-                showEmergencyNotification(
-                    title = "🌐 OSDMA / EOC GATEWAY UPLINK SUCCESS",
-                    message = "Successfully delivered SOS #$sosShortId to Odisha State Disaster Management Authority (OSDMA) / EOC Platform via Cloud Gateway."
+                // Update notification to DELIVERED state
+                updateRelayNotification(
+                    sosShortId = sosShortId,
+                    originDevice = packet.originDeviceId,
+                    hopCount = packet.hopCount,
+                    routeStr = routeStr,
+                    isDelivered = true
                 )
 
                 addLog(
                     eventType = "GATEWAY_SUCCESS",
-                    message = "✅ GATEWAY UPLINK COMPLETE: SOS #$sosShortId delivered to OSDMA / EOC Server! Broadcasting ACK to mesh.",
+                    message = "✅ SOS #$sosShortId delivered to PRANSETU! Broadcasting ACK to mesh.",
                     hopCount = packet.hopCount,
                     ttl = packet.ttl,
                     sosId = sos.sosId
                 )
 
-                // Broadcast SOS_ACK back to the mesh network
+                // Broadcast SOS_ACK back to the mesh network to terminate all relay transmissions
                 val ackPacket = RelayPacket(
                     packetType = RelayPacketType.SOS_ACK,
-                    originDeviceId = myDeviceName,
+                    originDeviceId = myUniqueDeviceId,
                     originTimestamp = System.currentTimeMillis(),
                     ttl = 8,
                     hopCount = 0,
-                    relayRoute = listOf(myDeviceName),
+                    relayRoute = listOf(myUniqueDeviceId),
                     payload = sos.copy(deliveryState = DeliveryState.SERVER_RECEIVED.name)
                 )
                 broadcastBytes(ackPacket.toJson().toByteArray(Charsets.UTF_8), excludeEndpoint = senderEndpointId)
@@ -487,15 +679,15 @@ class NearbyConnectionsManager(
             }
         }
 
-        // 5. Zero-Cellular Multi-Hop Forwarding: Decrement TTL, Increment Hop, Re-broadcast to ALL OTHER in-range peers!
+        // 5. Zero-Cellular Multi-Hop Forwarding
         if (packet.ttl > 1) {
-            val forwardPacket = packet.createForwardPacket(myDeviceName)
+            val forwardPacket = packet.createForwardPacket(myUniqueDeviceId)
             val forwardBytes = forwardPacket.toJson().toByteArray(Charsets.UTF_8)
             val targetCount = (connectedPeers.size - 1).coerceAtLeast(0)
 
             addLog(
                 eventType = "PACKET_FORWARDED",
-                message = "🔄 MULTI-HOP FORWARD: Re-broadcasting SOS #$sosShortId to $targetCount in-range device(s) (Next TTL: ${forwardPacket.ttl}, Hop: ${forwardPacket.hopCount})",
+                message = "🔄 RELAY: SOS #$sosShortId forwarded to $targetCount device(s) (TTL: ${forwardPacket.ttl}, Hop: ${forwardPacket.hopCount})",
                 hopCount = forwardPacket.hopCount,
                 ttl = forwardPacket.ttl,
                 sosId = sos.sosId
@@ -503,8 +695,16 @@ class NearbyConnectionsManager(
 
             broadcastBytes(forwardBytes, excludeEndpoint = senderEndpointId)
             meshPacketDao?.updatePacketRelayStatus(packet.packetId, "RELAYED", System.currentTimeMillis(), connectedPeers.size)
+
+            try {
+                com.pransetu.app.core.network.AppNotificationManager.notifyMeshRelayed(
+                    context = context,
+                    originDevice = packet.originDeviceId,
+                    hopCount = forwardPacket.hopCount
+                )
+            } catch (_: Exception) {}
         } else {
-            addLog("TTL_EXPIRED", "⚠️ SOS #$sosShortId reached maximum TTL limit (0 hops remaining). Stored locally in queue.")
+            addLog("TTL_EXPIRED", "⚠️ SOS #$sosShortId reached max TTL. Stored locally.")
         }
     }
 
@@ -512,69 +712,28 @@ class NearbyConnectionsManager(
         val sosId = ackPacket.payload.sosId
         val sosShortId = sosId.take(8)
 
-        addLog(
-            eventType = "ACK_RECEIVED",
-            message = "🎯 ACK RECEIVED: Confirmation from Gateway that SOS #$sosShortId reached OSDMA / EOC Command Platform!",
-            sosId = sosId
-        )
+        // A peer report is not evidence of operator acknowledgement. Only a
+        // direct server read can retire this device's pending transmission.
+        if (sosDao?.hasSos(sosId) != true) return
+        val confirmed = if (remoteSosRepo != null && remoteSosRepo.hasSos(sosId)) {
+            deliveredSosIds.add(sosId)
+            sosDao.applyRemoteState(sosId, DeliveryState.SERVER_RECEIVED, System.currentTimeMillis())
+            meshPacketDao?.markSosAcknowledged(sosId)
+            true
+        } else false
+        addLog(eventType = "ACK_RECEIVED", sosId = sosId,
+            message = if (confirmed) "Server receipt verified #$sosShortId" else "Peer report pending verification #$sosShortId")
 
-        // Mark as acknowledged in local databases
-        sosDao?.markAcknowledged(sosId, System.currentTimeMillis())
-        meshPacketDao?.markSosAcknowledged(sosId)
-
-        // Rebroadcast ACK if TTL > 0 so other intermediate nodes know the SOS is safe
+        // Rebroadcast ACK if TTL > 0 so other intermediate nodes also stop relaying
         if (ackPacket.ttl > 1) {
-            val fwdAck = ackPacket.createForwardPacket(myDeviceName)
+            val fwdAck = ackPacket.createForwardPacket(myUniqueDeviceId)
             broadcastBytes(fwdAck.toJson().toByteArray(Charsets.UTF_8), excludeEndpoint = senderEndpointId)
         }
     }
 
-    private suspend fun handleIncomingFamilySafeUpdate(senderEndpointId: String, packet: RelayPacket) {
-        val sos = packet.payload
-        val citizenName = sos.userName ?: packet.originDeviceId
-        val citizenPhone = sos.userPhone ?: ""
-        val lat = sos.latitude
-        val lon = sos.longitude
-        val locName = if (lat != null && lon != null) "GPS: %.4f°, %.4f°".format(lat, lon) else "Verified Safe Zone"
-        val senderName = endpointTrueNames[senderEndpointId] ?: "Nearby Device"
-
-        // 1. High-Priority Heads-Up Family Notification & Audible Alert on THIS device
-        showEmergencyNotification(
-            title = "💚 Family Member Safe: $citizenName",
-            message = "$citizenName has marked themselves as SAFE!\nLocation: $locName"
-        )
-        showMainThreadToast("💚 FAMILY UPDATE: $citizenName is SAFE at $locName!")
-
-        // 2. Real-Time Activity Log
-        addLog(
-            eventType = "FAMILY_SAFE",
-            message = "💚 FAMILY SAFE CHECK-IN: $citizenName marked SAFE ($locName) via $senderName",
-            hopCount = packet.hopCount,
-            ttl = packet.ttl,
-            sosId = sos.sosId
-        )
-
-        // 3. Update local database for Family Circle UI
-        try {
-            familyDao?.updateMemberByContact(
-                name = citizenName,
-                phoneNumber = citizenPhone,
-                status = "SAFE",
-                locationName = locName,
-                lat = lat,
-                lon = lon,
-                timestamp = sos.locationTimestamp ?: System.currentTimeMillis(),
-                batteryPercent = sos.batteryPercent
-            )
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to update familyDao on SAFE check-in", e)
-        }
-
-        // 4. Multi-hop forward to other peers in range so the whole family network gets informed
-        if (packet.ttl > 1) {
-            val fwd = packet.createForwardPacket(myDeviceName)
-            broadcastBytes(fwd.toJson().toByteArray(Charsets.UTF_8), excludeEndpoint = senderEndpointId)
-        }
+    private fun handleIncomingFamilySafeUpdate(senderEndpointId: String, packet: RelayPacket) {
+        // Legacy broadcasts cannot establish family membership or prove safety.
+        Log.d(TAG, "Ignoring unauthenticated family broadcast")
     }
 
     // --- Broadcast SOS to All In-Range Peers ---
@@ -599,7 +758,7 @@ class NearbyConnectionsManager(
 
             val peerCount = connectedPeers.size
             if (peerCount > 0) {
-                showMainThreadToast("💚 Family Status Broadcasted to $peerCount in-range device(s) via Mesh!")
+                showMainThreadToast("Safety Broadcast: Status successfully transmitted to $peerCount in-range mesh node(s).")
                 addLog(
                     eventType = "FAMILY_SAFE_ORIGIN",
                     message = "💚 FAMILY STATUS BROADCAST: Broadcasted 'I AM SAFE' status to $peerCount nearby device(s) over Mesh.",
@@ -607,7 +766,7 @@ class NearbyConnectionsManager(
                 )
                 broadcastBytes(packetBytes)
             } else {
-                showMainThreadToast("💚 'I AM SAFE' recorded. Scanning for nearby family devices to auto-sync...")
+                showMainThreadToast("Safety Status Recorded: Queued in offline store-and-forward buffer. Awaiting peer synchronization.")
                 addLog(
                     eventType = "FAMILY_SAFE_ORIGIN",
                     message = "💚 'I AM SAFE' saved. Waiting for in-range family devices to auto-sync.",
@@ -624,11 +783,11 @@ class NearbyConnectionsManager(
         coroutineScope.launch {
             val packet = RelayPacket(
                 packetType = RelayPacketType.SOS_ALERT,
-                originDeviceId = myDeviceName,
+                originDeviceId = myUniqueDeviceId,
                 originTimestamp = System.currentTimeMillis(),
                 ttl = 8,
                 hopCount = 0,
-                relayRoute = listOf(myDeviceName),
+                relayRoute = listOf(myUniqueDeviceId),
                 payload = sosModel
             )
 
@@ -640,11 +799,11 @@ class NearbyConnectionsManager(
                 val entity = MeshPacketEntity(
                     packetId = packet.packetId,
                     sosId = sosModel.sosId,
-                    originDeviceId = myDeviceName,
+                    originDeviceId = myUniqueDeviceId,
                     originTimestamp = packet.originTimestamp,
                     ttl = packet.ttl,
                     hopCount = 0,
-                    relayRoute = myDeviceName,
+                    relayRoute = myUniqueDeviceId,
                     payloadJson = packet.toJson(),
                     status = "PENDING_FORWARD"
                 )
@@ -653,20 +812,20 @@ class NearbyConnectionsManager(
 
             val peerCount = connectedPeers.size
             if (peerCount > 0) {
-                showMainThreadToast("🚨 PRANSETU SOS TRANSMITTED to $peerCount in-range device(s) via Bluetooth & Wi-Fi Direct!")
+                showMainThreadToast("SOS dispatched to $peerCount nearby mesh node(s) via Bluetooth/Wi-Fi Direct.")
                 addLog(
                     eventType = "SOS_ORIGINATED",
-                    message = "🚨 SOS ORIGINATED: Transmitting over Zero-Cellular Mesh to $peerCount in-range real device(s) via Bluetooth & Wi-Fi Direct.",
+                    message = "🚨 SOS ORIGINATED ($myUniqueDeviceId): Transmitting to $peerCount in-range device(s).",
                     hopCount = 0,
                     ttl = 8,
                     sosId = sosModel.sosId
                 )
                 broadcastBytes(packetBytes)
             } else {
-                showMainThreadToast("📦 ZERO CELLULAR & NO PEERS: SOS saved to offline Store-and-Forward queue. Scanning for nearby devices...")
+                showMainThreadToast("SOS saved to offline queue. Scanning for mesh relay nodes...")
                 addLog(
                     eventType = "SOS_ORIGINATED",
-                    message = "📦 ZERO CELLULAR & NO PEERS: SOS #${sosModel.sosId.take(8)} saved to local queue. Will auto-flood the moment any device comes in range.",
+                    message = "📦 NO PEERS: SOS #${sosModel.sosId.take(8)} queued. Will auto-relay when any device comes in range.",
                     sosId = sosModel.sosId
                 )
             }
@@ -679,8 +838,11 @@ class NearbyConnectionsManager(
 
         try {
             val payload = Payload.fromBytes(bytes)
-            getClient()?.sendPayload(targets, payload)?.addOnFailureListener {
-                Log.e(TAG, "Payload broadcast failed to $targets", it)
+            // Fire-and-forget: blast to ALL peers simultaneously for minimum latency
+            for (target in targets) {
+                getClient()?.sendPayload(target, Payload.fromBytes(bytes))?.addOnFailureListener {
+                    Log.e(TAG, "Payload send failed to $target", it)
+                }
             }
         } catch (e: Exception) {
             Log.e(TAG, "Error sending payload", e)
@@ -707,7 +869,7 @@ class NearbyConnectionsManager(
                             val bytes = forwardPacket.toJson().toByteArray(Charsets.UTF_8)
                             val payload = Payload.fromBytes(bytes)
                             getClient()?.sendPayload(endpointId, payload)
-                            delay(200) // Small delay between packets to prevent buffer overflow
+                            delay(10) // Minimal delay — just enough to prevent BT buffer overflow
                         }
                     }
                 }

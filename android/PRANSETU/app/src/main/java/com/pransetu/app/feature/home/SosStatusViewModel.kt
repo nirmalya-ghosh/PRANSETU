@@ -19,10 +19,17 @@ class SosStatusViewModel(
     private val sosRepository: RoomSosRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<SosStatusUiState> = sosRepository.observeAllSos()
+    val records = sosRepository.observeAllSos().map { rows -> rows.filter { it.hopCount == 0 } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun refresh(id: String) {
+        viewModelScope.launch { sosRepository.syncSosStatus(id) }
+    }
+
+    val uiState: StateFlow<SosStatusUiState> = records
         .map { sosList ->
             // Just get the most recent one for now
-            SosStatusUiState(activeSos = sosList.firstOrNull())
+            SosStatusUiState(activeSos = sosList.firstOrNull { !it.deliveryState.terminal } ?: sosList.firstOrNull())
         }
         .stateIn(
             scope = viewModelScope,
@@ -33,11 +40,11 @@ class SosStatusViewModel(
     init {
         viewModelScope.launch {
             while (true) {
-                val activeSosId = uiState.value.activeSos?.sosId
+                val activeSosId = uiState.value.activeSos?.takeUnless { it.deliveryState.terminal }?.sosId
                 if (activeSosId != null) {
                     sosRepository.syncSosStatus(activeSosId)
                 }
-                delay(5000) // Poll every 5 seconds
+                delay(3000) // Poll every 3 seconds for authoritative operator acknowledgment
             }
         }
     }

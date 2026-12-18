@@ -16,7 +16,7 @@ class SupabaseSosRepository(
             val result = supabase.get("sos_events", "sosId=eq.$sosId&select=sosId")
             if (result.isSuccess) {
                 val jsonArray = JSONArray(result.getOrNull() ?: "[]")
-                jsonArray.length() > 0
+                jsonArray.length() == 1 && jsonArray.getJSONObject(0).getString("sosId") == sosId
             } else {
                 false
             }
@@ -30,37 +30,20 @@ class SupabaseSosRepository(
         return try {
             if (sos.ttl <= 0) return Result.failure(Exception("TTL expired"))
 
-            val payload = JSONObject().apply {
-                put("sosId", sos.sosId)
-                put("protocolVersion", sos.protocolVersion)
-                put("createdAt", sos.createdAt)
-                put("source", sos.source)
-                put("deviceIdentifier", sos.deviceIdentifier)
-                sos.latitude?.let { put("latitude", it) }
-                sos.longitude?.let { put("longitude", it) }
-                sos.locationTimestamp?.let { put("locationTimestamp", it) }
-                sos.locationAccuracy?.let { put("locationAccuracy", it.toDouble()) }
-                put("severityCode", sos.severityCode)
-                put("peopleCount", sos.peopleCount)
-                put("medicalRequired", sos.medicalRequired)
-                put("hopCount", sos.hopCount)
-                put("ttl", sos.ttl)
-                put("deliveryState", "SERVER_RECEIVED")
-                sos.message?.let { put("message", it) }
-                sos.userName?.let { put("userName", it) }
-                sos.userPhone?.let { put("userPhone", it) }
-                sos.userEmail?.let { put("userEmail", it) }
-            }
-
+            val payload = sos.serverPayload()
             val postResult = supabase.post("sos_events", payload.toString())
             if (postResult.isSuccess) {
+                val rows = JSONArray(postResult.getOrThrow())
+                check(rows.length() == 1 && rows.getJSONObject(0).getString("sosId") == sos.sosId) {
+                    "Missing matching SOS receipt"
+                }
                 Log.d(TAG, "Successfully submitted SOS ${sos.sosId} to Supabase PostgreSQL!")
                 Result.success(Unit)
             } else {
                 val err = postResult.exceptionOrNull()
                 Log.w(TAG, "Supabase SOS submission issue: ${err?.message}")
                 // If it was already received, return success so retries are bounded
-                if (err?.message?.contains("duplicate", ignoreCase = true) == true) {
+                if (err?.message?.contains("duplicate", ignoreCase = true) == true && hasSos(sos.sosId)) {
                     Result.success(Unit)
                 } else {
                     Result.failure(err ?: Exception("Unknown Supabase error"))
@@ -74,10 +57,10 @@ class SupabaseSosRepository(
 
     override suspend fun getSosStatus(sosId: String): Result<String> {
         return try {
-            val result = supabase.get("sos_events", "sosId=eq.$sosId&select=deliveryState")
+            val result = supabase.get("sos_events", "sosId=eq.$sosId&select=sosId,deliveryState")
             if (result.isSuccess) {
                 val jsonArray = JSONArray(result.getOrNull() ?: "[]")
-                if (jsonArray.length() > 0) {
+                if (jsonArray.length() == 1 && jsonArray.getJSONObject(0).getString("sosId") == sosId) {
                     val status = jsonArray.getJSONObject(0).getString("deliveryState")
                     Result.success(status)
                 } else {
@@ -91,4 +74,29 @@ class SupabaseSosRepository(
             Result.failure(e)
         }
     }
+}
+
+// Keep the canonical message readable by deployed EOC clients. Never send local media paths.
+fun SosCanonicalModel.serverPayload(): JSONObject = JSONObject().apply {
+    put("sosId", this@serverPayload.sosId)
+    put("protocolVersion", this@serverPayload.protocolVersion)
+    put("createdAt", this@serverPayload.createdAt)
+    put("source", this@serverPayload.source)
+    put("deviceIdentifier", this@serverPayload.deviceIdentifier)
+    this@serverPayload.latitude?.let { put("latitude", it) }
+    this@serverPayload.longitude?.let { put("longitude", it) }
+    this@serverPayload.locationTimestamp?.let { put("locationTimestamp", it) }
+    this@serverPayload.locationAccuracy?.let { put("locationAccuracy", it.toDouble()) }
+    put("severityCode", this@serverPayload.severityCode)
+    put("peopleCount", this@serverPayload.peopleCount)
+    put("medicalRequired", this@serverPayload.medicalRequired)
+    put("hopCount", this@serverPayload.hopCount)
+    put("ttl", this@serverPayload.ttl)
+    put("deliveryState", "SERVER_RECEIVED")
+    (this@serverPayload.rawText?.takeIf { it.isNotBlank() } ?: this@serverPayload.message)?.let { put("message", it) }
+    this@serverPayload.userName?.let { put("userName", it) }
+    this@serverPayload.userPhone?.let { put("userPhone", it) }
+    this@serverPayload.userEmail?.let { put("userEmail", it) }
+
+
 }

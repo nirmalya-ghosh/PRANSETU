@@ -29,11 +29,8 @@ class SosSyncWorker(
                 }
                 
                 // Trigger the retry logic in the Room repository
-                val successCount = sosRepository.retryPendingSos()
-                
-                // If we successfully synced any records, log it or handle it.
-                // It's considered a success if we executed without throwing.
-                Result.success()
+                sosRepository.retryPendingSos()
+                if (sosRepository.needsRetry()) Result.retry() else Result.success()
             } catch (e: Exception) {
                 // If we threw an exception, we want to retry later.
                 Result.retry()

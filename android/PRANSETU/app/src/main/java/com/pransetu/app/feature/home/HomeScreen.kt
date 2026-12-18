@@ -1,5 +1,12 @@
 package com.pransetu.app.feature.home
 
+import com.pransetu.app.R
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.stringResource
+
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -83,6 +90,10 @@ import com.pransetu.app.core.sensor.ManDownState
 import com.pransetu.app.core.sensor.ShakeDetector
 import kotlinx.coroutines.delay
 
+import androidx.compose.ui.tooling.preview.Preview
+import com.pransetu.app.core.sensor.ManDownTelemetry
+import com.pransetu.app.ui.theme.PRANSETUTheme
+
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
@@ -93,6 +104,7 @@ fun HomeScreen(
     onNavigateToFamilyCircle: () -> Unit = {},
     onNavigateToFirstAid: () -> Unit = {},
     onNavigateToTactical: () -> Unit = {},
+    openRoute: (String) -> Unit = {},
     onLogout: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -103,12 +115,13 @@ fun HomeScreen(
     val manDownDetector = remember {
         ManDownDetector(context) { reason, _ ->
             viewModel.handleIntent(HomeIntent.OnSosClicked(message = reason))
-            onNavigateToSosStatus()
+            // Auto-toast handles success feedback — no navigation needed
         }
     }
     val manDownTelemetry by manDownDetector.telemetry.collectAsStateWithLifecycle()
     val barometerDetector = remember { BarometerHazardDetector(context) }
 
+    var confirmSos by remember { mutableStateOf(false) }
     var shakeTriggered by remember { mutableStateOf(false) }
 
     DisposableEffect(Unit) {
@@ -128,47 +141,26 @@ fun HomeScreen(
         }
     }
 
-    // Permission Launcher for Mesh & Sensors
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        val allGranted = permissions.entries.all { it.value }
-        viewModel.handleIntent(HomeIntent.ToggleMesh(allGranted))
-    }
-
-    LaunchedEffect(Unit) {
-        val perms = mutableListOf(
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION,
-            Manifest.permission.RECORD_AUDIO,
-            Manifest.permission.CAMERA
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            perms.add(Manifest.permission.BLUETOOTH_ADVERTISE)
-            perms.add(Manifest.permission.BLUETOOTH_CONNECT)
-            perms.add(Manifest.permission.BLUETOOTH_SCAN)
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            perms.add(Manifest.permission.NEARBY_WIFI_DEVICES)
-            perms.add(Manifest.permission.POST_NOTIFICATIONS)
-        }
-        permissionLauncher.launch(perms.toTypedArray())
-    }
-
-    // Voice Emergency State & Dialog
     var transcribedText by remember { mutableStateOf<String?>(null) }
     var showVoiceConfirmDialog by remember { mutableStateOf(false) }
+
 
     val speechLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
+
         if (result.resultCode == Activity.RESULT_OK) {
             val data = result.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             val spoken = data?.firstOrNull()
             if (!spoken.isNullOrBlank()) {
                 transcribedText = spoken
                 showVoiceConfirmDialog = true
+            } else {
+                confirmSos = true
             }
+        } else {
+            // Cancelled or failed. Do nothing, or maybe send audio only?
+            // Usually, user cancels by tapping outside. We should ignore.
         }
     }
 
@@ -189,216 +181,170 @@ fun HomeScreen(
         } catch (_: Exception) {}
 
         viewModel.handleIntent(HomeIntent.OnSosClicked(reason))
-        onNavigateToSosStatus()
+        // No navigation — stay on home screen. Toast will show when transmission completes.
+    }
+
+    val failureNotice = stringResource(R.string.error_sos_save, uiState.sosFeedbackMessage.orEmpty())
+    LaunchedEffect(uiState.sosTransmitted, uiState.sosFeedbackMessage) {
+        if (uiState.sosTransmitted) {
+            viewModel.handleIntent(HomeIntent.DismissSosFeedback)
+            onNavigateToSosStatus()
+        } else if (uiState.sosFeedbackMessage != null) {
+            android.widget.Toast.makeText(context, failureNotice, android.widget.Toast.LENGTH_LONG).show()
+            viewModel.handleIntent(HomeIntent.DismissSosFeedback)
+        }
     }
 
     LaunchedEffect(shakeTriggered) {
         if (shakeTriggered) {
             shakeTriggered = false
-            triggerSosInstant("Motion Shake SOS")
+            confirmSos = true
         }
     }
 
-    // Breathing pulse animations for the Tactical SOS Halo
-    val infiniteTransition = rememberInfiniteTransition(label = "SosHalo")
-    val haloScale by infiniteTransition.animateFloat(
-        initialValue = 1.0f,
-        targetValue = 1.08f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            animation = androidx.compose.animation.core.tween(1200, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-        ),
-        label = "HaloScale"
-    )
-    val haloAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.15f,
-        targetValue = 0.35f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            animation = androidx.compose.animation.core.tween(1200, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
-        ),
-        label = "HaloAlpha"
-    )
-
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background
-    ) { paddingValues ->
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Top
-            ) {
-                // ==========================================
-                // ZONE A: HEADER
-                // ==========================================
-                val isConnected = uiState.networkStatus == NetworkStatus.Available
-                val isMeshOn = uiState.isMeshEnabled && uiState.peerCount > 0
-                val statusText = when {
-                    isConnected -> "Online"
-                    isMeshOn -> "Mesh Active"
-                    else -> "Offline"
+    if (confirmSos) {
+        ConfirmDistress(onDismiss = { confirmSos = false }, onSend = {
+            confirmSos = false
+            triggerSosInstant(null)
+        })
+    }
+    var languages by remember { mutableStateOf(false) }
+    if (languages) {
+        AlertDialog(onDismissRequest = { languages = false },
+            title = { Text(stringResource(R.string.settings_language)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    com.pransetu.app.core.localization.LanguageManager.supportedLanguages.forEach { lang ->
+                        androidx.compose.material3.TextButton(onClick = {
+                            viewModel.handleIntent(HomeIntent.SetLanguage(lang.code))
+                            languages = false
+                        }, modifier = Modifier.fillMaxWidth()) { Text(lang.nativeName) }
+                    }
                 }
-                
-                AppHeader(
-                    connectionStatus = statusText,
-                    isMeshOnly = isMeshOn,
-                    language = when (uiState.selectedLanguage) {
-                        "or" -> "ଓଡ଼ିଆ"
-                        "hi" -> "हिन्दी"
-                        else -> "English"
-                    },
-                    onLanguageClick = {
-                        val nextLang = when (uiState.selectedLanguage) {
-                            "en" -> "or"
-                            "or" -> "hi"
-                            else -> "en"
-                        }
-                        viewModel.handleIntent(HomeIntent.SetLanguage(nextLang))
+            },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { languages = false }) { Text(stringResource(R.string.btn_cancel)) } })
+    }
+    HomeScreenContent(
+        uiState = uiState,
+        manDownTelemetry = manDownTelemetry,
+        showVoiceConfirmDialog = showVoiceConfirmDialog,
+        transcribedText = transcribedText,
+        openRoute = openRoute,
+        onLanguageClick = { languages = true },
+        onSosClicked = { confirmSos = true },
+        onHold = { triggerSosInstant(null) },
+        onGroup = { count, message, medical ->
+            viewModel.handleIntent(HomeIntent.OnSosClicked(peopleCount = count, medical = medical, message = message, rawText = message))
+        },
+        onVoiceEmergencyClick = {
+            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                putExtra(
+                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+                )
+                putExtra(
+                    RecognizerIntent.EXTRA_PROMPT,
+                    when (uiState.selectedLanguage) {
+                        "or" -> "ଆପଣଙ୍କ ସମସ୍ୟା କୁହନ୍ତୁ..."
+                        "hi" -> "अपनी समस्या बताएं..."
+                        else -> "Speak your emergency clearly..."
                     }
                 )
-                
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // ==========================================
-                // ZONE B: TACTICAL INSTANT SOS BUTTON
-                // ==========================================
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f)
-                ) {
-                    // Main Tactical SOS Button (Professional size)
-                    Surface(
-                        onClick = { triggerSosInstant(null) },
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.error,
-                        shadowElevation = 8.dp,
-                        modifier = Modifier.size(160.dp)
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                Text(
-                                    text = "SOS",
-                                    fontSize = 40.sp,
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 2.sp,
-                                    color = MaterialTheme.colorScheme.onError
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = when (uiState.selectedLanguage) {
-                                        "or" -> "ସାହାଯ୍ୟ ପାଇଁ ଦବାନ୍ତୁ"
-                                        "hi" -> "मदद के लिए दबाएं"
-                                        else -> "TAP TO BROADCAST"
-                                    },
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onError.copy(alpha = 0.9f)
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(32.dp))
-
-                // ==========================================
-                // ZONE C: THREE LARGE HIGH-CONTRAST ACTION CARDS
-                // ==========================================
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Card 1: Voice Emergency (Speak for help)
-                    SeniorActionCard(
-                        icon = Icons.Default.Mic,
-                        title = when (uiState.selectedLanguage) {
-                            "or" -> "କହି ସାହାଯ୍ୟ ମାଗନ୍ତୁ"
-                            "hi" -> "बोलकर मदद मांगें"
-                            else -> "Speak Your Emergency"
-                        },
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        iconColor = MaterialTheme.colorScheme.primary,
-                        onClick = {
-                            val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-                                putExtra(
-                                    RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                                    RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
-                                )
-                                putExtra(
-                                    RecognizerIntent.EXTRA_PROMPT,
-                                    when (uiState.selectedLanguage) {
-                                        "or" -> "ଆପଣଙ୍କ ସମସ୍ୟା କୁହନ୍ତୁ..."
-                                        "hi" -> "अपनी समस्या बताएं..."
-                                        else -> "Speak your emergency clearly..."
-                                    }
-                                )
-                            }
-                            try {
-                                speechLauncher.launch(intent)
-                            } catch (_: Exception) {
-                                viewModel.handleIntent(
-                                    HomeIntent.OnSosClicked("Voice SOS Triggered")
-                                )
-                                onNavigateToSosStatus()
-                            }
-                        }
-                    )
-
-                    // Card 2: Family & Caregivers (Direct Call)
-                    SeniorActionCard(
-                        icon = Icons.Default.FamilyRestroom,
-                        title = when (uiState.selectedLanguage) {
-                            "or" -> "ପରିବାର ଏବଂ ସମ୍ପର୍କୀୟ"
-                            "hi" -> "परिवार और देखभालकर्ता"
-                            else -> "Family & Caregivers"
-                        },
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        iconColor = MaterialTheme.colorScheme.primary,
-                        onClick = onNavigateToFamilyCircle
-                    )
-
-                    // Card 3: Find Shelters Near Me
-                    SeniorActionCard(
-                        icon = Icons.Default.LocationOn,
-                        title = when (uiState.selectedLanguage) {
-                            "or" -> "ନିକଟସ୍ଥ ଆଶ୍ରୟସ୍ଥଳ ଖୋଜନ୍ତୁ"
-                            "hi" -> "निकटतम सुरक्षित आश्रय"
-                            else -> "Find Shelters Near Me"
-                        },
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
-                        iconColor = MaterialTheme.colorScheme.primary,
-                        onClick = { onNavigateToSettings() } // Routes to Shelter Finder or Tools
-                    )
-                }
             }
-        }
+            try {
+                intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, uiState.selectedLanguage)
+                speechLauncher.launch(intent)
+            } catch (_: Exception) {
+                confirmSos = true
+                // Auto-toast handles success feedback
+            }
+        },
+        onNavigateToFamilyCircle = onNavigateToFamilyCircle,
+        onNavigateToSettings = onNavigateToSettings,
+        onConfirmVoiceSos = {
+            showVoiceConfirmDialog = false
+            val parsed = VoiceDistressParser.parse(transcribedText!!)
+            viewModel.handleIntent(
+                HomeIntent.OnSosClicked(
+                    message = parsed.structuredSummary,
+                    rawText = transcribedText,
+                )
+            )
+            // Auto-toast handles success feedback
+        },
+        onDismissVoiceSos = { showVoiceConfirmDialog = false },
+        onCancelManDown = { manDownDetector.cancelCountdown() }
+    )
+}
 
-        // ==========================================
+@Composable
+fun HomeScreenContent(
+    uiState: HomeUiState,
+    manDownTelemetry: ManDownTelemetry,
+    showVoiceConfirmDialog: Boolean,
+    transcribedText: String?,
+    onLanguageClick: () -> Unit,
+    onSosClicked: () -> Unit,
+    onVoiceEmergencyClick: () -> Unit,
+    onNavigateToFamilyCircle: () -> Unit,
+    onNavigateToSettings: () -> Unit,
+    onConfirmVoiceSos: () -> Unit,
+    onDismissVoiceSos: () -> Unit,
+    onCancelManDown: () -> Unit,
+    openRoute: (String) -> Unit = {},
+    onHold: () -> Unit = onSosClicked,
+    onGroup: (Int, String?, Boolean) -> Unit = { _, _, _ -> }
+) {
+    var group by remember { mutableStateOf<Boolean?>(null) }
+    Box(Modifier.fillMaxSize()) {
+        com.pransetu.app.SafetyDashboard(uiState, openRoute, onLanguageClick, onSosClicked, onHold,
+            { group = false }, onVoiceEmergencyClick, { group = true })
+                group?.let { multiple ->
+                    var medical by remember { mutableStateOf(false) }
+                    var people by remember { mutableStateOf("") }
+                    var note by remember { mutableStateOf("") }
+                    val count = if (multiple) people.toIntOrNull() else 1
+                    AlertDialog(
+                        onDismissRequest = { group = null },
+                        title = { Text(stringResource(if (multiple) R.string.group_sos else R.string.text_sos)) },
+                        text = {
+                            Column(Modifier.verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                if (multiple) androidx.compose.material3.OutlinedTextField(
+                                    value = people,
+                                    onValueChange = { if (it.length <= 6 && it.all(Char::isDigit)) people = it },
+                                    singleLine = true,
+                                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number),
+                                    label = { Text(stringResource(R.string.group_count)) })
+                                androidx.compose.material3.OutlinedTextField(
+                                    value = note, onValueChange = { if (it.length <= 500) note = it },
+                                    minLines = 2, maxLines = 5,
+                                    label = { Text(stringResource(R.string.sos_landmark)) })
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    androidx.compose.material3.Checkbox(medical, { medical = it })
+                                    Text(stringResource(R.string.ps_medical))
+                                }
+                                Text(stringResource(R.string.distress_details), style = MaterialTheme.typography.bodySmall)
+                            }
+                        },
+                        confirmButton = {
+                            Button(enabled = if (multiple) (count ?: 0) >= 2 else note.isNotBlank(), onClick = {
+                                group = null
+                                count?.let { onGroup(it, note.takeIf(String::isNotBlank), medical) }
+                            }) { Text(stringResource(if (multiple) R.string.group_send else R.string.send_distress)) }
+                        },
+                        dismissButton = {
+                            androidx.compose.material3.TextButton(onClick = { group = null }) { Text(stringResource(R.string.btn_cancel)) }
+                        })
+                }
+
         // VOICE SOS CONFIRMATION DIALOG (ZERO JARGON)
         // ==========================================
         if (showVoiceConfirmDialog && transcribedText != null) {
             AlertDialog(
-                onDismissRequest = { showVoiceConfirmDialog = false },
+                onDismissRequest = onDismissVoiceSos,
                 title = {
                     Text(
                         text = when (uiState.selectedLanguage) {
@@ -439,14 +385,7 @@ fun HomeScreen(
                 },
                 confirmButton = {
                     Button(
-                        onClick = {
-                            showVoiceConfirmDialog = false
-                            val parsed = VoiceDistressParser.parse(transcribedText!!)
-                            viewModel.handleIntent(
-                                HomeIntent.OnSosClicked(message = parsed.structuredSummary)
-                            )
-                            onNavigateToSosStatus()
-                        },
+                        onClick = onConfirmVoiceSos,
                         shape = RoundedCornerShape(10.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFD32F2F)),
                         modifier = Modifier
@@ -466,7 +405,7 @@ fun HomeScreen(
                 },
                 dismissButton = {
                     OutlinedButton(
-                        onClick = { showVoiceConfirmDialog = false },
+                        onClick = onDismissVoiceSos,
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -529,7 +468,7 @@ fun HomeScreen(
                 },
                 confirmButton = {
                     Button(
-                        onClick = { manDownDetector.cancelCountdown() },
+                        onClick = onCancelManDown,
                         colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -547,6 +486,81 @@ fun HomeScreen(
         }
     }
 }
+
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenPreview() {
+    PRANSETUTheme {
+        HomeScreenContent(
+            uiState = HomeUiState(
+                selectedLanguage = "en",
+                networkStatus = NetworkStatus.Available
+            ),
+            manDownTelemetry = ManDownTelemetry(),
+            showVoiceConfirmDialog = false,
+            transcribedText = null,
+            onLanguageClick = {},
+            onSosClicked = {},
+            onVoiceEmergencyClick = {},
+            onNavigateToFamilyCircle = {},
+            onNavigateToSettings = {},
+            onConfirmVoiceSos = {},
+            onDismissVoiceSos = {},
+            onCancelManDown = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenOdiaPreview() {
+    PRANSETUTheme {
+        HomeScreenContent(
+            uiState = HomeUiState(
+                selectedLanguage = "or",
+                networkStatus = NetworkStatus.Unavailable,
+                isMeshEnabled = true,
+                peerCount = 3
+            ),
+            manDownTelemetry = ManDownTelemetry(),
+            showVoiceConfirmDialog = false,
+            transcribedText = null,
+            onLanguageClick = {},
+            onSosClicked = {},
+            onVoiceEmergencyClick = {},
+            onNavigateToFamilyCircle = {},
+            onNavigateToSettings = {},
+            onConfirmVoiceSos = {},
+            onDismissVoiceSos = {},
+            onCancelManDown = {}
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun HomeScreenManDownPreview() {
+    PRANSETUTheme {
+        HomeScreenContent(
+            uiState = HomeUiState(selectedLanguage = "en"),
+            manDownTelemetry = ManDownTelemetry(
+                state = ManDownState.COUNTDOWN_ACTIVE,
+                countdownSeconds = 7
+            ),
+            showVoiceConfirmDialog = false,
+            transcribedText = null,
+            onLanguageClick = {},
+            onSosClicked = {},
+            onVoiceEmergencyClick = {},
+            onNavigateToFamilyCircle = {},
+            onNavigateToSettings = {},
+            onConfirmVoiceSos = {},
+            onDismissVoiceSos = {},
+            onCancelManDown = {}
+        )
+    }
+}
+
 
 @Composable
 private fun SeniorActionCard(
@@ -591,4 +605,22 @@ private fun SeniorActionCard(
             )
         }
     }
+}
+
+@Composable
+fun ConfirmDistress(onDismiss: () -> Unit, onSend: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.confirm_distress)) },
+        text = { Text(stringResource(R.string.distress_details)) },
+        confirmButton = {
+            Button(onClick = onSend, colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFC02534), contentColor = Color.White)) {
+                Text(stringResource(R.string.send_distress))
+            }
+        },
+        dismissButton = {
+            androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.btn_cancel)) }
+        }
+    )
 }

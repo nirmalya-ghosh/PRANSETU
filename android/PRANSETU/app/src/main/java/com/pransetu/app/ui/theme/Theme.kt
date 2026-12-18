@@ -9,8 +9,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = ProfessionalBlue,
-    onPrimary = White,
+    primary = Color(0xFF93C5FD),
+    onPrimaryContainer = White,
+    primaryContainer = Color(0xFF193D70),
+    onPrimary = DeepNavy,
     secondary = ProfessionalBlue,
     onSecondary = White,
     error = EmergencyRed,
@@ -26,18 +28,25 @@ private val DarkColorScheme = darkColorScheme(
 
 private val LightColorScheme = lightColorScheme(
     primary = ProfessionalBlue,
+    primaryContainer = Color(0xFFEFF6FF),
+    onPrimaryContainer = Color(0xFF172554),
+    secondaryContainer = Color(0xFFE2E8F0),
+    onSecondaryContainer = DeepNavy,
+    outlineVariant = Color(0xFFE2E8F0),
+    surfaceContainer = Color(0xFFF1F5F9),
+    surfaceContainerHigh = Color(0xFFEFF6FF),
     onPrimary = White,
     secondary = ProfessionalBlue,
     onSecondary = White,
     error = EmergencyRed,
     onError = White,
-    background = LightBackground,
+    background = Color(0xFFF8FAFC),
     onBackground = DarkNavy,
     surface = LightSurface,
     onSurface = DarkNavy,
-    surfaceVariant = LightSurfaceVariant,
-    onSurfaceVariant = SecondaryText,
-    outline = DarkBorder
+    surfaceVariant = Color(0xFFF1F5F9),
+    onSurfaceVariant = Color(0xFF475569),
+    outline = SecondaryText
 )
 
 @Composable

@@ -30,5 +30,12 @@ enum class DeliveryState {
     /** Delivery failed, automatic retry in progress */
     FAILED_RETRYING,
     /** All retry attempts exhausted or TTL expired */
-    EXPIRED
+    EXPIRED;
+
+    val serverReceived: Boolean get() = when (this) {
+        SERVER_RECEIVED, ACKNOWLEDGED, DISPATCHED, CLOSED -> true
+        else -> false
+    }
+
+    val terminal get() = this == CLOSED || this == EXPIRED
 }

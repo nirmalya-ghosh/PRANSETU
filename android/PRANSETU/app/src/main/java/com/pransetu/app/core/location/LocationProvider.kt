@@ -170,6 +170,12 @@ class LocationProvider(private val context: Context) : SensorEventListener {
     // -------------------------------------------------------------
     @SuppressLint("MissingPermission")
     fun startContinuousTracking() {
+        if (context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            if (isTracking) stopContinuousTracking()
+            _liveLocationFlow.value = null
+            return
+        }
         if (isTracking) return
         isTracking = true
 
@@ -263,6 +269,10 @@ class LocationProvider(private val context: Context) : SensorEventListener {
     // Best-Estimate Multi-Sensor Location Arbiter
     // -------------------------------------------------------------
     private fun processIncomingLocation(incoming: Location, sourceProvider: String) {
+        if (!incoming.hasAccuracy() || !incoming.accuracy.isFinite() || incoming.accuracy <= 0 ||
+            incoming.latitude !in -90.0..90.0 || incoming.longitude !in -180.0..180.0 ||
+            (incoming.latitude == 0.0 && incoming.longitude == 0.0) ||
+            System.currentTimeMillis() - incoming.time !in 0..30000L) return
         val currentBest = _liveLocationFlow.value
         val now = System.currentTimeMillis()
 
@@ -287,7 +297,7 @@ class LocationProvider(private val context: Context) : SensorEventListener {
         val newPrecisionFix = PrecisionLocationData(
             latitude = incoming.latitude,
             longitude = incoming.longitude,
-            accuracyMeters = if (incoming.hasAccuracy()) incoming.accuracy else 25.0f,
+            accuracyMeters = incoming.accuracy,
             altitudeMeters = computedAltitude,
             verticalAccuracyMeters = verticalAcc,
             speedMps = speed,
@@ -311,7 +321,7 @@ class LocationProvider(private val context: Context) : SensorEventListener {
             val isSignificantlyNewer = ageDifference > 1500L
             val isBetterAccuracy = newPrecisionFix.accuracyMeters <= currentBest.accuracyMeters
 
-            if (isSignificantlyNewer || isBetterAccuracy) {
+            if (ageDifference >= 0 && (isSignificantlyNewer || isBetterAccuracy)) {
                 _liveLocationFlow.value = newPrecisionFix
             }
         }
@@ -324,7 +334,7 @@ class LocationProvider(private val context: Context) : SensorEventListener {
      * Instantly returns the latest 1-second fresh high-precision location.
      */
     fun getBestLiveLocation(): Location? {
-        return _liveLocationFlow.value?.toAndroidLocation()
+        return _liveLocationFlow.value?.takeIf { System.currentTimeMillis() - it.timestamp in 0..30000L }?.toAndroidLocation()
     }
 
     /**
@@ -333,28 +343,30 @@ class LocationProvider(private val context: Context) : SensorEventListener {
     @SuppressLint("MissingPermission")
     suspend fun getLastKnownLocation(): Location? {
         // 1. Try our high-precision live cache first (freshest)
-        _liveLocationFlow.value?.let { return it.toAndroidLocation() }
+        getBestLiveLocation()?.let { return it }
 
         // 2. Try Fused Client
         return try {
-            val fusedLoc = fusedLocationClient.lastLocation.await()
+            val fusedLoc = try { fusedLocationClient.lastLocation.await() }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { null }
             if (fusedLoc != null) {
                 processIncomingLocation(fusedLoc, "fused_last_known")
-                return fusedLoc
+                getBestLiveLocation()?.let { return it }
             }
 
             // 3. Fallback to native GPS provider
-            val gpsLoc = locationManager?.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            val gpsLoc = runCatching { locationManager?.getLastKnownLocation(LocationManager.GPS_PROVIDER) }.getOrNull()
             if (gpsLoc != null) {
                 processIncomingLocation(gpsLoc, "gps_last_known")
-                return gpsLoc
+                getBestLiveLocation()?.let { return it }
             }
 
             // 4. Fallback to native Network provider
             val netLoc = locationManager?.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
             if (netLoc != null) {
                 processIncomingLocation(netLoc, "network_last_known")
-                return netLoc
+                getBestLiveLocation()?.let { return it }
             }
 
             null
@@ -368,7 +380,7 @@ class LocationProvider(private val context: Context) : SensorEventListener {
      */
     @SuppressLint("MissingPermission")
     suspend fun getCurrentLocation(): Location? {
-        _liveLocationFlow.value?.let { return it.toAndroidLocation() }
+        getBestLiveLocation()?.let { return it }
 
         return try {
             val cancellationTokenSource = com.google.android.gms.tasks.CancellationTokenSource()
@@ -378,7 +390,7 @@ class LocationProvider(private val context: Context) : SensorEventListener {
             ).await()
             if (fresh != null) {
                 processIncomingLocation(fresh, "fused_current")
-                fresh
+                getBestLiveLocation()
             } else {
                 getLastKnownLocation()
             }

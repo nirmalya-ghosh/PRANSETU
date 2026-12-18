@@ -1,5 +1,8 @@
 package com.pransetu.app
 
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.isActive
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -14,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.pransetu.app.feature.auth.AuthScreen
 import com.pransetu.app.feature.onboarding.OnboardingScreen
 import com.pransetu.app.feature.onboarding.OnboardingViewModel
 import com.pransetu.app.feature.home.HomeViewModel
@@ -61,7 +63,23 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycleScope.launch {
+            repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+                while (isActive) {
+                    try {
+                        CitizenSync.run(app)
+                        break
+                    } catch (cancel: kotlinx.coroutines.CancellationException) {
+                        throw cancel
+                    } catch (_: Exception) {
+                        CitizenSync.state.value = R.string.sync_failed
+                        kotlinx.coroutines.delay(5000)
+                    }
+                }
+            }
+        }
         enableEdgeToEdge()
+        ensureSystemPermissions()
         
         // Compute start destination ONCE at launch to avoid NavHost recomposition crash
         // If they skipped Auth and set up manual profile, isComplete will be true.
@@ -71,7 +89,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             // Track emergency mode: if any active SOS exists, switch to emergency theme
             val sosState by sosStatusViewModel.uiState.collectAsState()
-            val isEmergency = sosState.activeSos != null
+            val isEmergency = sosState.activeSos?.deliveryState?.terminal == false
             
             // Dynamic Language & Locale Propagation
             val settingsState by settingsViewModel.uiState.collectAsState()
@@ -108,10 +126,16 @@ class MainActivity : ComponentActivity() {
                     val rootNavController = rememberNavController()
                     val coroutineScope = androidx.compose.runtime.rememberCoroutineScope()
                     
-                    NavHost(
-                        navController = rootNavController,
-                        startDestination = startDest
-                    ) {
+                    val systemAlertViewModel: com.pransetu.app.feature.alert.AlertViewModel by viewModels {
+                        AppViewModelFactory(app)
+                    }
+                    val currentAlert by systemAlertViewModel.currentAlert.collectAsState()
+
+                    androidx.compose.foundation.layout.Box(modifier = Modifier.fillMaxSize()) {
+                        NavHost(
+                            navController = rootNavController,
+                            startDestination = startDest
+                        ) {
                     composable("onboarding") {
                         OnboardingScreen(
                             viewModel = onboardingViewModel,
@@ -119,28 +143,7 @@ class MainActivity : ComponentActivity() {
                                 rootNavController.navigate("main") {
                                     popUpTo("onboarding") { inclusive = true }
                                 }
-                            },
-                            onNavigateToAuth = {
-                                rootNavController.navigate("auth")
                             }
-                        )
-                    }
-                    composable("auth") {
-                        val authViewModel: com.pransetu.app.feature.auth.AuthViewModel by viewModels {
-                            AppViewModelFactory(app)
-                        }
-                        AuthScreen(
-                            viewModel = authViewModel,
-                            onLoginSuccess = {
-                                rootNavController.navigate("onboarding") {
-                                    popUpTo("auth") { inclusive = true }
-                                }
-                                // Signal auth complete back to onboarding
-                                onboardingViewModel.handleIntent(
-                                    com.pransetu.app.feature.onboarding.OnboardingIntent.AuthComplete
-                                )
-                            },
-                            onBack = { rootNavController.popBackStack() }
                         )
                     }
                     composable("main") {
@@ -155,12 +158,6 @@ class MainActivity : ComponentActivity() {
                             onLogout = {
                                 coroutineScope.launch {
                                     try { app.authRepository.signOut() } catch (_: Exception) {}
-                                    try { 
-                                        val gso = com.google.android.gms.auth.api.signin.GoogleSignInOptions.Builder(com.google.android.gms.auth.api.signin.GoogleSignInOptions.DEFAULT_SIGN_IN).build()
-                                        val googleClient = com.google.android.gms.auth.api.signin.GoogleSignIn.getClient(this@MainActivity, gso)
-                                        googleClient.signOut()
-                                        googleClient.revokeAccess()
-                                    } catch (_: Exception) {}
                                     try { app.userProfileStore.clearUserProfile() } catch (_: Exception) {}
                                     onboardingViewModel.resetOnboarding()
                                     rootNavController.navigate("onboarding") {
@@ -171,7 +168,63 @@ class MainActivity : ComponentActivity() {
                         )
                     }
                 }
+                
+                currentAlert?.let { alert ->
+                    com.pransetu.app.feature.alert.SystemAlertDialog(
+                        alert = alert,
+                        onDismiss = { systemAlertViewModel.dismissAlert() }
+                    )
+                }
+                    }
+                }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        app.locationProvider.startContinuousTracking()
+    }
+
+    private fun ensureSystemPermissions() {
+        val permissionsToRequest = mutableListOf<String>()
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                permissionsToRequest.add(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.BLUETOOTH_SCAN) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                permissionsToRequest.add(android.Manifest.permission.BLUETOOTH_SCAN)
+            }
+            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.BLUETOOTH_ADVERTISE) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                permissionsToRequest.add(android.Manifest.permission.BLUETOOTH_ADVERTISE)
+            }
+            if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.BLUETOOTH_CONNECT) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                permissionsToRequest.add(android.Manifest.permission.BLUETOOTH_CONNECT)
+            }
+        }
+
+        if (androidx.core.content.ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            permissionsToRequest.add(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            permissionsToRequest.add(android.Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+
+        if (permissionsToRequest.isNotEmpty()) {
+            androidx.core.app.ActivityCompat.requestPermissions(this, permissionsToRequest.toTypedArray(), 1010)
+        }
+
+        // Request exemption from battery optimizations so background services & sirens are never killed by OEM Doze
+        try {
+            val powerManager = getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager
+            if (powerManager != null && !powerManager.isIgnoringBatteryOptimizations(packageName)) {
+                val intent = android.content.Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = android.net.Uri.parse("package:$packageName")
+                }
+                startActivity(intent)
+            }
+        } catch (_: Exception) {}
     }
 }

@@ -282,12 +282,6 @@ private fun ShelterCard(
         else -> Icons.Default.Home
     }
 
-    val occupancyPercent = (shelter.occupancy.toFloat() / shelter.capacity * 100).toInt()
-    val occupancyColor = when {
-        occupancyPercent > 90 -> MaterialTheme.colorScheme.error
-        occupancyPercent > 70 -> Color(0xFFFBC02D)
-        else -> Color(0xFF10B981)
-    }
 
     Card(
         modifier = Modifier
@@ -356,57 +350,10 @@ private fun ShelterCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Capacity & Medical amenities
-            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-            androidx.compose.foundation.layout.FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Capacity: ${shelter.occupancy}/${shelter.capacity}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = occupancyColor,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = " ($occupancyPercent% full)",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                if (shelter.hasMedical) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.error.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(4.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.LocalHospital,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(R.string.shelters_medical_aid),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.error,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
+            Text(stringResource(R.string.shelter_unverified),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.height(12.dp))
 
             // Side-by-Side Maps and Offline Compass Buttons
             Row(

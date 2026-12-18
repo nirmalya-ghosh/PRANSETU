@@ -57,7 +57,7 @@ class HomeViewModel(
             profileName.isNotBlank() -> profileName
             !authUser?.displayName.isNullOrBlank() -> authUser!!.displayName!!
             !authUser?.email.isNullOrBlank() -> authUser!!.email!!.substringBefore("@")
-            else -> "Citizen"
+            else -> ""
         }
 
         state.copy(
@@ -76,12 +76,15 @@ class HomeViewModel(
         initialValue = HomeUiState()
     )
 
+    private val submitting = java.util.concurrent.atomic.AtomicBoolean(false)
+
     fun handleIntent(intent: HomeIntent) {
         when (intent) {
             is HomeIntent.OnSosClicked -> {
+                if (!submitting.compareAndSet(false, true)) return
                 viewModelScope.launch {
                     try {
-                        val location = try { locationProvider.getBestLiveLocation() ?: locationProvider.getCurrentLocation() } catch (e: Exception) { null }
+                        val location = try { locationProvider.getBestLiveLocation() ?: kotlinx.coroutines.withTimeoutOrNull(2500) { locationProvider.getCurrentLocation() } } catch (e: Exception) { null }
                         // Retrieve citizen identity for the SOS record (Original user details)
                         val profileName = try { userProfileStore.userName.first() } catch (_: Exception) { "" }
                         val profilePhone = try { userProfileStore.userPhone.first() } catch (_: Exception) { "" }
@@ -92,54 +95,47 @@ class HomeViewModel(
                             latitude = location?.latitude,
                             longitude = location?.longitude,
                             locationAccuracy = location?.accuracy,
-                            locationTimestamp = location?.time ?: System.currentTimeMillis(),
+                            locationTimestamp = location?.time,
                             message = intent.message,
+                            userLanguage = uiState.value.selectedLanguage,
+                            peopleCount = intent.peopleCount,
+                            medicalRequired = intent.medical,
+                            rawText = intent.rawText,
+                            audioLocalPath = intent.audioLocalPath,
                             userName = profileName.ifBlank { authUser?.displayName },
                             userPhone = profilePhone.ifBlank { null },
                             userEmail = effectiveEmail,
                             deviceIdentifier = nearbyConnectionsManager.myDeviceName
                         )
 
-                        _uiState.update { it.copy(sosFeedbackMessage = "Processing SOS...") }
-
-                        val isOnline = networkConnectivityObserver.isCurrentlyConnected()
-                        if (isOnline) {
-                            // DIRECT UPLINK TO OSDMA / EOC:
-                            // The device has active internet/cellular connection. Send directly to OSDMA / Supabase.
-                            val result = sosRepository.submitSos(sosModel)
-                            if (result.isSuccess) {
-                                _uiState.update {
-                                    it.copy(sosFeedbackMessage = "🚨 SOS Sent Directly to OSDMA / EOC Emergency Operations Centre!")
-                                }
-                            } else {
-                                // Fallback to mesh relay if direct remote call encountered an issue
-                                nearbyConnectionsManager.broadcastOriginSos(sosModel)
-                                _uiState.update {
-                                    it.copy(sosFeedbackMessage = "SOS Queued offline! Relaying over Nearby Mesh to reach a connected Gateway.")
-                                }
-                            }
+                        val context = nearbyConnectionsManager.context
+                        val stored = { _uiState.update { it.copy(sosTransmitted = true) } }
+                        if (sosRepository is com.pransetu.app.core.data.repository.RoomSosRepository) {
+                            sosRepository.submitWithReceipt(sosModel, stored).getOrThrow()
                         } else {
-                            // ZERO-CELLULAR / OFFLINE MODE:
-                            // No internet/cellular connection.
-                            // 1. Persist locally to Room
-                            sosRepository.submitSos(sosModel)
-
-                            // 2. Relay to other devices via Bluetooth/Wi-Fi Direct Mesh in order to find an internet-connected gateway device
-                            nearbyConnectionsManager.broadcastOriginSos(sosModel)
-
-                            _uiState.update {
-                                it.copy(sosFeedbackMessage = "No Internet: SOS saved locally & Relaying over Mesh to find an online Gateway!")
+                            sosRepository.submitSos(sosModel).getOrThrow()
+                            stored()
+                        }
+                        val state = sosRepository.getSosStatus(sosModel.sosId).getOrNull()
+                        if (state == "QUEUED" || state == "STORED") {
+                            com.pransetu.app.core.network.sync.SyncManager.enqueueOneTimeSync(context)
+                            if (nearbyConnectionsManager.isMeshActive.value) {
+                                nearbyConnectionsManager.broadcastOriginSos(sosModel)
                             }
                         }
                     } catch (e: Exception) {
-                        _uiState.update { it.copy(sosFeedbackMessage = "SOS Error: ${e.message}") }
+                        _uiState.update { it.copy(sosFeedbackMessage = e.message.orEmpty()) }
+                    } finally {
+                        submitting.set(false)
                     }
                 }
             }
             is HomeIntent.DismissSosFeedback -> {
-                _uiState.update { it.copy(sosFeedbackMessage = null) }
+                _uiState.update { it.copy(sosFeedbackMessage = null, sosTransmitted = false) }
             }
             is HomeIntent.ToggleMesh -> {
+                nearbyConnectionsManager.context.getSharedPreferences("relay", 0).edit()
+                    .putBoolean("enabled", intent.enable).apply()
                 try {
                     if (intent.enable) {
                         nearbyConnectionsManager.startMesh()
@@ -148,7 +144,7 @@ class HomeViewModel(
                     }
                     _uiState.update { it.copy(isMeshEnabled = intent.enable) }
                 } catch (e: Exception) {
-                    _uiState.update { it.copy(sosFeedbackMessage = "Mesh error: ${e.message}", isMeshEnabled = false) }
+                    _uiState.update { it.copy(sosFeedbackMessage = "Mesh Network Error: Unable to initialize relay engine (${e.message})", isMeshEnabled = false) }
                 }
             }
             is HomeIntent.SetLanguage -> {

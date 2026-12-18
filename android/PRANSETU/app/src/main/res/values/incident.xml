@@ -1,0 +1,34 @@
+<resources>
+    <string name="group_sos">Group SOS</string>
+    <string name="group_count">People needing help</string>
+    <string name="group_send">Send group SOS</string>
+    <string name="status_empty">No SOS recorded</string>
+    <string name="status_dispatch">Team dispatched</string>
+    <string name="status_closed">Case closed</string>
+    <string name="status_wait">Waiting for server receipt</string>
+    <string name="status_limit">Automatic retries stopped</string>
+    <string name="family_request">Please reply with your safety status and location.</string>
+    <string name="guest_entry">Continue as guest</string>
+    <string name="confirm_distress">Send an SOS?</string>
+    <string name="distress_details">Your saved contact details and available location will be included. No siren will sound.</string>
+    <string name="send_distress">Send SOS</string>
+    <string name="enter_code">Enter 6-digit OTP</string>
+    <string name="resend_code">Resend OTP</string>
+    <string name="send_code">Send OTP</string>
+    <string name="verify_code">Verify OTP</string>
+    <string name="qr_info">This QR code shares your name and phone number.</string>
+    <string name="text_sos">Text SOS</string>
+    <string name="sos_landmark">What happened or nearby landmark</string>
+    <string name="shelter_unverified">Sample directory. Location, services and availability are unverified.</string>
+    <string name="check_help">Record your status on this phone, then choose who to share it with.</string>
+    <string name="check_safe">I am safe</string>
+    <string name="no_check">No check-in yet</string>
+    <string name="share_check">Share check-in</string>
+    <string name="check_saved">Saved on this phone</string>
+    <string name="family_ok">Safe</string>
+    <string name="family_unknown">Unknown</string>
+    <string name="family_distress">Distress</string>
+    <string name="family_add">Add member</string>
+    <string name="family_empty">Add a contact to call or request a check-in by SMS.</string>
+    <string name="family_relation">Relationship</string>
+</resources>

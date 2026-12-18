@@ -51,8 +51,6 @@ class LiveDisasterFeedService(
         val ingestedAlerts = mutableListOf<AlertEntity>()
         val now = System.currentTimeMillis()
 
-        val userLat = userLocation?.latitude ?: 20.2961
-        val userLon = userLocation?.longitude ?: 85.8245
 
         // 1. Fetch Real-Time Earthquakes from USGS Global Real-Time 2.5+ Day Feed
         try {
@@ -82,9 +80,10 @@ class LiveDisasterFeedService(
                         val mag = properties.optDouble("mag", 3.0)
                         val place = properties.optString("place", "Seismic Active Zone")
                         val time = properties.optLong("time", now)
-                        val eqLon = coordinates?.optDouble(0) ?: userLon
-                        val eqLat = coordinates?.optDouble(1) ?: userLat
-                        val depthKm = coordinates?.optDouble(2) ?: 10.0
+                        val eqLon = coordinates?.optDouble(0) ?: continue
+                        val eqLat = coordinates.optDouble(1)
+                        if (!eqLon.isFinite() || !eqLat.isFinite()) continue
+                        val depthKm = coordinates.optDouble(2, 0.0)
                         val eventId = feature.optString("id", "usgs_${time}_$i")
                         val tsunami = properties.optInt("tsunami", 0)
 
@@ -127,15 +126,10 @@ class LiveDisasterFeedService(
         }
 
         // 2. Fetch Live Meteorological & Severe Weather Telemetry across User GPS & Monitored Sectors
-        val allSectors = mutableListOf(
-            TargetSector(
-                name = if (userLocation != null) "Your Real-Time GPS Sector" else "Odisha Capital Center",
-                district = if (userLocation != null) "Current GPS Location" else "Khordha",
-                lat = userLat,
-                lon = userLon,
-                isCoastal = false
-            )
-        )
+        val allSectors = mutableListOf<TargetSector>()
+        if (userLocation != null) allSectors.add(TargetSector(
+            name = "Device location", district = "GPS", lat = userLocation.latitude,
+            lon = userLocation.longitude, isCoastal = false))
         allSectors.addAll(KEY_MONITORED_SECTORS)
 
         // Query weather for all sectors in parallel
@@ -150,7 +144,7 @@ class LiveDisasterFeedService(
 
         // 3. Persist fresh alerts into Room Database
         if (ingestedAlerts.isNotEmpty()) {
-            alertDao.insertAlerts(ingestedAlerts)
+            alertDao.mergeFeed(ingestedAlerts)
             Result.success(ingestedAlerts.size)
         } else {
             Result.success(0)
@@ -235,9 +229,9 @@ class LiveDisasterFeedService(
                         title = title,
                         severity = severity,
                         timestamp = now,
-                        source = "IMD Doppler Radar & Open-Meteo Satellite Feed",
+                        source = "Open-Meteo",
                         isRead = false,
-                        bodyKey = "LIVE METEOROLOGICAL TELEMETRY: $weatherDescription across ${sector.name} (${sector.district} District). Real-time ground telemetry: Temp ${String.format(Locale.US, "%.1f", temp)}°C (Feels like ${String.format(Locale.US, "%.1f", apparentTemp)}°C), Surface Pressure ${String.format(Locale.US, "%.1f", pressure)} hPa, Humidity ${String.format(Locale.US, "%.0f", humidity)}%, Wind ${String.format(Locale.US, "%.1f", windSpeed)} km/h (Gusts: ${String.format(Locale.US, "%.1f", windGusts)} km/h), Precipitation ${String.format(Locale.US, "%.1f", precipitation)} mm/h.",
+                        bodyKey = "Weather: $weatherDescription across ${sector.name} (${sector.district} District). Conditions: Temp ${String.format(Locale.US, "%.1f", temp)}°C (Feels like ${String.format(Locale.US, "%.1f", apparentTemp)}°C), Surface Pressure ${String.format(Locale.US, "%.1f", pressure)} hPa, Humidity ${String.format(Locale.US, "%.0f", humidity)}%, Wind ${String.format(Locale.US, "%.1f", windSpeed)} km/h (Gusts: ${String.format(Locale.US, "%.1f", windGusts)} km/h), Precipitation ${String.format(Locale.US, "%.1f", precipitation)} mm/h.",
                         category = "WEATHER",
                         windSpeed = "${String.format(Locale.US, "%.1f", windSpeed)} km/h (Gusts: ${String.format(Locale.US, "%.1f", windGusts)} km/h)",
                         rainfall = "${String.format(Locale.US, "%.1f", precipitation)} mm/h",

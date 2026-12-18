@@ -32,6 +32,12 @@ fun AppHeader(
     ) {
         // Logo and Status
         Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(id = com.pransetu.app.R.drawable.pransetu_logo),
+                contentDescription = "PRANSETU Logo",
+                modifier = Modifier.size(28.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "PRANSETU",
                 style = MaterialTheme.typography.titleMedium,
@@ -62,7 +68,7 @@ fun AppHeader(
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = "Select Language",
+                    contentDescription = androidx.compose.ui.res.stringResource(com.pransetu.app.R.string.settings_language),
                     modifier = Modifier.size(16.dp),
                     tint = MaterialTheme.colorScheme.onSurface
                 )
@@ -78,9 +84,9 @@ fun ConnectionStatusIndicator(
     modifier: Modifier = Modifier
 ) {
     val statusColor = when {
-        status.equals("Online", ignoreCase = true) -> Color(0xFF10B981) // Safety Green
+        status == androidx.compose.ui.res.stringResource(com.pransetu.app.R.string.status_online) -> Color(0xFF10B981) // Safety Green
         isMeshOnly -> Color(0xFFF59E0B) // Warning Amber
-        status.equals("Offline", ignoreCase = true) -> Color(0xFFE53935) // Emergency Red
+        status == androidx.compose.ui.res.stringResource(com.pransetu.app.R.string.status_offline) -> Color(0xFFE53935) // Emergency Red
         else -> Color(0xFF94A3B8) // Secondary
     }
 

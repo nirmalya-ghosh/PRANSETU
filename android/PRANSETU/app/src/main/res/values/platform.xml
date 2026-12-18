@@ -1,0 +1,36 @@
+<resources>
+    <string name="ps_overview">Safety overview</string>
+    <string name="ps_network">Safety network</string>
+    <string name="ps_map">Map</string>
+    <string name="ps_inbox">Notifications</string>
+    <string name="ps_read">Mark all read</string>
+    <string name="ps_unread">Unread</string>
+    <string name="ps_empty">No saved alerts here</string>
+    <string name="ps_hold">Hold for 3 seconds</string>
+    <string name="ps_tap">Tap to review and confirm</string>
+    <string name="ps_mesh">Offline mesh</string>
+    <string name="ps_peers">Connected peers</string>
+    <string name="ps_location">Last location</string>
+    <string name="ps_prep">Preparedness</string>
+    <string name="ps_kit">Emergency kit</string>
+    <string name="ps_drill">Practice SOS</string>
+    <string name="ps_sim">Practice only. Nothing will be sent.</string>
+    <string name="ps_done">Practice complete</string>
+    <string name="ps_water">Drinking water</string>
+    <string name="ps_food">Packaged food</string>
+    <string name="ps_light">Torch and batteries</string>
+    <string name="ps_docs">Copies of important documents</string>
+    <string name="ps_power">Phone charger and power bank</string>
+    <string name="ps_aid">First aid kit</string>
+    <string name="ps_layers">Map layers</string>
+    <string name="ps_cached">Cached tiles only</string>
+    <string name="ps_missing">Location unavailable</string>
+    <string name="ps_queued">Pending uploads</string>
+    <string name="ps_search">Search alerts</string>
+    <string name="ps_consent">Nearby relay can share emergency details with other devices.</string>
+    <string name="ps_medical">Medical assistance needed</string>
+    <string name="ps_retry">Retry this SOS?</string>
+    <string name="ps_retry_info">Retry this request with its original ID and recorded location.</string>
+    <string name="ps_recorded">Recorded location</string>
+    <string name="ps_check">Check status</string>
+</resources>

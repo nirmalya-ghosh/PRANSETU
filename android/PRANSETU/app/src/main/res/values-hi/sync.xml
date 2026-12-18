@@ -1,0 +1,7 @@
+<resources>
+    <string name="sync_local">केवल इस डिवाइस पर सहेजा गया</string>
+    <string name="sync_wait">नियंत्रण केंद्र को भेज रहे हैं…</string>
+    <string name="sync_ok">नियंत्रण केंद्र ने अपडेट स्वीकार किया</string>
+    <string name="sync_failed">सिंक उपलब्ध नहीं है। ऐप खुला रहने पर फिर प्रयास होगा।</string>
+    <string name="sync_track">सक्रिय SOS के दौरान ऐप खुला रहने पर स्थान साझा करें (SOS से 6 घंटे तक)</string>
+</resources>

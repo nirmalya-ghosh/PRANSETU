@@ -40,199 +40,103 @@ import com.pransetu.app.core.sos.DeliveryState
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import android.content.Context
-import android.hardware.camera2.CameraManager
-import android.os.VibrationEffect
-import android.os.Vibrator
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.launch
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.semantics.*
 
-enum class SosTimelineState {
-    COMPLETED, CURRENT, PENDING
-}
+enum class SosTimelineState { COMPLETED, CURRENT, PENDING }
 
 @Composable
-fun SosStatusScreen(
-    viewModel: SosStatusViewModel,
-    onNavigateBack: () -> Unit
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val activeSos = uiState.activeSos
-    val context = LocalContext.current
-
-    DisposableEffect(activeSos) {
-        if (activeSos != null) {
-            val vibrator = try {
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-                    val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager
-                    vibratorManager?.defaultVibrator
-                } else {
-                    @Suppress("DEPRECATION")
-                    context.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-                }
-            } catch (e: Exception) { null }
-
-            val cameraManager = try {
-                context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager
-            } catch (e: Exception) { null }
-
-            var cameraId: String? = null
-            try {
-                cameraId = cameraManager?.cameraIdList?.firstOrNull()
-            } catch (e: Exception) { /* No camera available */ }
-
-            // Strobe flashlight using a Timer (safe for background thread)
-            val timer = java.util.Timer()
-            var flashOn = false
-            if (cameraId != null) {
-                timer.scheduleAtFixedRate(object : java.util.TimerTask() {
-                    override fun run() {
-                        try {
-                            flashOn = !flashOn
-                            cameraManager?.setTorchMode(cameraId, flashOn)
-                        } catch (e: Exception) { /* Camera unavailable or permission denied */ }
+fun SosStatusScreen(viewModel: SosStatusViewModel, incidentId: String? = null, onNavigateBack: () -> Unit) {
+    val app = com.pransetu.app.platform()
+    val records by viewModel.records.collectAsStateWithLifecycle()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val retry = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    Scaffold(topBar = {
+        PransetuTopAppBar(title = stringResource(R.string.sos_status_title),
+            canNavigateBack = true, navigateUp = onNavigateBack)
+    }) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp)) {
+            val record = if (incidentId == null) ui.activeSos else records.find { it.sosId == incidentId }
+            if (record == null) {
+                Text(stringResource(R.string.status_empty))
+                return@Column
+            }
+            val state = record.deliveryState
+            val label = when (state) {
+                DeliveryState.CLOSED -> R.string.status_closed
+                DeliveryState.DISPATCHED -> R.string.status_dispatch
+                DeliveryState.ACKNOWLEDGED -> R.string.delivery_operator_acknowledged
+                DeliveryState.SERVER_RECEIVED -> R.string.delivery_backend_received
+                DeliveryState.EXPIRED -> R.string.delivery_expired
+                DeliveryState.FAILED_RETRYING -> if (record.retryCount >= 5) R.string.status_limit else R.string.delivery_failed_retrying
+                DeliveryState.GATEWAY_RECEIVED -> R.string.delivery_gateway_reached
+                DeliveryState.RELAYING -> R.string.delivery_relaying
+                else -> R.string.status_wait
+            }
+            val colors = MaterialTheme.colorScheme
+            Card(Modifier.fillMaxWidth().animateContentSize(), shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = if (state.serverReceived) colors.primaryContainer else colors.errorContainer)) {
+                Column(Modifier.padding(20.dp)) {
+                    Text(java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM,
+                        java.text.DateFormat.SHORT).format(Date(record.createdAt)), style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.height(10.dp))
+                    Crossfade(label, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, label = "status") {
+                        Text(stringResource(it), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                     }
-                }, 0, 500)
-            }
-            
-            // SOS Morse vibration pattern — API-level safe
-            try {
-                val pattern = longArrayOf(0, 200, 100, 200, 100, 200, 300, 500, 100, 500, 100, 500, 300, 200, 100, 200, 100, 200, 1000)
-                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                    vibrator?.vibrate(VibrationEffect.createWaveform(pattern, 0))
-                } else {
-                    @Suppress("DEPRECATION")
-                    vibrator?.vibrate(pattern, 0)
-                }
-            } catch (e: Exception) { /* Vibration not supported */ }
-
-            onDispose {
-                timer.cancel()
-                try { vibrator?.cancel() } catch (e: Exception) { }
-                try {
-                    cameraId?.let { cameraManager?.setTorchMode(it, false) }
-                } catch (e: Exception) { }
-            }
-        } else {
-            onDispose { }
-        }
-    }
-
-    // UI Strobe Effect Animation
-    val infiniteTransition = rememberInfiniteTransition(label = "SosStrobe")
-    val strobeAlpha by infiniteTransition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(500),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "StrobeAlpha"
-    )
-
-    Scaffold(
-        topBar = {
-            PransetuTopAppBar(
-                title = stringResource(R.string.sos_status_title),
-                canNavigateBack = true,
-                navigateUp = onNavigateBack
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(16.dp)
-        ) {
-            if (activeSos == null) {
-                Text("No active SOS", style = MaterialTheme.typography.titleMedium)
-                return@Scaffold
-            }
-            
-            val dateFormat = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
-            val timeString = dateFormat.format(Date(activeSos.createdAt))
-            
-            // Header Card (Strobing)
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer(alpha = strobeAlpha),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.error)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        text = stringResource(R.string.sos_emergency_active),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onError
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "${stringResource(R.string.sos_created_at, timeString)}\n${if (activeSos.latitude != null) stringResource(R.string.sos_location_attached) else "Location not available"}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onError
-                    )
-                    
-                    if (activeSos.userMessage.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Voice Transcript: \"${activeSos.userMessage}\"",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onError
-                        )
-                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text(stringResource(R.string.group_count) + " · " + java.text.NumberFormat.getInstance().format(record.peopleCount))
+                    Text(record.sosId, style = MaterialTheme.typography.bodySmall)
                 }
             }
-            
-            Spacer(modifier = Modifier.height(32.dp))
-            
-            Text(
-                text = stringResource(R.string.sos_delivery_status),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            val state = activeSos.deliveryState
-            
-            // Timeline
-            Column(modifier = Modifier.fillMaxWidth()) {
-                TimelineItem(
-                    title = stringResource(R.string.delivery_sos_created),
-                    state = if (state >= DeliveryState.CREATED) SosTimelineState.COMPLETED else SosTimelineState.PENDING,
-                    isLast = false
-                )
-                TimelineItem(
-                    title = stringResource(R.string.delivery_saved_locally),
-                    state = if (state >= DeliveryState.STORED) SosTimelineState.COMPLETED else if (state == DeliveryState.CREATED) SosTimelineState.CURRENT else SosTimelineState.PENDING,
-                    isLast = false
-                )
-                TimelineItem(
-                    title = stringResource(R.string.delivery_searching_relay),
-                    state = if (state >= DeliveryState.RELAYING) SosTimelineState.COMPLETED else if (state == DeliveryState.QUEUED || state == DeliveryState.STORED) SosTimelineState.CURRENT else SosTimelineState.PENDING,
-                    isLast = false
-                )
-                TimelineItem(
-                    title = stringResource(R.string.delivery_backend_received),
-                    state = if (state >= DeliveryState.SERVER_RECEIVED) SosTimelineState.COMPLETED else if (state == DeliveryState.GATEWAY_RECEIVED || state == DeliveryState.RELAYING) SosTimelineState.CURRENT else SosTimelineState.PENDING,
-                    isLast = false
-                )
-                TimelineItem(
-                    title = stringResource(R.string.delivery_operator_acknowledged),
-                    state = if (state == DeliveryState.ACKNOWLEDGED || state == DeliveryState.CLOSED) SosTimelineState.COMPLETED else if (state == DeliveryState.SERVER_RECEIVED) SosTimelineState.CURRENT else SosTimelineState.PENDING,
-                    isLast = true
-                )
+            Spacer(Modifier.height(12.dp))
+            val recorded = if (record.locationTimestamp > 0L) {
+                "%.5f°, %.5f° · %s".format(record.latitude, record.longitude,
+                    java.text.DateFormat.getDateTimeInstance().format(Date(record.locationTimestamp)))
+            } else stringResource(R.string.ps_missing)
+            Text(stringResource(R.string.ps_recorded), fontWeight = FontWeight.Bold)
+            Text(recorded)
+            if (record.medicalRequired) Text(stringResource(R.string.ps_medical), color = colors.error)
+            (record.rawText ?: record.userMessage).takeIf { it.isNotBlank() }?.let { Text(it) }
+            if (!state.terminal) androidx.compose.material3.TextButton(onClick = { viewModel.refresh(record.sosId) }) {
+                Text(stringResource(R.string.ps_check))
             }
+            if (state == DeliveryState.FAILED_RETRYING && record.retryCount >= 5) {
+                androidx.compose.material3.Button(onClick = { retry.value = true }) { Text(stringResource(R.string.btn_retry)) }
+                if (retry.value) androidx.compose.material3.AlertDialog(
+                    onDismissRequest = { retry.value = false },
+                    title = { Text(stringResource(R.string.ps_retry)) },
+                    text = { Text(stringResource(R.string.ps_retry_info)) },
+                    confirmButton = { androidx.compose.material3.Button(onClick = {
+                        retry.value = false
+                        scope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                            if (app.database.sosDao().reopenFailed(record.sosId) == 1)
+                                com.pransetu.app.core.network.sync.SyncManager.enqueueOneTimeSync(app)
+                        }
+                    }) { Text(stringResource(R.string.btn_retry)) } },
+                    dismissButton = { androidx.compose.material3.TextButton(onClick = { retry.value = false }) {
+                        Text(stringResource(R.string.btn_cancel))
+                    } })
+            }
+            Spacer(Modifier.height(16.dp))
+            Text(stringResource(R.string.sos_delivery_status), style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(16.dp))
+            val done = SosTimelineState.COMPLETED
+            val waiting = SosTimelineState.PENDING
+            val current = SosTimelineState.CURRENT
+            TimelineItem(stringResource(R.string.delivery_saved_locally), done, false)
+            TimelineItem(stringResource(R.string.delivery_backend_received),
+                if (state.serverReceived) done else if (state.terminal || record.retryCount >= 5) waiting else current, false)
+            TimelineItem(stringResource(R.string.delivery_operator_acknowledged),
+                if (state == DeliveryState.ACKNOWLEDGED || record.acknowledgedAt > 0L) done
+                else if (state == DeliveryState.SERVER_RECEIVED) current else waiting, false)
+            TimelineItem(stringResource(R.string.status_dispatch),
+                if (state == DeliveryState.DISPATCHED) done else waiting, false)
+            TimelineItem(stringResource(R.string.status_closed), if (state == DeliveryState.CLOSED) done else waiting, true)
         }
     }
 }

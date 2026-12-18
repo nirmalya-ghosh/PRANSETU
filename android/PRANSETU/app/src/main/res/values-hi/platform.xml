@@ -1,0 +1,36 @@
+<resources>
+    <string name="ps_overview">सुरक्षा स्थिति</string>
+    <string name="ps_network">सुरक्षा नेटवर्क</string>
+    <string name="ps_map">नक्शा</string>
+    <string name="ps_inbox">सूचनाएँ</string>
+    <string name="ps_read">सभी पढ़े हुए मानें</string>
+    <string name="ps_unread">अपठित</string>
+    <string name="ps_empty">यहाँ कोई सहेजी गई चेतावनी नहीं है</string>
+    <string name="ps_hold">३ सेकंड दबाएँ</string>
+    <string name="ps_tap">पुष्टि के लिए टैप करें</string>
+    <string name="ps_mesh">ऑफ़लाइन मेश</string>
+    <string name="ps_peers">जुड़े उपकरण</string>
+    <string name="ps_location">अंतिम स्थान</string>
+    <string name="ps_prep">तैयारी</string>
+    <string name="ps_kit">आपातकालीन किट</string>
+    <string name="ps_drill">SOS अभ्यास</string>
+    <string name="ps_sim">केवल अभ्यास। कुछ भी नहीं भेजा जाएगा।</string>
+    <string name="ps_done">अभ्यास पूरा हुआ</string>
+    <string name="ps_water">पीने का पानी</string>
+    <string name="ps_food">पैक किया भोजन</string>
+    <string name="ps_light">टॉर्च और बैटरी</string>
+    <string name="ps_docs">ज़रूरी दस्तावेज़ों की प्रतियाँ</string>
+    <string name="ps_power">चार्जर और पावर बैंक</string>
+    <string name="ps_aid">प्राथमिक उपचार किट</string>
+    <string name="ps_layers">नक्शे की परतें</string>
+    <string name="ps_cached">केवल सहेजा नक्शा</string>
+    <string name="ps_missing">स्थान उपलब्ध नहीं है</string>
+    <string name="ps_queued">लंबित अपलोड</string>
+    <string name="ps_search">चेतावनी खोजें</string>
+    <string name="ps_consent">मेश से आपातकालीन जानकारी अन्य उपकरणों के साथ साझा हो सकती है।</string>
+    <string name="ps_medical">चिकित्सा सहायता चाहिए</string>
+    <string name="ps_retry">SOS फिर भेजें?</string>
+    <string name="ps_retry_info">इसी पहचान और दर्ज स्थान के साथ फिर भेजें।</string>
+    <string name="ps_recorded">दर्ज स्थान</string>
+    <string name="ps_check">स्थिति देखें</string>
+</resources>

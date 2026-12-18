@@ -3,10 +3,6 @@ package com.pransetu.app.core.hardware
 import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioManager
-import android.media.AudioTrack
 import android.os.Build
 import android.os.CombinedVibration
 import android.os.VibrationEffect
@@ -27,7 +23,6 @@ import kotlin.math.sin
 /**
  * Manages high-intensity multi-modal Emergency Rescue Beacons:
  * 1. Optical SOS: Strobes Camera LED in International Morse Code (••• — — — •••).
- * 2. High-Decibel Acoustic Siren: Synthesizes a 2.5kHz - 4.0kHz piercing tone via AudioTrack.
  * 3. Tactile SOS: Vibrates device in Morse SOS rhythm.
  */
 class EmergencyBeaconManager(private val context: Context) {
@@ -53,8 +48,6 @@ class EmergencyBeaconManager(private val context: Context) {
         } catch (_: Exception) { null }
     }
 
-    private var audioTrack: AudioTrack? = null
-    private var isPlayingSiren = false
 
     fun toggleBeacon() {
         if (_isBeaconActive.value) {
@@ -68,7 +61,6 @@ class EmergencyBeaconManager(private val context: Context) {
         if (_isBeaconActive.value) return
         _isBeaconActive.value = true
 
-        startAcousticSiren()
 
         beaconJob = coroutineScope.launch {
             try {
@@ -107,7 +99,6 @@ class EmergencyBeaconManager(private val context: Context) {
                 }
             } finally {
                 setTorch(false)
-                stopAcousticSiren()
             }
         }
     }
@@ -117,7 +108,6 @@ class EmergencyBeaconManager(private val context: Context) {
         beaconJob?.cancel()
         beaconJob = null
         setTorch(false)
-        stopAcousticSiren()
     }
 
     private fun setFlashAndHaptic(on: Boolean, durationMs: Long) {
@@ -153,77 +143,6 @@ class EmergencyBeaconManager(private val context: Context) {
                     vibrator?.vibrate(durationMs)
                 }
             }
-        } catch (_: Exception) {}
-    }
-
-    private fun startAcousticSiren() {
-        if (isPlayingSiren) return
-        isPlayingSiren = true
-
-        coroutineScope.launch(Dispatchers.IO) {
-            try {
-                val sampleRate = 44100
-                val minBufferSize = AudioTrack.getMinBufferSize(
-                    sampleRate,
-                    AudioFormat.CHANNEL_OUT_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT
-                )
-
-                val audioAttributes = AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build()
-
-                val audioFormat = AudioFormat.Builder()
-                    .setSampleRate(sampleRate)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .build()
-
-                audioTrack = AudioTrack.Builder()
-                    .setAudioAttributes(audioAttributes)
-                    .setAudioFormat(audioFormat)
-                    .setBufferSizeInBytes(minBufferSize * 4)
-                    .setTransferMode(AudioTrack.MODE_STREAM)
-                    .build()
-
-                audioTrack?.play()
-
-                // Generate sweeping sinusoidal waveform (2500 Hz to 3800 Hz warble)
-                val buffer = ShortArray(minBufferSize)
-                var phase = 0.0
-                var time = 0.0
-
-                while (isPlayingSiren && _isBeaconActive.value) {
-                    for (i in buffer.indices) {
-                        // Modulate frequency between 2500Hz and 3800Hz with 3Hz warble
-                        val frequency = 3150.0 + 650.0 * sin(2.0 * Math.PI * 3.0 * time)
-                        phase += 2.0 * Math.PI * frequency / sampleRate
-                        if (phase > 2.0 * Math.PI) phase -= 2.0 * Math.PI
-
-                        buffer[i] = (sin(phase) * 32000.0).toInt().toShort()
-                        time += 1.0 / sampleRate
-                    }
-                    audioTrack?.write(buffer, 0, buffer.size)
-                }
-            } catch (e: Exception) {
-                Log.e("EmergencyBeacon", "Error during acoustic siren playback", e)
-            } finally {
-                try {
-                    audioTrack?.stop()
-                    audioTrack?.release()
-                    audioTrack = null
-                } catch (_: Exception) {}
-            }
-        }
-    }
-
-    private fun stopAcousticSiren() {
-        isPlayingSiren = false
-        try {
-            audioTrack?.stop()
-            audioTrack?.release()
-            audioTrack = null
         } catch (_: Exception) {}
     }
 }

@@ -1,5 +1,7 @@
 package com.pransetu.app.feature.profile
 
+import com.pransetu.app.CitizenSync
+import androidx.compose.runtime.collectAsState
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
@@ -80,7 +82,7 @@ fun ProfileScreen(
             !authUser?.displayName.isNullOrBlank() -> authUser!!.displayName!!
             else -> ""
         }
-        phone = savedPhone
+        phone = CitizenSync.verifiedPhone() ?: savedPhone
     }
 
     Scaffold(
@@ -120,6 +122,7 @@ fun ProfileScreen(
 
             OutlinedTextField(
                 value = phone,
+                readOnly = CitizenSync.verifiedPhone() != null,
                 onValueChange = { phone = it },
                 label = { Text(stringResource(R.string.profile_phone)) },
                 placeholder = { Text(stringResource(R.string.profile_phone_hint)) },
@@ -133,8 +136,7 @@ fun ProfileScreen(
             Button(
                 onClick = {
                     coroutineScope.launch {
-                        userProfileStore.saveUserName(name)
-                        userProfileStore.saveUserPhone(phone)
+                        userProfileStore.saveProfile(name, phone)
                         onNavigateBack()
                     }
                 },
@@ -146,6 +148,13 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            val sync by CitizenSync.state.collectAsState()
+            val sharing by CitizenSync.sharing.collectAsState()
+            Text(stringResource(sync))
+            if (CitizenSync.verifiedPhone() != null) {
+                Text(stringResource(R.string.sync_track))
+                androidx.compose.material3.Switch(checked = sharing, onCheckedChange = { CitizenSync.sharing.value = it })
+            }
             // Logout Action Button
             OutlinedButton(
                 onClick = { showLogoutDialog = true },
@@ -158,7 +167,7 @@ fun ProfileScreen(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.size(8.dp))
-                Text("LOG OUT OF PRANSETU", fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.btn_sign_out), fontWeight = FontWeight.Bold)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -238,12 +247,12 @@ fun MedicalIdCard(name: String, phone: String) {
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = "Offline Medical SOS QR Code",
+                text = stringResource(R.string.profile_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "First responders can scan this without network connectivity",
+                text = stringResource(R.string.qr_info),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -253,14 +262,14 @@ fun MedicalIdCard(name: String, phone: String) {
             qrBitmap?.let {
                 Image(
                     bitmap = it,
-                    contentDescription = "Medical ID QR Code",
+                    contentDescription = stringResource(R.string.qr_info),
                     modifier = Modifier.size(180.dp)
                 )
             }
 
             Spacer(modifier = Modifier.height(8.dp))
             Text(text = name, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyLarge)
-            Text(text = "Emergency Contact: $phone", style = MaterialTheme.typography.bodyMedium)
+            Text(text = stringResource(R.string.profile_phone) + " · " + phone, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

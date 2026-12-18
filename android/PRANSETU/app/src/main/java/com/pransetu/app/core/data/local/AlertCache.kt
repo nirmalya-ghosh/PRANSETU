@@ -35,6 +35,27 @@ interface AlertDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAlerts(alerts: @JvmSuppressWildcards List<AlertEntity>)
 
+    @Query("SELECT * FROM alerts WHERE alertId IN (:ids)")
+    fun matching(ids: List<String>): List<AlertEntity>
+
+    @androidx.room.Transaction
+    fun mergeFeed(incoming: List<AlertEntity>) {
+        incoming.chunked(500).forEach { batch ->
+            val saved = matching(batch.map { it.alertId }).associateBy { it.alertId }
+            insertAlerts(batch.map { alert ->
+                val old = saved[alert.alertId]
+                when {
+                    old == null -> alert
+                    old.timestamp > alert.timestamp -> old
+                    old.title == alert.title && old.severity == alert.severity &&
+                        old.bodyKey == alert.bodyKey && old.actionInstruction == alert.actionInstruction ->
+                            alert.copy(isRead = old.isRead)
+                    else -> alert
+                }
+            })
+        }
+    }
+
     @Query("SELECT * FROM alerts ORDER BY isUpcoming ASC, severity DESC, timestamp DESC")
     fun observeAllAlerts(): Flow<List<AlertEntity>>
 
@@ -49,6 +70,9 @@ interface AlertDao {
 
     @Query("UPDATE alerts SET isRead = 1 WHERE alertId = :alertId")
     fun markAsRead(alertId: String)
+
+    @Query("UPDATE alerts SET isRead = 1 WHERE isRead = 0")
+    fun markAllRead()
 
     @Query("DELETE FROM alerts WHERE timestamp < :beforeTimestamp")
     fun pruneOldAlerts(beforeTimestamp: Long): Int

@@ -1,0 +1,34 @@
+<resources>
+    <string name="group_sos">ଗୋଷ୍ଠୀ SOS</string>
+    <string name="group_count">ସହାୟତା ଆବଶ୍ୟକ କରୁଥିବା ଲୋକ</string>
+    <string name="group_send">ଗୋଷ୍ଠୀ SOS ପଠାନ୍ତୁ</string>
+    <string name="status_empty">କୌଣସି SOS ନାହିଁ</string>
+    <string name="status_dispatch">ଦଳ ଯାତ୍ରା ଆରମ୍ଭ କରିଛି</string>
+    <string name="status_closed">ମାମଲା ବନ୍ଦ</string>
+    <string name="status_wait">ସର୍ଭରରୁ ନିଶ୍ଚିତକରଣକୁ ଅପେକ୍ଷା</string>
+    <string name="status_limit">ସ୍ୱୟଂଚାଳିତ ପ୍ରୟାସ ବନ୍ଦ ହୋଇଛି</string>
+    <string name="family_request">ଦୟାକରି ଆପଣଙ୍କ ସୁରକ୍ଷା ସ୍ଥିତି ଏବଂ ଅବସ୍ଥାନ ଜଣାନ୍ତୁ।</string>
+    <string name="guest_entry">ଅତିଥି ଭାବରେ ଆଗକୁ ବଢନ୍ତୁ</string>
+    <string name="confirm_distress">SOS ପଠାଇବେ କି?</string>
+    <string name="distress_details">ଆପଣଙ୍କ ସଞ୍ଚିତ ଯୋଗାଯୋଗ ତଥ୍ୟ ଏବଂ ଉପଲବ୍ଧ ଅବସ୍ଥାନ ପଠାଯିବ। ସାଇରନ୍ ବାଜିବ ନାହିଁ।</string>
+    <string name="send_distress">SOS ପଠାନ୍ତୁ</string>
+    <string name="enter_code">୬ ଅଙ୍କର OTP ଲେଖନ୍ତୁ</string>
+    <string name="resend_code">ପୁଣି OTP ପଠାନ୍ତୁ</string>
+    <string name="send_code">OTP ପଠାନ୍ତୁ</string>
+    <string name="verify_code">OTP ଯାଞ୍ଚ କରନ୍ତୁ</string>
+    <string name="qr_info">ଏହି QR କୋଡ୍ ଆପଣଙ୍କ ନାମ ଓ ଫୋନ୍ ନମ୍ବର ଦେଖାଏ।</string>
+    <string name="text_sos">ଲିଖିତ SOS</string>
+    <string name="sos_landmark">ଘଟଣା କିମ୍ବା ନିକଟସ୍ଥ ସ୍ଥାନ</string>
+    <string name="shelter_unverified">ନମୁନା ତାଲିକା। ଅବସ୍ଥାନ, ସେବା ଓ ଉପଲବ୍ଧତା ଯାଞ୍ଚ ହୋଇନାହିଁ।</string>
+    <string name="check_help">ଏହି ଫୋନରେ ସ୍ଥିତି ରଖନ୍ତୁ ଏବଂ କାହାକୁ ଜଣାଇବେ ବାଛନ୍ତୁ।</string>
+    <string name="check_safe">ମୁଁ ସୁରକ୍ଷିତ ଅଛି</string>
+    <string name="no_check">ଏପର୍ଯ୍ୟନ୍ତ ସୂଚନା ନାହିଁ</string>
+    <string name="share_check">ସ୍ଥିତି ପଠାନ୍ତୁ</string>
+    <string name="check_saved">ଫୋନରେ ସଞ୍ଚିତ ହେଲା</string>
+    <string name="family_ok">ସୁରକ୍ଷିତ</string>
+    <string name="family_unknown">ଅଜଣା</string>
+    <string name="family_distress">ବିପଦ</string>
+    <string name="family_add">ସଦସ୍ୟ ଯୋଡନ୍ତୁ</string>
+    <string name="family_empty">କଲ୍ କରିବାକୁ କିମ୍ବା SMS ରେ ଖବର ପଚାରିବାକୁ ସମ୍ପର୍କ ଯୋଡନ୍ତୁ।</string>
+    <string name="family_relation">ସମ୍ପର୍କ</string>
+</resources>

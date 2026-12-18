@@ -1,0 +1,7 @@
+<resources>
+    <string name="sync_local">Saved on device only</string>
+    <string name="sync_wait">Updating command centre…</string>
+    <string name="sync_ok">Command centre update accepted</string>
+    <string name="sync_failed">Sync unavailable. Retrying while open.</string>
+    <string name="sync_track">Share fresh location with operators during active SOS while the app is open (up to 6 hours from SOS)</string>
+</resources>

@@ -28,6 +28,7 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.dialog
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
@@ -80,6 +81,7 @@ fun MainAppScreen(
             composable(TopLevelDestination.HOME.route) {
                 HomeScreen(
                     viewModel = homeViewModel,
+                    openRoute = { route -> navController.navigate(route) { launchSingleTop = true } },
                     onNavigateToSettings = { navController.navigate("shelter_finder") },
                     onNavigateToSosStatus = { navController.navigate("sos_status") },
                     onNavigateToSafety = { navController.navigate("safety") },
@@ -90,13 +92,33 @@ fun MainAppScreen(
                     onLogout = onLogout
                 )
             }
+            dialog("confirm_sos") {
+                com.pransetu.app.feature.home.ConfirmDistress(
+                    onDismiss = { navController.popBackStack() },
+                    onSend = {
+                        navController.popBackStack()
+                        navController.navigate(TopLevelDestination.HOME.route) {
+                            popUpTo(TopLevelDestination.HOME.route)
+                            launchSingleTop = true
+                        }
+                        homeViewModel.handleIntent(com.pransetu.app.feature.home.HomeIntent.OnSosClicked())
+                    }
+                )
+            }
+            composable("incident/{id}") { entry ->
+                SosStatusScreen(sosStatusViewModel, entry.arguments?.getString("id")) { navController.popBackStack() }
+            }
             composable("sos_status") {
                 SosStatusScreen(
                     viewModel = sosStatusViewModel,
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
-            composable(TopLevelDestination.ALERTS.route) {
+            composable("map") { SafetyMap { navController.navigate("inbox") } }
+            composable("inbox") { AlertInbox { navController.popBackStack() } }
+            composable("mesh") { MeshCentre(homeViewModel) { navController.popBackStack() } }
+            composable("prep") { Preparedness({ navController.navigate("safety") }) { navController.popBackStack() } }
+            composable("alerts") {
                 AlertsScreen(
                     viewModel = alertsViewModel,
                     onNavigateToShelters = { navController.navigate("shelter_finder") }
@@ -174,6 +196,7 @@ fun MainAppScreen(
             composable("sos_history") {
                 SosHistoryScreen(
                     viewModel = sosHistoryViewModel,
+                    onOpen = { navController.navigate("incident/$it") },
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
@@ -214,7 +237,7 @@ private fun PransetuBottomBar(navController: NavHostController) {
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.onSurface,
             tonalElevation = 0.dp,
-            modifier = Modifier.height(70.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             val navBackStackEntry by navController.currentBackStackEntryAsState()
             val currentDestination = navBackStackEntry?.destination
@@ -224,16 +247,23 @@ private fun PransetuBottomBar(navController: NavHostController) {
                 NavigationBarItem(
                     selected = selected,
                     onClick = {
-                        navController.navigate(destination.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
+                        if (destination == TopLevelDestination.HOME) {
+                            navController.popBackStack(TopLevelDestination.HOME.route, inclusive = false)
+                        } else if (destination == TopLevelDestination.SOS) {
+                            navController.navigate(destination.route) { launchSingleTop = true }
+                        } else navController.navigate(destination.route) {
+                            popUpTo(TopLevelDestination.HOME.route)
                             launchSingleTop = true
-                            restoreState = true
                         }
                     },
                     icon = {
-                        if (destination.showBadge) {
+                        if (destination == TopLevelDestination.SOS) {
+                            androidx.compose.foundation.layout.Box(Modifier.size(36.dp).background(androidx.compose.ui.graphics.Color(0xFFC02534), CircleShape),
+                                contentAlignment = androidx.compose.ui.Alignment.Center) {
+                                Icon(destination.selectedIcon, stringResource(R.string.btn_sos),
+                                    tint = androidx.compose.ui.graphics.Color.White, modifier = Modifier.size(21.dp))
+                            }
+                        } else if (destination.showBadge) {
                             BadgedBox(
                                 badge = {
                                     Badge(

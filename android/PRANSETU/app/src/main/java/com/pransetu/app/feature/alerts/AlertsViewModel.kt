@@ -70,20 +70,8 @@ class AlertsViewModel(
                 inImpactZone = distanceKm <= entity.impactRadiusKm
             }
 
-            val timeDiff = now - entity.timestamp
-            val liveTimeAgo = when {
-                timeDiff < 60_000L -> "🟢 LIVE • Just now"
-                timeDiff < 3_600_000L -> "🟢 LIVE • ${timeDiff / 60_000L}m ago"
-                timeDiff < 86_400_000L -> {
-                    val timeStr = SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(entity.timestamp))
-                    "🟢 TODAY • $timeStr"
-                }
-                else -> {
-                    val dateStr = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(entity.timestamp))
-                    "📅 $dateStr"
-                }
-            }
-
+            val liveTimeAgo = java.text.DateFormat.getDateTimeInstance(
+                java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT).format(Date(entity.timestamp))
             val timeToImpact = if (entity.isUpcoming && entity.expectedImpactTime != null) {
                 val diffMs = entity.expectedImpactTime - now
                 if (diffMs > 0) {
@@ -133,11 +121,7 @@ class AlertsViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            // Clean out any legacy mock data from previous sessions
-            try {
-                alertDao.deleteAllAlerts()
-            } catch (_: Exception) {}
-
+            // Retain cached warnings offline.
             // Immediately ingest real-time live disaster feeds
             refreshLiveDisasterFeeds()
         }

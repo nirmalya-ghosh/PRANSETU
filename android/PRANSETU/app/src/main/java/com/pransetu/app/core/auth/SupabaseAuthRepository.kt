@@ -25,10 +25,8 @@ class SupabaseAuthRepository(
         val email = prefs.getString("user_email", null)
         val name = prefs.getString("user_display_name", null)
         val photo = prefs.getString("user_photo_url", null)
-        val token = prefs.getString("access_token", null)
-        if (token != null) {
-            supabase.userAccessToken = token
-        }
+        val token = prefs.getString("access_token", null)?.takeIf { it.isNotBlank() } ?: return null
+        supabase.userAccessToken = token
         return AuthUser(uid = uid, email = email, displayName = name, photoUrl = photo)
     }
 
@@ -45,61 +43,18 @@ class SupabaseAuthRepository(
         _currentUser.value = user
     }
 
-    private fun parseJwtClaims(idToken: String): Map<String, String?> {
-        return try {
-            val parts = idToken.split(".")
-            if (parts.size >= 2) {
-                val payload = String(Base64.decode(parts[1], Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING), Charsets.UTF_8)
-                val json = JSONObject(payload)
-                mapOf(
-                    "sub" to json.optString("sub", null),
-                    "email" to json.optString("email", null),
-                    "name" to json.optString("name", null),
-                    "picture" to json.optString("picture", null)
-                )
-            } else {
-                emptyMap()
-            }
-        } catch (e: Exception) {
-            Log.w(TAG, "Could not decode JWT payload", e)
-            emptyMap()
-        }
-    }
-
-    override suspend fun signInWithGoogle(idToken: String): Result<Unit> {
-        return try {
-            val claims = parseJwtClaims(idToken)
-            val uid = claims["sub"] ?: "user_${System.currentTimeMillis()}"
-            val email = claims["email"]
-            val name = claims["name"] ?: "Citizen User"
-            val photo = claims["picture"]
-
-            // Attempt Supabase GoTrue token exchange
-            val supabaseResult = supabase.signInWithGoogleIdToken(idToken)
-            val accessToken = if (supabaseResult.isSuccess) {
-                val json = supabaseResult.getOrNull()
-                json?.optString("access_token", null)
-            } else {
-                null
-            }
-
-            val user = AuthUser(
-                uid = uid,
-                email = email,
-                displayName = name,
-                photoUrl = photo
-            )
-
-            saveUser(user, accessToken)
-            Log.d(TAG, "Supabase sign in successful for user: $name ($email)")
-            Result.success(Unit)
-        } catch (e: Exception) {
-            Log.e(TAG, "Supabase sign in failed", e)
-            Result.failure(e)
-        }
+    override suspend fun signInWithGoogle(idToken: String): Result<Unit> = runCatching {
+        val session = supabase.signInWithGoogleIdToken(idToken).getOrThrow()
+        val token = session.getString("access_token").also { require(it.isNotBlank()) }
+        val verified = session.getJSONObject("user")
+        val metadata = verified.optJSONObject("user_metadata")
+        saveUser(AuthUser(uid = verified.getString("id"), email = verified.optString("email"),
+            displayName = metadata?.optString("full_name").orEmpty(), photoUrl = metadata?.optString("avatar_url")), token)
     }
 
     override fun signOut() {
+        FirebasePhoneAuthManager.signOut()
+        com.pransetu.app.CitizenSync.sharing.value = false
         prefs.edit().clear().apply()
         supabase.userAccessToken = null
         _currentUser.value = null

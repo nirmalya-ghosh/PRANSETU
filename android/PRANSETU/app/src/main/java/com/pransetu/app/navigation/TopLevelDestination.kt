@@ -2,6 +2,9 @@ package com.pransetu.app.navigation
 
 import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.People
@@ -28,13 +31,20 @@ enum class TopLevelDestination(
         titleTextResId = R.string.nav_home,
         route = "home"
     ),
-    ALERTS(
-        selectedIcon = Icons.Filled.Notifications,
-        unselectedIcon = Icons.Outlined.Notifications,
-        iconTextResId = R.string.nav_alerts,
-        titleTextResId = R.string.nav_alerts,
-        route = "alerts",
-        showBadge = true
+    MAP(
+        selectedIcon = Icons.Filled.Map,
+        unselectedIcon = Icons.Outlined.Map,
+        iconTextResId = R.string.ps_map,
+        titleTextResId = R.string.ps_map,
+        route = "map",
+        showBadge = false
+    ),
+    SOS(
+        selectedIcon = Icons.Filled.Warning,
+        unselectedIcon = Icons.Filled.Warning,
+        iconTextResId = R.string.btn_sos,
+        titleTextResId = R.string.btn_sos,
+        route = "confirm_sos"
     ),
     FAMILY(
         selectedIcon = Icons.Filled.People,

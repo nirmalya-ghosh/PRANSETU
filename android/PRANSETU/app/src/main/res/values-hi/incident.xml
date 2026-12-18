@@ -1,0 +1,34 @@
+<resources>
+    <string name="group_sos">समूह सहायता</string>
+    <string name="group_count">सहायता चाहने वाले लोग</string>
+    <string name="group_send">समूह के लिए SOS भेजें</string>
+    <string name="status_empty">कोई SOS दर्ज नहीं है</string>
+    <string name="status_dispatch">दल रवाना हुआ</string>
+    <string name="status_closed">मामला बंद</string>
+    <string name="status_wait">सर्वर की पुष्टि की प्रतीक्षा है</string>
+    <string name="status_limit">स्वचालित प्रयास रुक गए हैं</string>
+    <string name="family_request">कृपया अपनी सुरक्षा की स्थिति और स्थान बताएं।</string>
+    <string name="guest_entry">अतिथि के रूप में आगे बढ़ें</string>
+    <string name="confirm_distress">SOS भेजें?</string>
+    <string name="distress_details">आपकी सहेजी गई संपर्क जानकारी और उपलब्ध स्थान साझा किए जाएंगे। सायरन नहीं बजेगा।</string>
+    <string name="send_distress">SOS भेजें</string>
+    <string name="enter_code">6 अंकों का OTP डालें</string>
+    <string name="resend_code">OTP दोबारा भेजें</string>
+    <string name="send_code">OTP भेजें</string>
+    <string name="verify_code">OTP की पुष्टि करें</string>
+    <string name="qr_info">इस QR कोड में आपका नाम और फ़ोन नंबर है।</string>
+    <string name="text_sos">संदेश SOS</string>
+    <string name="sos_landmark">घटना या पास की पहचान</string>
+    <string name="shelter_unverified">उदाहरण सूची। स्थान, सेवाओं और उपलब्धता की पुष्टि नहीं हुई है।</string>
+    <string name="check_help">अपनी स्थिति फ़ोन में दर्ज करें, फिर चुनें कि किसे बताना है।</string>
+    <string name="check_safe">मैं सुरक्षित हूँ</string>
+    <string name="no_check">अभी कोई अपडेट नहीं</string>
+    <string name="share_check">स्थिति साझा करें</string>
+    <string name="check_saved">फ़ोन में सहेजा गया</string>
+    <string name="family_ok">सुरक्षित</string>
+    <string name="family_unknown">अज्ञात</string>
+    <string name="family_distress">संकट</string>
+    <string name="family_add">सदस्य जोड़ें</string>
+    <string name="family_empty">कॉल करने या SMS से हाल पूछने के लिए संपर्क जोड़ें।</string>
+    <string name="family_relation">रिश्ता</string>
+</resources>

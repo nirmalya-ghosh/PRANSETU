@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /**
@@ -29,6 +30,10 @@ class UserProfileStore(private val context: Context) {
     val isOnboardingComplete: Flow<Boolean> = context.profileDataStore.data
         .map { it[KEY_ONBOARDING_COMPLETE] ?: false }
 
+    val identity = context.profileDataStore.data.map { prefs ->
+        prefs[KEY_USER_NAME].orEmpty() to prefs[KEY_USER_PHONE].orEmpty()
+    }.distinctUntilChanged()
+
     val userName: Flow<String> = context.profileDataStore.data
         .map { it[KEY_USER_NAME] ?: "" }
 
@@ -40,6 +45,13 @@ class UserProfileStore(private val context: Context) {
 
     suspend fun setOnboardingComplete(complete: Boolean) {
         context.profileDataStore.edit { it[KEY_ONBOARDING_COMPLETE] = complete }
+    }
+
+    suspend fun saveProfile(name: String, phone: String) {
+        context.profileDataStore.edit {
+            it[KEY_USER_NAME] = name.trim()
+            it[KEY_USER_PHONE] = phone.trim()
+        }
     }
 
     suspend fun saveUserName(name: String) {
@@ -64,5 +76,13 @@ class UserProfileStore(private val context: Context) {
 
     suspend fun isOnboardingCompleteSync(): Boolean {
         return context.profileDataStore.data.first()[KEY_ONBOARDING_COMPLETE] ?: false
+    }
+
+    suspend fun getUserNameSync(): String {
+        return context.profileDataStore.data.first()[KEY_USER_NAME] ?: ""
+    }
+
+    suspend fun getUserPhoneSync(): String {
+        return context.profileDataStore.data.first()[KEY_USER_PHONE] ?: ""
     }
 }

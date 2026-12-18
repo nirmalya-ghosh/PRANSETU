@@ -26,24 +26,68 @@ class RoomSosRepository(
      * Submits an SOS: persists locally first, then attempts remote sync.
      * Never claims delivery without explicit acknowledgement.
      */
-    override suspend fun submitSos(sos: SosCanonicalModel): Result<Unit> = withContext(Dispatchers.IO) {
-        try {
-            // 1. Convert to entity and persist locally FIRST
-            val entity = sos.toEntity().copy(deliveryState = DeliveryState.STORED)
-            sosDao.insertSos(entity)
+    override suspend fun submitSos(sos: SosCanonicalModel): Result<Unit> = submitWithReceipt(sos) {}
 
-            // 2. Attempt remote sync (non-blocking for the user)
+    suspend fun submitWithReceipt(sos: SosCanonicalModel, onStored: () -> Unit): Result<Unit> = withContext(Dispatchers.IO) {
+        val eventManager = com.pransetu.app.core.network.events.EventManager.get()
+        try {
+            val entity = sos.toEntity().copy(deliveryState = DeliveryState.STORED)
+            val inserted = sosDao.insertSos(entity)
+            onStored()
+            if (inserted == -1L) return@withContext Result.success(Unit)
+
+            eventManager?.recordEvent(
+                eventType = "SOS_CREATED",
+                sosId = sos.sosId,
+                userId = sos.userEmail,
+                deviceId = sos.deviceIdentifier,
+                payload = org.json.JSONObject().apply {
+                    put("latitude", sos.latitude)
+                    put("longitude", sos.longitude)
+                    put("severity_code", sos.severityCode)
+                    put("people_count", sos.peopleCount)
+                    put("medical_required", sos.medicalRequired)
+                    put("battery_percent", sos.batteryPercent)
+                },
+                priority = 3
+            )
+
+
+            eventManager?.recordEvent(
+                eventType = "SOS_SAVED_LOCALLY",
+                sosId = sos.sosId,
+                payload = org.json.JSONObject().apply {
+                    put("storage_engine", "ROOM_SQLITE")
+                },
+                priority = 2
+            )
+
+            // Remote I/O starts after notifying the UI of durable storage.
             try {
+                eventManager?.recordEvent(
+                    eventType = "SOS_UPLOAD_STARTED",
+                    sosId = sos.sosId,
+                    payload = org.json.JSONObject().apply {
+                        put("endpoint", "supabase/sos_events")
+                    },
+                    priority = 2
+                )
+
                 val result = remoteRepo.submitSos(sos)
                 if (result.isSuccess) {
-                    sosDao.updateDeliveryState(sos.sosId, DeliveryState.SERVER_RECEIVED)
+                    sosDao.applyRemoteState(sos.sosId, DeliveryState.SERVER_RECEIVED, System.currentTimeMillis())
+                    eventManager?.recordEvent(
+                        eventType = "SOS_BACKEND_RECEIVED",
+                        sosId = sos.sosId,
+                        priority = 3
+                    )
                 } else {
                     // Remote failed — stays STORED, will retry later
-                    sosDao.updateDeliveryState(sos.sosId, DeliveryState.QUEUED)
+                    sosDao.queueStored(sos.sosId)
                 }
             } catch (_: Exception) {
                 // Network error — mark as queued for retry
-                sosDao.updateDeliveryState(sos.sosId, DeliveryState.QUEUED)
+                sosDao.queueStored(sos.sosId)
             }
 
             Result.success(Unit)
@@ -100,7 +144,9 @@ class RoomSosRepository(
             if (statusStr != null) {
                 try {
                     val newState = DeliveryState.valueOf(statusStr)
-                    sosDao.updateDeliveryState(sosId, newState)
+                    if (newState.serverReceived) {
+                        sosDao.applyRemoteState(sosId, newState, System.currentTimeMillis())
+                    }
                 } catch (e: Exception) {
                     // Ignore parsing errors
                 }
@@ -112,6 +158,10 @@ class RoomSosRepository(
      * Retries sending all pending SOS records to the backend.
      * Called by WorkManager or when connectivity is restored.
      */
+    suspend fun needsRetry() = withContext(Dispatchers.IO) {
+        sosDao.getPendingSos(maxRetries = 5).isNotEmpty()
+    }
+
     suspend fun retryPendingSos(): Int = withContext(Dispatchers.IO) {
         val pending = sosDao.getPendingSos(maxRetries = 5)
         var successCount = 0
@@ -119,9 +169,10 @@ class RoomSosRepository(
         for (entity in pending) {
             try {
                 val model = entity.toCanonicalModel()
+
                 val result = remoteRepo.submitSos(model)
                 if (result.isSuccess) {
-                    sosDao.updateDeliveryState(entity.sosId, DeliveryState.SERVER_RECEIVED)
+                    sosDao.applyRemoteState(entity.sosId, DeliveryState.SERVER_RECEIVED, System.currentTimeMillis())
                     successCount++
                 } else {
                     sosDao.incrementRetry(entity.sosId, DeliveryState.FAILED_RETRYING, System.currentTimeMillis())
@@ -158,10 +209,14 @@ fun SosCanonicalModel.toEntity(): SosEntity {
         hopCount = hopCount,
         ttl = ttl,
         deliveryState = try { DeliveryState.valueOf(deliveryState) } catch (_: Exception) { DeliveryState.CREATED },
+        userLanguage = userLanguage,
         userMessage = message ?: "",
         userName = userName,
         userPhone = userPhone,
-        userEmail = userEmail
+        userEmail = userEmail,
+        audioLocalPath = audioLocalPath,
+        audioUrl = audioUrl,
+        rawText = rawText
     )
 }
 
@@ -186,9 +241,13 @@ fun SosEntity.toCanonicalModel(): SosCanonicalModel {
         hopCount = hopCount,
         ttl = ttl,
         deliveryState = deliveryState.name,
+        userLanguage = userLanguage,
         message = if (userMessage.isNotEmpty()) userMessage else null,
         userName = userName,
         userPhone = userPhone,
-        userEmail = userEmail
+        userEmail = userEmail,
+        audioLocalPath = audioLocalPath,
+        audioUrl = audioUrl,
+        rawText = rawText
     )
 }

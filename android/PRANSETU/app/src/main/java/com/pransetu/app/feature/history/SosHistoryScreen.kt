@@ -55,7 +55,7 @@ import androidx.lifecycle.viewModelScope
 class SosHistoryViewModel(
     sosRepository: RoomSosRepository
 ) : ViewModel() {
-    val sosList: StateFlow<List<SosEntity>> = sosRepository.observeAllSos()
+    val sosList: StateFlow<List<SosEntity>> = sosRepository.observeAllSos().map { rows -> rows.filter { it.hopCount == 0 } }
         .stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5000),
@@ -66,6 +66,7 @@ class SosHistoryViewModel(
 @Composable
 fun SosHistoryScreen(
     viewModel: SosHistoryViewModel,
+    onOpen: (String) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     val sosList by viewModel.sosList.collectAsStateWithLifecycle()
@@ -124,7 +125,7 @@ fun SosHistoryScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                 }
                 items(sosList) { sos ->
-                    SosHistoryCard(sos = sos)
+                    SosHistoryCard(sos = sos) { onOpen(sos.sosId) }
                 }
                 item { Spacer(modifier = Modifier.height(16.dp)) }
             }
@@ -133,7 +134,7 @@ fun SosHistoryScreen(
 }
 
 @Composable
-private fun SosHistoryCard(sos: SosEntity) {
+private fun SosHistoryCard(sos: SosEntity, onOpen: () -> Unit) {
     val dateFormat = SimpleDateFormat("dd MMM yyyy, HH:mm:ss", Locale.getDefault())
     val timeString = dateFormat.format(Date(sos.createdAt))
 
@@ -160,12 +161,14 @@ private fun SosHistoryCard(sos: SosEntity) {
         DeliveryState.SERVER_RECEIVED -> "Server Received"
         DeliveryState.ACKNOWLEDGED -> "Acknowledged ✓"
         DeliveryState.CLOSED -> "Closed"
-        DeliveryState.FAILED_RETRYING -> "Retrying..."
+        DeliveryState.FAILED_RETRYING -> androidx.compose.ui.res.stringResource(if (sos.retryCount >= 5) com.pransetu.app.R.string.status_limit else com.pransetu.app.R.string.delivery_failed_retrying)
+        DeliveryState.DISPATCHED -> androidx.compose.ui.res.stringResource(com.pransetu.app.R.string.status_dispatch)
         DeliveryState.EXPIRED -> "Expired"
         else -> "Unknown"
     }
 
     Card(
+        onClick = onOpen,
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {

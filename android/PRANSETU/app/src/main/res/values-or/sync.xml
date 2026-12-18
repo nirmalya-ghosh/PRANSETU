@@ -1,0 +1,7 @@
+<resources>
+    <string name="sync_local">କେବଳ ଏହି ଡିଭାଇସରେ ସଞ୍ଚିତ</string>
+    <string name="sync_wait">ନିୟନ୍ତ୍ରଣ କେନ୍ଦ୍ରକୁ ପଠାଯାଉଛି…</string>
+    <string name="sync_ok">ନିୟନ୍ତ୍ରଣ କେନ୍ଦ୍ର ଅପଡେଟ୍ ଗ୍ରହଣ କରିଛି</string>
+    <string name="sync_failed">ସିଙ୍କ୍ ଉପଲବ୍ଧ ନାହିଁ। ଆପ୍ ଖୋଲା ଥିଲେ ପୁଣି ଚେଷ୍ଟା ହେବ।</string>
+    <string name="sync_track">ସକ୍ରିୟ SOS ସମୟରେ ଆପ୍ ଖୋଲା ଥିଲେ ଅବସ୍ଥାନ ଶେୟାର କରନ୍ତୁ (SOS ଠାରୁ ୬ ଘଣ୍ଟା ପର୍ଯ୍ୟନ୍ତ)</string>
+</resources>
