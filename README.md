@@ -1,6 +1,6 @@
 ## Android 1.1.0 · Field review build
 
-[Download the APK](https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.1.0-sync.20261218/PRANSETU-latest.apk) · [Command centre](https://pransetu-v1.vercel.app)
+[Download the APK](https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.1.0-sync.20261218/PRANSETU-latest.apk) · [Command centre](https://pransetu-command.vercel.app)
 
 SHA-256 `FFC025FCC1F0961CBC362201370AF2D8C56729C396C4B660B93986BE4D47A33A`
 
@@ -8,7 +8,7 @@ This debug-signed build is for supervised evaluation. Use Preparedness → Pract
 
 Verified phone sessions sync profile and language when the server migration and Firebase token integration are enabled. Enable foreground tracking in Profile to share current fixes during an active SOS for up to six hours. Older or invalid fixes are rejected. Background tracking is not guaranteed. Only a new high-severity command-centre weather warning can request a two-second notification sound. Android notification preferences and Do Not Disturb apply.
 
-Server setup lives in the [operations repository](https://github.com/MDWASIULLAH/pransetu). The older project overview below includes design goals and historical demonstrations. It is not a release certification.
+Server setup lives in the [operations setup guide](web/). The older project overview below includes design goals and historical demonstrations. It is not a release certification.
 
 ---
 
@@ -23,7 +23,7 @@ Server setup lives in the [operations repository](https://github.com/MDWASIULLAH
 </p>
 
 <p align="center">
-  <a href="https://pransetu-v1.vercel.app/"><strong>Open live EOC dashboard</strong></a>
+  <a href="https://pransetu-command.vercel.app/"><strong>Open live EOC dashboard</strong></a>
   &nbsp;·&nbsp;
   <a href="apk/PRANSETU-latest.apk">Download Android APK</a>
   &nbsp;·&nbsp;
@@ -468,7 +468,7 @@ PRANSETU is designed for India's linguistic diversity from the ground up.
 | [`android/PRANSETU/`](android/PRANSETU/) | Kotlin citizen app, offline SOS storage, and nearby-device relay |
 | [`apk/`](apk/) | Android builds available for download |
 | [`backend/`](backend/) | FastAPI backend files and SQL schema |
-| [Web dashboard repository](https://github.com/MDWASIULLAH/pransetu) | React operator dashboard and Supabase migrations |
+| [Command centre source](web/) | React operator dashboard and Supabase migrations |
 
 ---
 
@@ -505,8 +505,8 @@ cd android/PRANSETU
 **Prerequisites:** Node.js ≥ 20 · npm ≥ 10
 
 ```bash
-git clone https://github.com/MDWASIULLAH/pransetu.git
-cd pransetu
+git clone https://github.com/nirmalya-ghosh/PRANSETU.git
+cd PRANSETU/web
 
 # Install dependencies
 npm install
@@ -578,7 +578,7 @@ pytest tests/ -v
 | **Build (Android)** | Gradle CI workflow | Tag push |
 | **APK Artefact** | GitHub Actions upload | Signed release tag |
 
-Vercel configuration is defined in the [web project’s Vercel configuration](https://github.com/MDWASIULLAH/pransetu/blob/main/vercel.json). All SPA routes are rewritten to `index.html` to support client-side routing.
+Vercel configuration is defined in the [web project’s Vercel configuration](web/vercel.json). All SPA routes are rewritten to `index.html` to support client-side routing.
 
 ---
 
