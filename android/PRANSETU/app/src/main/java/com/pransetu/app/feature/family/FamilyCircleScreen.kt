@@ -52,6 +52,7 @@ import java.util.Locale
 fun FamilyCircleScreen(
     viewModel: FamilyCircleViewModel,
     canNavigateBack: Boolean = false,
+    onCheckIn: () -> Unit = { viewModel.markSelfSafe() },
     onNavigateBack: () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -99,7 +100,7 @@ fun FamilyCircleScreen(
             item {
                 SafetyBeaconHeroCard(
                     uiState = uiState,
-                    onBroadcastSafe = { viewModel.markSelfSafe() }
+                    onBroadcastSafe = onCheckIn
                 )
             }
 
@@ -221,6 +222,16 @@ fun FamilyCircleScreen(
                 }
             }
 
+            val activity = members.filter { it.lastCheckedInAt>0 && it.status!=FamilySafetyStatus.UNKNOWN.name }
+                .sortedByDescending { it.lastCheckedInAt }.take(5)
+            if (activity.isNotEmpty()) item {
+                Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Text(familyLabel(com.pransetu.app.R.string.sp_updates),fontWeight=FontWeight.Bold)
+                    activity.forEach { member ->
+                        Text(member.name+" · "+java.text.DateFormat.getDateTimeInstance().format(Date(member.lastCheckedInAt)))
+                    }
+                }
+            }
             item { Spacer(modifier = Modifier.height(120.dp)) }
         }
     }

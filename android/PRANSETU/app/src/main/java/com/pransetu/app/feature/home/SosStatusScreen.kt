@@ -95,7 +95,8 @@ fun SosStatusScreen(viewModel: SosStatusViewModel, incidentId: String? = null, o
             }
             Spacer(Modifier.height(12.dp))
             val recorded = if (record.locationTimestamp > 0L) {
-                "%.5f°, %.5f° · %s".format(record.latitude, record.longitude,
+                val accuracy = if (record.locationAccuracy > 0) " ±%.1f m".format(record.locationAccuracy) else ""
+                "%.5f°, %.5f°%s · %s".format(record.latitude, record.longitude, accuracy,
                     java.text.DateFormat.getDateTimeInstance().format(Date(record.locationTimestamp)))
             } else stringResource(R.string.ps_missing)
             Text(stringResource(R.string.ps_recorded), fontWeight = FontWeight.Bold)

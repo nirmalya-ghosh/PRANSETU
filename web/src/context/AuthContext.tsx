@@ -86,9 +86,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       <label>Password<input type="password" required name="password" autoComplete="current-password" className="mt-1 border rounded-lg p-3 w-full"/></label>
       {notice && <p role="alert" className="text-red-700">{notice}</p>}
       <button disabled={busy} className="bg-blue-700 text-white rounded-lg p-3">{busy ? 'Verifying…' : 'Sign in'}</button>
-      <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.1.0-sync.20261218/PRANSETU-latest.apk" className="flex items-center gap-4 text-blue-700 text-sm">
-        <img src="/assets/pransetu-1.1.0.png" width="116" height="116" alt="Download QR" />
-        Android 1.1.0 · Download evaluation APK
+      <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk" className="flex items-center gap-4 text-blue-700 text-sm">
+        <img src="/assets/pransetu-1.2.0.png" width="116" height="116" alt="Download QR" />
+        Android 1.2.0 · Download evaluation APK
       </a>
     </form>
   </main>;

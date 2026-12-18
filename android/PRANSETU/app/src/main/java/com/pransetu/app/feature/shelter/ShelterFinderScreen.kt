@@ -77,7 +77,7 @@ data class Shelter(
 )
 
 // Pre-cached Odisha Multi-purpose Cyclone & Emergency Shelters
-private val ODISHA_SHELTERS = listOf(
+internal val ODISHA_SHELTERS = listOf(
     Shelter("Dhamra Port Cyclone Relief Shelter", "Cyclone Shelter", "Bhadrak", 20.7850, 86.9600, 1200, 340, true),
     Shelter("SCB Medical College & Hospital", "Hospital", "Cuttack", 20.4700, 85.8900, 200, 180, true),
     Shelter("Cuttack Town Hall Relief Center", "Government Building", "Cuttack", 20.4625, 85.8830, 500, 312, true),
@@ -128,6 +128,7 @@ fun openShelterInGoogleMaps(context: Context, shelter: Shelter) {
 
 @Composable
 fun ShelterFinderScreen(
+    onMap: () -> Unit = {},
     onNavigateBack: () -> Unit,
     onNavigateToTactical: () -> Unit = {}
 ) {
@@ -180,6 +181,7 @@ fun ShelterFinderScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
+            androidx.compose.material3.TextButton(onClick=onMap,modifier=Modifier.fillMaxWidth()) { Text(stringResource(R.string.ps_map)) }
             // Location Proximity Notice (Live 1-Second GPS Feed)
             val currentLoc = precisionLocation
             Surface(

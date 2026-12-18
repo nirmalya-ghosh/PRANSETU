@@ -1,0 +1,36 @@
+<resources>
+    <string name="sp_access">ज़रूरी अनुमतियाँ</string>
+    <string name="sp_intro">प्राणसेतु में स्वागत है</string>
+    <string name="sp_location">सटीक स्थान</string>
+    <string name="sp_optional">अपनी अनुमतियाँ चुनें। इन्हें बाद में बदल सकते हैं।</string>
+    <string name="sp_granted">अनुमति दी</string>
+    <string name="sp_allow">अनुमति दें</string>
+    <string name="sp_settings">Android सेटिंग्स</string>
+    <string name="sp_no_app">संगत ऐप उपलब्ध नहीं है</string>
+    <string name="sp_include">सहेजा स्थान शामिल करें</string>
+    <string name="sp_injured">घायल लोग</string>
+    <string name="sp_priority">तत्काल बचाव चाहिए</string>
+    <string name="sp_flood">बाढ़ / बचाव</string>
+    <string name="sp_health">चिकित्सा</string>
+    <string name="sp_fire">आग / फँसे हुए</string>
+    <string name="sp_speech">बोलने के लिए माइक दबाएँ। भेजने से पहले जाँचें। केवल लिखा संदेश जाएगा।</string>
+    <string name="sp_category">आपातकाल का प्रकार</string>
+    <string name="sp_quick">त्वरित संदेश</string>
+    <string name="sp_trapped">मैं फँसा हुआ हूँ</string>
+    <string name="sp_evacuate">मुझे सुरक्षित जगह ले जाएँ</string>
+    <string name="sp_hurt">मुझे चिकित्सा सहायता चाहिए</string>
+    <string name="sp_transcript">संदेश संपादित करें</string>
+    <string name="sp_landmark">समूह का स्थान या पहचान</string>
+    <string name="sp_coordinator">समन्वयक का संपर्क (वैकल्पिक)</string>
+    <string name="sp_contrast">उच्च कंट्रास्ट</string>
+    <string name="sp_tap">SOS दबाकर रखने पर भी पुष्टि लें</string>
+    <string name="sp_clip">निजी वॉइस नोट · 30 सेकंड तक। पेज छोड़ते ही मिट जाएगा। ऑडियो नहीं भेजा जाएगा।</string>
+    <string name="sp_record">रिकॉर्ड करें</string>
+    <string name="sp_stop">रोकें</string>
+    <string name="sp_play">चलाएँ</string>
+    <string name="sp_discard">हटाएँ</string>
+    <string name="sp_audio_error">माइक या प्लेबैक उपलब्ध नहीं। आप टाइप कर सकते हैं।</string>
+    <string name="sp_updates">हाल की गतिविधि</string>
+    <string name="sp_near">नज़दीकी रिले</string>
+    <string name="sp_relay">रिले का मतलब बचाव दल की पुष्टि नहीं है।</string>
+</resources>

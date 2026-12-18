@@ -61,7 +61,15 @@ fun PRANSETUTheme(
     }
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = if (com.pransetu.app.DisplayPreferences.contrast) colorScheme.copy(
+            background = if (darkTheme) Color.Black else Color.White,
+            surface = if (darkTheme) Color.Black else Color.White,
+            onSurface = if (darkTheme) Color.White else Color.Black,
+            onBackground = if (darkTheme) Color.White else Color.Black,
+            onSurfaceVariant = if (darkTheme) Color.White else Color.Black,
+            outline = if (darkTheme) Color.White else Color.Black,
+            outlineVariant = if (darkTheme) Color.LightGray else Color.DarkGray
+        ) else colorScheme,
         typography = Typography,
         content = content
     )

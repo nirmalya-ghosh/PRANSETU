@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { Download, QrCode, Smartphone, X, ChevronDown } from 'lucide-react';
 
-const FALLBACK_URL = 'https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.1.0-sync.20261218/PRANSETU-latest.apk';
+const FALLBACK_URL = 'https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk';
 
 export const ApkQrCode: React.FC<{ collapsed?: boolean }> = ({ collapsed = false }) => {
   const [expanded, setExpanded] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
 
   const apkUrl = FALLBACK_URL;
-  const qrImageUrl = '/assets/pransetu-1.1.0.png';
+  const qrImageUrl = '/assets/pransetu-1.2.0.png';
 
   if (collapsed) {
     return (

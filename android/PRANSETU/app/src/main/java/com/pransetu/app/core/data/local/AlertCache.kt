@@ -7,6 +7,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 @Entity(tableName = "alerts")
 data class AlertEntity(
@@ -29,6 +30,17 @@ data class AlertEntity(
     val expectedImpactTime: Long? = null,
     val actionInstruction: String? = null
 )
+
+// Old installations stored generated warnings alongside observations. Never replay those instructions.
+internal fun AlertEntity.forDisplay(): AlertEntity {
+    val weather = alertId.startsWith("live_wx_")
+    if (!weather && !alertId.startsWith("usgs_live_")) return this
+    return copy(title = if (weather) "Open-Meteo" else "EARTHQUAKE",
+        source = if (weather) "Open-Meteo" else "USGS", severity = 0, impactRadiusKm = 0.0,
+        expectedImpactTime = null, isUpcoming = false, actionInstruction = null,
+        windSpeed = if (weather) windSpeed else null,
+        bodyKey = if (weather && (severity != 0 || title != "Open-Meteo")) null else bodyKey)
+}
 
 @Dao
 interface AlertDao {
@@ -57,7 +69,11 @@ interface AlertDao {
     }
 
     @Query("SELECT * FROM alerts ORDER BY isUpcoming ASC, severity DESC, timestamp DESC")
-    fun observeAllAlerts(): Flow<List<AlertEntity>>
+    fun storedAlerts(): Flow<List<AlertEntity>>
+
+    fun observeAllAlerts(): Flow<List<AlertEntity>> = storedAlerts().map { reports ->
+        reports.map { it.forDisplay() }.sortedWith(compareByDescending<AlertEntity> { it.severity }.thenByDescending { it.timestamp })
+    }
 
     @Query("SELECT * FROM alerts WHERE isUpcoming = 0 ORDER BY severity DESC, timestamp DESC")
     fun observeActiveAlerts(): Flow<List<AlertEntity>>

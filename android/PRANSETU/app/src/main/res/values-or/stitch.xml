@@ -1,0 +1,36 @@
+<resources>
+    <string name="sp_access">ଆବଶ୍ୟକ ଅନୁମତି</string>
+    <string name="sp_intro">ପ୍ରାଣସେତୁକୁ ସ୍ୱାଗତ</string>
+    <string name="sp_location">ସଠିକ୍ ଅବସ୍ଥାନ</string>
+    <string name="sp_optional">ଅନୁମତି ବାଛନ୍ତୁ। ପରେ ବଦଳାଇ ପାରିବେ।</string>
+    <string name="sp_granted">ଅନୁମତି ଅଛି</string>
+    <string name="sp_allow">ଅନୁମତି ଦିଅନ୍ତୁ</string>
+    <string name="sp_settings">Android ସେଟିଂସ୍</string>
+    <string name="sp_no_app">ଉପଯୁକ୍ତ ଆପ୍ ଉପଲବ୍ଧ ନାହିଁ</string>
+    <string name="sp_include">ସଞ୍ଚିତ ସ୍ଥାନ ଯୋଡ଼ନ୍ତୁ</string>
+    <string name="sp_injured">ଆହତ ବ୍ୟକ୍ତି</string>
+    <string name="sp_priority">ତୁରନ୍ତ ଉଦ୍ଧାର ଆବଶ୍ୟକ</string>
+    <string name="sp_flood">ବନ୍ୟା / ଉଦ୍ଧାର</string>
+    <string name="sp_health">ଚିକିତ୍ସା</string>
+    <string name="sp_fire">ନିଆଁ / ଫସିଛି</string>
+    <string name="sp_speech">କହିବାକୁ ମାଇକ୍ ଦବାନ୍ତୁ। ପଠାଇବା ପୂର୍ବରୁ ଯାଞ୍ଚ କରନ୍ତୁ। କେବଳ ଲେଖା ପଠାଯିବ।</string>
+    <string name="sp_category">ଜରୁରୀ ସ୍ଥିତି ପ୍ରକାର</string>
+    <string name="sp_quick">ତୁରନ୍ତ ବାର୍ତ୍ତା</string>
+    <string name="sp_trapped">ମୁଁ ଫସିଛି</string>
+    <string name="sp_evacuate">ମୋତେ ସୁରକ୍ଷିତ ସ୍ଥାନକୁ ନିଅନ୍ତୁ</string>
+    <string name="sp_hurt">ମୋତେ ଚିକିତ୍ସା ସହାୟତା ଦରକାର</string>
+    <string name="sp_transcript">ବାର୍ତ୍ତା ସମ୍ପାଦନ କରନ୍ତୁ</string>
+    <string name="sp_landmark">ଦଳର ଅବସ୍ଥାନ ବା ଚିହ୍ନ</string>
+    <string name="sp_coordinator">ସଂଯୋଜକଙ୍କ ଯୋଗାଯୋଗ (ଇଚ୍ଛାଧୀନ)</string>
+    <string name="sp_contrast">ଉଚ୍ଚ କଣ୍ଟ୍ରାଷ୍ଟ</string>
+    <string name="sp_tap">SOS ଦବାଇ ରଖିଲେ ମଧ୍ୟ ନିଶ୍ଚିତ କରନ୍ତୁ</string>
+    <string name="sp_clip">ବ୍ୟକ୍ତିଗତ ଭଏସ୍ ନୋଟ୍ · ୩୦ ସେକେଣ୍ଡ ପର୍ଯ୍ୟନ୍ତ। ପୃଷ୍ଠା ଛାଡ଼ିଲେ ଲିଭିଯିବ। ଅଡିଓ ପଠାଯିବ ନାହିଁ।</string>
+    <string name="sp_record">ରେକର୍ଡ କରନ୍ତୁ</string>
+    <string name="sp_stop">ବନ୍ଦ</string>
+    <string name="sp_play">ଚଲାନ୍ତୁ</string>
+    <string name="sp_discard">ଲିଭାନ୍ତୁ</string>
+    <string name="sp_audio_error">ମାଇକ୍ ବା ପ୍ଲେବ୍ୟାକ୍ ଉପଲବ୍ଧ ନାହିଁ। ଲେଖି ପାରିବେ।</string>
+    <string name="sp_updates">ସାମ୍ପ୍ରତିକ କାର୍ଯ୍ୟକଳାପ</string>
+    <string name="sp_near">ନିକଟସ୍ଥ ରିଲେ</string>
+    <string name="sp_relay">ରିଲେ ଉଦ୍ଧାରକାରୀଙ୍କ ସ୍ୱୀକୃତି ନୁହେଁ।</string>
+</resources>

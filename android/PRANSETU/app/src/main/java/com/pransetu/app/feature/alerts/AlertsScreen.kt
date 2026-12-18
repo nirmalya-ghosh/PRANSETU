@@ -1,5 +1,6 @@
 package com.pransetu.app.feature.alerts
 
+import androidx.compose.material.icons.filled.Map
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -55,6 +56,7 @@ import com.pransetu.app.core.data.local.AlertEntity
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlertsScreen(
+    onMap: () -> Unit = {},
     viewModel: AlertsViewModel,
     onNavigateToShelters: () -> Unit = {}
 ) {
@@ -98,6 +100,7 @@ fun AlertsScreen(
                 coroutineScope.launch { snackbarHostState.showSnackbar(msg) }
             }
         },
+        onMap = onMap,
         onNavigateToShelters = onNavigateToShelters,
         onSelectFilter = { viewModel.selectFilter(it) },
         onMarkAsRead = { viewModel.markAsRead(it) },
@@ -114,6 +117,7 @@ fun AlertsScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlertsScreenContent(
+    onMap: () -> Unit = {},
     uiState: AlertsUiState,
     searchQuery: String,
     isSearchActive: Boolean,
@@ -145,7 +149,7 @@ fun AlertsScreenContent(
     val rawAlerts = uiState.alerts
     val seismicCount = rawAlerts.count { it.entity.category.equals("EARTHQUAKE", ignoreCase = true) }
     val weatherCount = rawAlerts.count { it.entity.category.equals("WEATHER", ignoreCase = true) }
-    val activeCount = rawAlerts.count { it.entity.severity >= 1 }
+    val activeCount = rawAlerts.count { it.entity.severity >= 2 }
     val nearMeCount = rawAlerts.count { (it.distanceKm ?: 9999.0) <= 200.0 }
 
     val filterTabs = listOf(
@@ -162,6 +166,9 @@ fun AlertsScreenContent(
             PransetuTopAppBar(
                 title = stringResource(R.string.title_alerts),
                 actions = {
+                    IconButton(onClick = onMap) {
+                        Icon(androidx.compose.material.icons.Icons.Default.Map,stringResource(R.string.ps_map))
+                    }
                     IconButton(onClick = onToggleSearch) {
                         Icon(
                             imageVector = if (isSearchActive) Icons.Default.Close else Icons.Outlined.Search,
@@ -493,7 +500,7 @@ fun DisasterTelemetryHUD(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "Real-Time Sector Lock",
+                            text = "Last location",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -550,13 +557,13 @@ fun CriticalImpactRibbon(onNavigateToShelters: () -> Unit) {
                 Spacer(modifier = Modifier.width(10.dp))
                 Column {
                     Text(
-                        text = "CRITICAL: INSIDE DISASTER IMPACT ZONE",
+                        text = "Nearby warning",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.ExtraBold,
                         color = Color.White
                     )
                     Text(
-                        text = "Evacuate immediately or seek reinforced shelter.",
+                        text = "Review the latest source information.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Color.White.copy(alpha = 0.9f)
                     )
@@ -590,7 +597,7 @@ fun ExecutiveAlertCard(
         3 -> Color(0xFFD32F2F) to "RED ALERT"
         2 -> Color(0xFFE65100) to "ORANGE WARNING"
         1 -> Color(0xFFFBC02D) to "YELLOW WATCH"
-        else -> Color(0xFF0288D1) to "ADVISORY"
+        else -> Color(0xFF0288D1) to "REPORT"
     }
 
     val hazardIcon = when {
@@ -680,7 +687,7 @@ fun ExecutiveAlertCard(
                                 shape = RoundedCornerShape(6.dp)
                             ) {
                                 Text(
-                                    text = "Active Impact",
+                                    text = alert.source,
                                     style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold,
                                     color = Color(0xFF10B981),
@@ -722,7 +729,7 @@ fun ExecutiveAlertCard(
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = EmergencyTerminology.getEmergencyTypeName(context, alert.title),
+                            text = alert.title,
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -818,7 +825,7 @@ fun ExecutiveAlertCard(
                         )
                         if (!alert.affectedDistricts.isNullOrBlank()) {
                             Text(
-                                text = "Impacted Districts: ${alert.affectedDistricts}",
+                                text = "Reported area: ${alert.affectedDistricts}",
                                 style = MaterialTheme.typography.labelSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface
@@ -977,7 +984,7 @@ fun EmptyAlertsState(isSearch: Boolean = false) {
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = if (isSearch) "Try searching for a different district or hazard keyword." else "No active or forecasted emergency alerts in this sector. Doppler radar indicates clear atmospheric conditions.",
+                text = if (isSearch) "Try searching for a different district or hazard keyword." else "No matching reports available. Conditions are unknown.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center

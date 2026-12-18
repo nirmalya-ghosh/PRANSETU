@@ -1,0 +1,36 @@
+<resources>
+    <string name="sp_access">Essential permissions</string>
+    <string name="sp_intro">Welcome to PRANSETU</string>
+    <string name="sp_location">Precise location</string>
+    <string name="sp_optional">Choose what to allow. You can change these permissions later.</string>
+    <string name="sp_granted">Granted</string>
+    <string name="sp_allow">Allow</string>
+    <string name="sp_settings">Android settings</string>
+    <string name="sp_no_app">No compatible app available</string>
+    <string name="sp_include">Include saved location</string>
+    <string name="sp_injured">Injured people</string>
+    <string name="sp_priority">Need urgent rescue</string>
+    <string name="sp_flood">Flood / rescue</string>
+    <string name="sp_health">Medical</string>
+    <string name="sp_fire">Fire / trapped</string>
+    <string name="sp_speech">Tap the microphone to dictate. Review the text before sending. Only the transcript is sent.</string>
+    <string name="sp_category">Emergency category</string>
+    <string name="sp_quick">Quick messages</string>
+    <string name="sp_trapped">I am trapped</string>
+    <string name="sp_evacuate">I need evacuation</string>
+    <string name="sp_hurt">I need medical assistance</string>
+    <string name="sp_transcript">Editable transcript</string>
+    <string name="sp_landmark">Group location or landmark</string>
+    <string name="sp_coordinator">Coordinator contact (optional)</string>
+    <string name="sp_contrast">High-contrast display</string>
+    <string name="sp_tap">Require confirmation even when holding SOS</string>
+    <string name="sp_clip">Private voice note · up to 30 seconds. Deleted when leaving this page. Audio is not sent.</string>
+    <string name="sp_record">Record</string>
+    <string name="sp_stop">Stop</string>
+    <string name="sp_play">Play</string>
+    <string name="sp_discard">Delete</string>
+    <string name="sp_audio_error">Microphone or playback unavailable. You can type instead.</string>
+    <string name="sp_updates">Recent activity</string>
+    <string name="sp_near">Nearby relay</string>
+    <string name="sp_relay">Peer relay is not confirmation from a responder.</string>
+</resources>

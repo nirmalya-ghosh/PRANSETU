@@ -75,26 +75,10 @@ fun OnboardingScreen(
     androidx.compose.runtime.LaunchedEffect(uiState.registrationComplete) {
         if (uiState.registrationComplete) onFinishOnboarding()
     }
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val activity = remember(context) {
-        var ctx = context
-        while (ctx is android.content.ContextWrapper) {
-            if (ctx is android.app.Activity) break
-            ctx = ctx.baseContext
-        }
-        ctx as? android.app.Activity
-    }
+    val activity = androidx.activity.compose.LocalActivityResultRegistryOwner.current as? android.app.Activity
     var simpleStep by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(1) } // 1: Language, 2: Permissions, 3: Citizen Name
     var localOtpCode by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
     val effectiveOtpCode = if (otpCode.isNotEmpty()) otpCode else localOtpCode
-
-    // Permission launcher
-    val permissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { results ->
-        viewModel.handleIntent(OnboardingIntent.PermissionsResult(results))
-        simpleStep = 3
-    }
 
     androidx.activity.compose.BackHandler(enabled = simpleStep > 1) {
         simpleStep--
@@ -159,7 +143,7 @@ fun OnboardingScreen(
                 when (targetStep) {
                     1 -> {
                         // ==========================================
-                        // STEP 1: CHOOSE LANGUAGE (80DP LARGE CARDS)
+                        // Language and introduction
                         // ==========================================
                         Column(
                             modifier = Modifier
@@ -167,6 +151,7 @@ fun OnboardingScreen(
                                 .verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
                             verticalArrangement = Arrangement.Top
                         ) {
+                            com.pransetu.app.WelcomeCard()
                             Text(
                                 text = androidx.compose.ui.res.stringResource(com.pransetu.app.R.string.onboarding_language_title),
                                 fontSize = 26.sp,
@@ -191,60 +176,9 @@ fun OnboardingScreen(
                             }
                         }
                     }
-                    2 -> {
-                        // ==========================================
-                        // STEP 2: EMERGENCY RESCUE PERMISSIONS
-                        // ==========================================
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(vertical = 16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(96.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Security,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(52.dp)
-                                )
-                            }
-
-                            Spacer(modifier = Modifier.height(24.dp))
-
-                            Text(
-                                text = when (uiState.selectedLanguage) {
-                                    "or" -> "ଜରୁରୀକାଳୀନ ଅନୁମତି"
-                                    "hi" -> "आपातकालीन अनुमतियां"
-                                    else -> "Emergency Permissions"
-                                },
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Text(
-                                text = when (uiState.selectedLanguage) {
-                                    "or" -> "ମୋବାଇଲ୍ ନେଟୱାର୍କ ବିଚ୍ଛିନ୍ନ ହେଲେ ମଧ୍ୟ PRANSETU ନିକଟସ୍ଥ ଫୋନ୍ ଏବଂ ଜିପିଏସ୍ ମାଧ୍ୟମରେ ସାହାଯ୍ୟ ସଙ୍କେତ ପଠାଇବା ପାଇଁ ଅନୁମତି ଆବଶ୍ୟକ କରେ।"
-                                    "hi" -> "मोबाइल नेटवर्क बंद होने पर भी PRANSETU नजदीकी फोन और जीपीएस के जरिए मदद भेजने के लिए अनुमति का उपयोग करता है。"
-                                    else -> "PRANSETU requires location and nearby Bluetooth access to broadcast rescue signals to emergency responders even without internet."
-                                },
-                                fontSize = 16.sp,
-                                lineHeight = 24.sp,
-                                textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            
-                        }
+                    2 -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        com.pransetu.app.PermissionCards()
                     }
                     3 -> {
                         // ==========================================
@@ -253,7 +187,7 @@ fun OnboardingScreen(
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(vertical = 16.dp),
+                                .verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
                             verticalArrangement = Arrangement.Center
                         ) {
                             Text(
@@ -438,55 +372,8 @@ fun OnboardingScreen(
                         }
                     }
                     2 -> {
-                        Button(
-                            onClick = {
-                                val perms = mutableListOf(
-                                    Manifest.permission.ACCESS_FINE_LOCATION,
-                                    Manifest.permission.ACCESS_COARSE_LOCATION
-                                )
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                    perms.add(Manifest.permission.BLUETOOTH_ADVERTISE)
-                                    perms.add(Manifest.permission.BLUETOOTH_CONNECT)
-                                    perms.add(Manifest.permission.BLUETOOTH_SCAN)
-                                }
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    perms.add(Manifest.permission.POST_NOTIFICATIONS)
-                                    perms.add(Manifest.permission.NEARBY_WIFI_DEVICES)
-                                }
-                                permissionLauncher.launch(perms.toTypedArray())
-                            },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp)
-                        ) {
-                            Text(
-                                text = when (uiState.selectedLanguage) {
-                                    "or" -> "ଅନୁମତି ଦିଅନ୍ତୁ"
-                                    "hi" -> "अनुमति दें"
-                                    else -> "Allow Permissions"
-                                },
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
-                        OutlinedButton(
-                            onClick = { simpleStep = 3 },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                        ) {
-                            Text(
-                                text = when (uiState.selectedLanguage) {
-                                    "or" -> "ପରେ ଦେବି (Skip)"
-                                    "hi" -> "बाद में (Skip)"
-                                    else -> "Skip for Now"
-                                },
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Bold
-                            )
+                        Button(onClick = { simpleStep = 3 }, modifier = Modifier.fillMaxWidth()) {
+                            Text(androidx.compose.ui.res.stringResource(com.pransetu.app.R.string.btn_continue))
                         }
                     }
                     3 -> {

@@ -85,16 +85,9 @@ class LiveDisasterFeedService(
                         if (!eqLon.isFinite() || !eqLat.isFinite()) continue
                         val depthKm = coordinates.optDouble(2, 0.0)
                         val eventId = feature.optString("id", "usgs_${time}_$i")
-                        val tsunami = properties.optInt("tsunami", 0)
-
-                        val severity = when {
-                            tsunami == 1 || mag >= 6.5 -> 3 // Red Alert / Critical
-                            mag >= 5.0 -> 2 // Orange Warning
-                            mag >= 3.8 -> 1 // Yellow Watch
-                            else -> 0 // Advisory / Info
-                        }
-
-                        val title = if (tsunami == 1) "TSUNAMI WARNING" else "EARTHQUAKE"
+                        // Seismic measurements are not public warning declarations.
+                        val title = "EARTHQUAKE"
+                        val severity = 0
 
                         ingestedAlerts.add(
                             AlertEntity(
@@ -106,16 +99,16 @@ class LiveDisasterFeedService(
                                 isRead = false,
                                 bodyKey = "LIVE SEISMIC EVENT: Magnitude ${String.format(Locale.US, "%.1f", mag)} earthquake recorded at $place. Focal Depth: ${String.format(Locale.US, "%.1f", depthKm)} km. Real-time seismic event ingested via USGS Tectonic Network.",
                                 category = "EARTHQUAKE",
-                                windSpeed = if (tsunami == 1) "Tsunami Wave Risk" else "Seismic Wave Energy",
+                                windSpeed = null,
                                 rainfall = "Magnitude ${String.format(Locale.US, "%.1f", mag)}",
                                 affectedDistricts = place,
                                 latitude = eqLat,
                                 longitude = eqLon,
                                 locationName = place,
-                                impactRadiusKm = (mag * 30.0).coerceAtLeast(35.0),
+                                impactRadiusKm = 0.0,
                                 isUpcoming = false,
                                 expectedImpactTime = time,
-                                actionInstruction = if (mag >= 5.0) "Drop, Cover, and Hold On! Stay clear of exterior walls, glass windows, and unreinforced buildings." else "Minor seismic event recorded. Keep PRANSETU offline shelter radar ready."
+                                actionInstruction = null
                             )
                         )
                     }
@@ -153,7 +146,7 @@ class LiveDisasterFeedService(
 
     private fun fetchSectorWeatherTelemetry(sector: TargetSector, now: Long): AlertEntity? {
         try {
-            val urlStr = "https://api.open-meteo.com/v1/forecast?latitude=${sector.lat}&longitude=${sector.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_days=1"
+            val urlStr = "https://api.open-meteo.com/v1/forecast?latitude=${sector.lat}&longitude=${sector.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m&forecast_days=1&timeformat=unixtime"
             val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
                 connectTimeout = 5000
@@ -170,79 +163,54 @@ class LiveDisasterFeedService(
                 val current = json.optJSONObject("current")
 
                 if (current != null) {
-                    val temp = current.optDouble("temperature_2m", 28.0)
-                    val apparentTemp = current.optDouble("apparent_temperature", 30.0)
-                    val humidity = current.optDouble("relative_humidity_2m", 70.0)
-                    val windSpeed = current.optDouble("wind_speed_10m", 12.0)
-                    val windGusts = current.optDouble("wind_gusts_10m", 20.0)
-                    val precipitation = current.optDouble("precipitation", 0.0)
-                    val pressure = current.optDouble("surface_pressure", 1010.0)
-                    val weatherCode = current.optInt("weather_code", 0)
-
-                    val isThunderstorm = weatherCode in listOf(95, 96, 99)
-                    val isHeavyRain = weatherCode in listOf(65, 81, 82) || precipitation > 25.0
-                    val isHighWind = windSpeed > 50.0 || windGusts > 70.0
-                    val isSeverePressureDrop = pressure < 995.0
-                    val isExtremeHeat = temp > 40.0
-
-                    val severity = when {
-                        isSeverePressureDrop || (isHighWind && isHeavyRain) || windSpeed > 75.0 -> 3 // Red Alert
-                        isThunderstorm || isHighWind || isHeavyRain || temp > 42.0 -> 2 // Orange Warning
-                        windSpeed > 25.0 || precipitation > 2.0 || temp > 38.0 -> 1 // Yellow Watch
-                        else -> 0 // Advisory / Live Normal
-                    }
-
-                    val title = when {
-                        isHighWind && windSpeed > 60.0 -> "CYCLONE"
-                        isSeverePressureDrop -> "STORM SURGE"
-                        isThunderstorm -> "LIGHTNING"
-                        isHeavyRain -> "FLOOD"
-                        isExtremeHeat -> "HEATWAVE"
-                        else -> "IMD WEATHER NOWCAST"
-                    }
+                    val timestamp = current.getLong("time") * 1000L
+                    if (now - timestamp !in 0L..3600000L) return null
+                    val temp = current.getDouble("temperature_2m")
+                    val apparentTemp = current.getDouble("apparent_temperature")
+                    val humidity = current.getDouble("relative_humidity_2m")
+                    val windSpeed = current.getDouble("wind_speed_10m")
+                    val windGusts = current.getDouble("wind_gusts_10m")
+                    val precipitation = current.getDouble("precipitation")
+                    val pressure = current.getDouble("surface_pressure")
+                    val weatherCode = current.getInt("weather_code")
+                    val severity = 0
+                    val title = "Open-Meteo"
 
                     val weatherDescription = when (weatherCode) {
-                        0 -> "Clear sky & stable atmosphere"
-                        1, 2, 3 -> "Partly cloudy with mild maritime breeze"
+                        0 -> "Clear sky"
+                        1, 2, 3 -> "Cloud cover"
                         45, 48 -> "Fog & low visibility"
                         51, 53, 55 -> "Drizzle & humid conditions"
                         61, 63 -> "Moderate rain showers active"
                         65 -> "Heavy torrential rain downpour"
-                        80, 81, 82 -> "Violent convective rain showers"
+                        80, 81, 82 -> "Rain showers"
                         95 -> "Thunderstorm with electrical lightning strikes"
                         96, 99 -> "Severe thunderstorm with squalls & hail"
-                        else -> "Live meteorological telemetry active"
+                        else -> "Weather observation"
                     }
 
                     val idKey = sector.name.lowercase().replace("[^a-z0-9]".toRegex(), "_").take(18)
                     val alertId = "live_wx_${idKey}"
 
-                    val action = when (severity) {
-                        3 -> "CRITICAL DANGER: Move to nearest reinforced RCC shelter immediately. Power shutdown and flash flood risk imminent."
-                        2 -> "HIGH VIGILANCE: Secure loose roof sheets, avoid water bodies and electrical poles. Keep offline emergency mesh active."
-                        1 -> "CAUTION: Convective squall active in this sector. Fishermen advised not to venture into deep sea."
-                        else -> "Normal atmospheric baseline recorded. Keep PRANSETU offline shelter database and family contacts updated."
-                    }
-
                     return AlertEntity(
                         alertId = alertId,
                         title = title,
                         severity = severity,
-                        timestamp = now,
+                        timestamp = timestamp,
                         source = "Open-Meteo",
                         isRead = false,
-                        bodyKey = "Weather: $weatherDescription across ${sector.name} (${sector.district} District). Conditions: Temp ${String.format(Locale.US, "%.1f", temp)}°C (Feels like ${String.format(Locale.US, "%.1f", apparentTemp)}°C), Surface Pressure ${String.format(Locale.US, "%.1f", pressure)} hPa, Humidity ${String.format(Locale.US, "%.0f", humidity)}%, Wind ${String.format(Locale.US, "%.1f", windSpeed)} km/h (Gusts: ${String.format(Locale.US, "%.1f", windGusts)} km/h), Precipitation ${String.format(Locale.US, "%.1f", precipitation)} mm/h.",
+                        bodyKey = "Weather: $weatherDescription across ${sector.name} (${sector.district} District). Conditions: Temp ${String.format(Locale.US, "%.1f", temp)}°C (Feels like ${String.format(Locale.US, "%.1f", apparentTemp)}°C), Surface Pressure ${String.format(Locale.US, "%.1f", pressure)} hPa, Humidity ${String.format(Locale.US, "%.0f", humidity)}%, Wind ${String.format(Locale.US, "%.1f", windSpeed)} km/h (Gusts: ${String.format(Locale.US, "%.1f", windGusts)} km/h), Precipitation ${String.format(Locale.US, "%.1f", precipitation)} mm.",
                         category = "WEATHER",
                         windSpeed = "${String.format(Locale.US, "%.1f", windSpeed)} km/h (Gusts: ${String.format(Locale.US, "%.1f", windGusts)} km/h)",
-                        rainfall = "${String.format(Locale.US, "%.1f", precipitation)} mm/h",
+                        rainfall = "${String.format(Locale.US, "%.1f", precipitation)} mm",
                         affectedDistricts = "${sector.district}, Odisha",
                         latitude = sector.lat,
                         longitude = sector.lon,
                         locationName = "${sector.name} (${sector.district})",
-                        impactRadiusKm = if (severity >= 2) 60.0 else 30.0,
+                        impactRadiusKm = 0.0,
                         isUpcoming = false,
-                        expectedImpactTime = now,
-                        actionInstruction = action
+                        expectedImpactTime = null,
+                        actionInstruction = null
                     )
                 }
             }

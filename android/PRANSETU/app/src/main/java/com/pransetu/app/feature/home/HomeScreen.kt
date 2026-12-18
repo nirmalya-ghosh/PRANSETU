@@ -230,6 +230,7 @@ fun HomeScreen(
         showVoiceConfirmDialog = showVoiceConfirmDialog,
         transcribedText = transcribedText,
         openRoute = openRoute,
+        dedicated = true,
         onLanguageClick = { languages = true },
         onSosClicked = { confirmSos = true },
         onHold = { triggerSosInstant(null) },
@@ -293,13 +294,16 @@ fun HomeScreenContent(
     onDismissVoiceSos: () -> Unit,
     onCancelManDown: () -> Unit,
     openRoute: (String) -> Unit = {},
+    dedicated: Boolean = false,
     onHold: () -> Unit = onSosClicked,
     onGroup: (Int, String?, Boolean) -> Unit = { _, _, _ -> }
 ) {
     var group by remember { mutableStateOf<Boolean?>(null) }
     Box(Modifier.fillMaxSize()) {
         com.pransetu.app.SafetyDashboard(uiState, openRoute, onLanguageClick, onSosClicked, onHold,
-            { group = false }, onVoiceEmergencyClick, { group = true })
+            { if (dedicated) openRoute("text_sos") else group = false },
+            { if (dedicated) openRoute("voice_sos") else onVoiceEmergencyClick() },
+            { if (dedicated) openRoute("group_sos") else group = true })
                 group?.let { multiple ->
                     var medical by remember { mutableStateOf(false) }
                     var people by remember { mutableStateOf("") }

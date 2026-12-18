@@ -33,7 +33,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import java.util.Date
 import java.text.DateFormat
 
-@Composable private fun ToolsPage(title: Int, back: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+@Composable internal fun ToolsPage(title: Int, back: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(topBar = { PransetuTopAppBar(title = label(title), canNavigateBack = true, navigateUp = back) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp), content = content)
@@ -110,6 +110,12 @@ import java.text.DateFormat
             })
         }
         Text(label(R.string.ps_consent))
+        Text(label(R.string.sp_relay),fontWeight=FontWeight.SemiBold)
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+            Text(label(if (state.networkStatus==com.pransetu.app.core.network.NetworkStatus.Available)
+                R.string.status_online else R.string.status_offline))
+            Text(state.batteryStatus.percentage.toString()+"%")
+        }
         if (denied) Text(label(R.string.status_unavailable), color = MaterialTheme.colorScheme.error)
         Text(label(R.string.ps_peers) + " · " + state.peerCount, style = MaterialTheme.typography.titleMedium)
         Text(label(R.string.ps_queued) + " · " + pending.size)
@@ -131,13 +137,19 @@ import java.text.DateFormat
     var unread by rememberSaveable { mutableStateOf(false) }
     var search by rememberSaveable { mutableStateOf("") }
     var open by rememberSaveable { mutableStateOf<String?>(null) }
-    val filtered = alerts.filter { (!unread || !it.isRead) &&
+    var channel by rememberSaveable { mutableStateOf(0) }
+    val filtered = alerts.filter { (channel==0 || if(channel==1) it.category=="BROADCAST" else it.category!="BROADCAST") &&
+        (!unread || !it.isRead) &&
         listOf(it.title,it.locationName,it.source,it.bodyKey.orEmpty()).any { field -> field.contains(search.trim(), true) } }
         .sortedByDescending { it.timestamp }
     Scaffold(topBar = { PransetuTopAppBar(title = label(R.string.ps_inbox), canNavigateBack = true, navigateUp = back) }) { padding ->
         LazyColumn(Modifier.fillMaxSize().padding(padding), contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
+                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    listOf(label(R.string.ps_inbox)+" · "+alerts.count { !it.isRead },"EOC",label(R.string.nav_alerts))
+                        .forEachIndexed { i,title -> FilterChip(channel==i,{channel=i},{Text(title)}) }
+                }
                 OutlinedTextField(search, { search = it }, Modifier.fillMaxWidth(), singleLine = true,
                     label = { Text(label(R.string.ps_search)) }, leadingIcon = { Icon(Icons.Default.Search,null) })
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

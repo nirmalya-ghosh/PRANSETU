@@ -181,24 +181,24 @@ fun SettingsScreenContent(
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Black,
                             letterSpacing = 1.sp,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Life Bridge • Zero-Cellular Disaster Mesh",
                             fontSize = 12.sp,
-                            color = Color(0xFF94A3B8)
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Surface(
-                            color = Color(0xFF065F46).copy(alpha = 0.6f),
+                            color = Color(0xFF065F46),
                             shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
                                 text = "ODISHA-FIRST • INDIA-SCALABLE",
                                 fontSize = 9.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF34D399),
+                                color = Color.White,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -209,6 +209,8 @@ fun SettingsScreenContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             // ==========================================
+            com.pransetu.app.AccessOptions()
+            Spacer(Modifier.height(12.dp))
             // PROFILE CARD (72DP HIGH-LEGIBILITY)
             // ==========================================
             Card(
@@ -309,7 +311,7 @@ fun SettingsScreenContent(
                 SeniorMenuItem(
                     icon = Icons.Default.LocationOn,
                     title = "Find Nearest Cyclone Shelters",
-                    subtitle = "Verified shelter locations & maps",
+                    subtitle = "Shelter directory and maps",
                     iconColor = Color(0xFFE65100),
                     onClick = onNavigateToShelters
                 )

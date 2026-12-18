@@ -69,7 +69,7 @@ internal fun HoldControl(confirm: () -> Unit, send: () -> Unit) {
             }, contentAlignment = Alignment.Center) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(label(R.string.btn_sos), color = Color.White, fontSize = 40.sp, fontWeight = FontWeight.Black)
-                Text(label(R.string.ps_hold), color = Color.White, fontSize = 12.sp)
+                Text(label(if (DisplayPreferences.confirmHold) R.string.ps_tap else R.string.ps_hold), color = Color.White, fontSize = 12.sp)
             }
         }
     }
@@ -148,7 +148,7 @@ fun SafetyDashboard(state: HomeUiState, route: (String) -> Unit, languages: () -
                 Icon(Icons.Default.ChevronRight, null)
             }
         }
-        HoldControl(confirm, send)
+        HoldControl(confirm, if (DisplayPreferences.confirmHold) confirm else send)
         TextButton(onClick = confirm) {
             Icon(Icons.Default.AccessibilityNew, null, Modifier.size(18.dp))
             Spacer(Modifier.width(5.dp))
@@ -169,6 +169,11 @@ fun SafetyDashboard(state: HomeUiState, route: (String) -> Unit, languages: () -
         }
         Text(label(R.string.ps_network), Modifier.fillMaxWidth().padding(top = 8.dp),
             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        FilledTonalButton(onClick = { route("check_in") }, modifier = Modifier.fillMaxWidth()) {
+            Icon(Icons.Default.VerifiedUser, null)
+            Spacer(Modifier.width(10.dp))
+            Text(label(R.string.check_safe))
+        }
         val contacts = family.filterNot { it.isSelf }
         listOf(
             Tile(R.string.nav_family, Icons.Default.FamilyRestroom, "family_circle",
@@ -179,7 +184,9 @@ fun SafetyDashboard(state: HomeUiState, route: (String) -> Unit, languages: () -
             Tile(R.string.home_quick_action_contacts, Icons.Default.Call, "emergency_contacts"),
             Tile(R.string.ps_prep, Icons.Default.Checklist, "prep"),
             Tile(R.string.settings_sos_history, Icons.Default.History, "sos_history"),
-            Tile(R.string.profile_title, Icons.Default.Badge, "profile", state.userName)
+            Tile(R.string.profile_title, Icons.Default.Badge, "profile", state.userName),
+            Tile(R.string.sp_access, Icons.Default.Security, "permissions"),
+            Tile(R.string.sp_intro, Icons.Default.Info, "welcome")
         ).chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 pair.forEach { tile ->

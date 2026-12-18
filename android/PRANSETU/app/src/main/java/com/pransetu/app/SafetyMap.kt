@@ -33,12 +33,18 @@ import java.text.DateFormat
 import java.util.Date
 
 @Composable
-fun SafetyMap(inbox: () -> Unit) {
+fun SafetyMap(startShelters:Boolean = false, inbox: () -> Unit) {
     val app = platform()
     val ctx = LocalContext.current
     val fix by app.locationProvider.liveLocationFlow.collectAsStateWithLifecycle()
     val alerts by remember { app.database.alertDao().observeAllAlerts() }.collectAsStateWithLifecycle(emptyList())
     var cacheOnly by rememberSaveable { mutableStateOf(false) }
+    val family by remember { app.database.familyDao().observeAllMembers() }.collectAsStateWithLifecycle(emptyList())
+    var shelters by rememberSaveable { mutableStateOf(startShelters) }
+    var medical by rememberSaveable { mutableStateOf(false) }
+    var people by rememberSaveable { mutableStateOf(false) }
+    var site by remember { mutableStateOf<com.pransetu.app.feature.shelter.Shelter?>(null) }
+    var relative by remember { mutableStateOf<String?>(null) }
     var hazards by rememberSaveable { mutableStateOf(true) }
     var selected by remember { mutableStateOf<String?>(null) }
     val map = remember(ctx) {
@@ -60,7 +66,9 @@ fun SafetyMap(inbox: () -> Unit) {
         onDispose { map.onPause(); map.onDetach() }
     }
     LaunchedEffect(map, cacheOnly) { map.setUseDataConnection(!cacheOnly); map.invalidate() }
-    LaunchedEffect(map, alerts, hazards) {
+    LaunchedEffect(map, alerts, hazards, shelters, medical, people, family) {
+        site=null
+        relative=null
         map.overlays.clear()
         selected = null
         if (hazards) alerts.filter { System.currentTimeMillis() - it.timestamp in 0L..86_400_000L }.take(150).forEach { alert ->
@@ -70,7 +78,30 @@ fun SafetyMap(inbox: () -> Unit) {
             map.overlays.add(Marker(map).apply {
                 position = GeoPoint(lat, lon)
                 title = alert.title
-                setOnMarkerClickListener { _, _ -> selected = alert.alertId; true }
+                setOnMarkerClickListener { _, _ -> site=null; relative=null; selected = alert.alertId; true }
+            })
+        }
+        com.pransetu.app.feature.shelter.ODISHA_SHELTERS.filter {
+            (shelters && it.type!="Hospital") || (medical && it.hasMedical)
+        }.forEach { place ->
+            map.overlays.add(Marker(map).apply {
+                position=GeoPoint(place.lat,place.lon)
+                icon=androidx.core.content.ContextCompat.getDrawable(ctx,android.R.drawable.ic_menu_mylocation)
+                title=place.name
+                setOnMarkerClickListener { _,_ -> selected=null; relative=null; site=place; true }
+            })
+        }
+        if(people) family.filterNot { it.isSelf }.forEach { member ->
+            val lat=member.lastLocationLat ?: return@forEach
+            val lon=member.lastLocationLon ?: return@forEach
+            if (lat !in -90.0..90.0 || lon !in -180.0..180.0 || lat==0.0 && lon==0.0) return@forEach
+            map.overlays.add(Marker(map).apply {
+                position=GeoPoint(lat,lon)
+                title=member.name
+                setOnMarkerClickListener { _,_ ->
+                    selected=null; site=null
+                    relative=member.name+" · "+DateFormat.getDateTimeInstance().format(Date(member.lastCheckedInAt)); true
+                }
             })
         }
         map.invalidate()
@@ -91,6 +122,9 @@ fun SafetyMap(inbox: () -> Unit) {
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 10.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(hazards, { hazards = !hazards }, { Text(label(R.string.nav_alerts) + " · 24h") })
+                    FilterChip(shelters,{shelters=!shelters},{Text(label(R.string.settings_nearby_shelters))})
+                    FilterChip(medical,{medical=!medical},{Text(label(R.string.shelters_medical_aid))})
+                    FilterChip(people,{people=!people},{Text(label(R.string.nav_family))})
                     FilterChip(cacheOnly, { cacheOnly = !cacheOnly }, { Text(label(R.string.ps_cached)) })
                 }
             }
@@ -98,11 +132,21 @@ fun SafetyMap(inbox: () -> Unit) {
         Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp), shape = RoundedCornerShape(18.dp)) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 val alert = alerts.find { it.alertId == selected }
-                if (alert != null) {
+                val place=site
+                if(place!=null) {
+                    Text(place.name,fontWeight=FontWeight.Bold)
+                    Text(label(R.string.shelter_unverified),style=MaterialTheme.typography.bodySmall)
+                    TextButton({com.pransetu.app.feature.shelter.openShelterInGoogleMaps(ctx,place)}) {
+                        Text(label(R.string.shelters_open_maps))
+                    }
+                } else if (relative!=null) {
+                    Text(label(R.string.ps_location)+" · "+relative)
+                } else if (alert != null) {
                     Text(alert.title, fontWeight = FontWeight.Bold)
                     Text(alert.source + " · " + DateFormat.getDateTimeInstance().format(Date(alert.timestamp)))
                     Text(alert.locationName)
                 } else {
+                    if(shelters || medical) Text(label(R.string.shelter_unverified),style=MaterialTheme.typography.bodySmall)
                     Text(fix?.let { label(R.string.ps_location) + " · " + "%.4f, %.4f".format(it.latitude, it.longitude) }
                         ?: label(R.string.ps_missing))
                 }

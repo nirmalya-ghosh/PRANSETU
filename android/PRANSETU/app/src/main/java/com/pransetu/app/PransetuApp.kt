@@ -114,12 +114,33 @@ fun MainAppScreen(
                     onNavigateBack = { navController.popBackStack() }
                 )
             }
+            composable("shelter_map") { SafetyMap(true) { navController.navigate("inbox") } }
             composable("map") { SafetyMap { navController.navigate("inbox") } }
+            composable("check_in") { CheckInPage(familyCircleViewModel) { navController.popBackStack() } }
+            composable("permissions") {
+                ToolsPage(R.string.sp_access, { navController.popBackStack() }) { PermissionCards(false) }
+            }
+            composable("welcome") {
+                ToolsPage(R.string.sp_intro, { navController.popBackStack() }) {
+                    WelcomeCard()
+                    androidx.compose.material3.Button(onClick = { navController.navigate("permissions") }) {
+                        androidx.compose.material3.Text(stringResource(R.string.sp_access))
+                    }
+                }
+            }
+            listOf("text_sos","group_sos","voice_sos").forEach { mode ->
+                composable(mode) {
+                    DispatchPage(mode, homeViewModel.uiState.value.selectedLanguage, homeViewModel::handleIntent) {
+                        navController.popBackStack()
+                    }
+                }
+            }
             composable("inbox") { AlertInbox { navController.popBackStack() } }
             composable("mesh") { MeshCentre(homeViewModel) { navController.popBackStack() } }
             composable("prep") { Preparedness({ navController.navigate("safety") }) { navController.popBackStack() } }
             composable("alerts") {
                 AlertsScreen(
+                    onMap = { navController.navigate("map") },
                     viewModel = alertsViewModel,
                     onNavigateToShelters = { navController.navigate("shelter_finder") }
                 )
@@ -189,6 +210,7 @@ fun MainAppScreen(
             }
             composable("shelter_finder") {
                 ShelterFinderScreen(
+                    onMap = { navController.navigate("shelter_map") },
                     onNavigateBack = { navController.popBackStack() },
                     onNavigateToTactical = { navController.navigate("tactical_terminal") }
                 )
@@ -203,6 +225,7 @@ fun MainAppScreen(
             composable("family_circle") {
                 FamilyCircleScreen(
                     viewModel = familyCircleViewModel,
+                    onCheckIn = { navController.navigate("check_in") },
                     onNavigateBack = { navController.popBackStack() }
                 )
             }

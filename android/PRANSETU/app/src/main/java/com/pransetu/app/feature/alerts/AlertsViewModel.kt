@@ -67,7 +67,7 @@ class AlertsViewModel(
                     results
                 )
                 distanceKm = (results[0] / 1000.0)
-                inImpactZone = distanceKm <= entity.impactRadiusKm
+                inImpactZone = entity.impactRadiusKm > 0 && entity.severity >= 2 && distanceKm <= entity.impactRadiusKm
             }
 
             val liveTimeAgo = java.text.DateFormat.getDateTimeInstance(
@@ -97,7 +97,7 @@ class AlertsViewModel(
         val filtered = when (filter) {
             "SEISMIC" -> mappedAlerts.filter { it.entity.category.equals("EARTHQUAKE", ignoreCase = true) }
             "WEATHER" -> mappedAlerts.filter { it.entity.category.equals("WEATHER", ignoreCase = true) }
-            "ACTIVE" -> mappedAlerts.filter { it.entity.severity >= 1 }
+            "ACTIVE" -> mappedAlerts.filter { it.entity.severity >= 2 }
             "NEAR_ME" -> mappedAlerts.filter { (it.distanceKm ?: 9999.0) <= 200.0 }
             else -> mappedAlerts
         }

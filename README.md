@@ -1,8 +1,12 @@
-## Android 1.1.0 · Field review build
+## Android 1.2.0 · Field review build
 
-[Download the APK](https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.1.0-sync.20261218/PRANSETU-latest.apk) · [Command centre](https://pransetu-command.vercel.app)
+[Screen coverage](docs/ANDROID_SCREENS.md) · [Download QR](web/public/assets/pransetu-1.2.0.png)
 
-SHA-256 `FFC025FCC1F0961CBC362201370AF2D8C56729C396C4B660B93986BE4D47A33A`
+The 16 Stitch screens are represented with native Compose pages and onboarding steps. Group SOS collects total, injured and priority counts. Voice SOS lets you edit dictated text and review a temporary local recording. Only text is sent. Ordinary weather observations cannot create evacuation orders. The new server tables were unavailable at the last production check. Live profile sync, tracking and weather tones remain unverified.
+
+[Download the APK](https://github.com/nirmalya-ghosh/PRANSETU/releases/download/v1.2.0-stitch.20261218/PRANSETU-latest.apk) · [Command centre](https://pransetu-command.vercel.app)
+
+SHA-256 `D22BEC6A6D2B17CC2DCDE3696204130EE35E805A8B70B96FA7FC72485FF428B0`
 
 This debug-signed build is for supervised evaluation. Use Preparedness → Practice SOS for a drill. Ordinary SOS controls can reach live services. Emergency response and government dispatch are unverified.
 
