@@ -1,0 +1,30 @@
+<resources>
+    <string name="region_country">भारत · </string>
+    <string name="region_unknown">वर्तमान ज़िला उपलब्ध नहीं है</string>
+    <string name="region_residence">निवास · </string>
+    <string name="region_select">राज्य और ज़िला चुनें</string>
+    <string name="region_watch">निगरानी क्षेत्र · </string>
+    <string name="region_optional">वैकल्पिक</string>
+    <string name="region_background">ऐप बैकग्राउंड में हो तब हर मिनट स्थान जाँचने दें</string>
+    <string name="region_policy">SOS घटना के स्थान के अनुसार भेजा जाता है। केवल वर्तमान क्षेत्र की चेतावनी बज सकती है।</string>
+    <string name="region_home">निवास क्षेत्र</string>
+    <string name="region_monitor">निगरानी का ज़िला</string>
+    <string name="region_busy">स्थान खोज रहे हैं…</string>
+    <string name="region_gps">मेरा वर्तमान स्थान इस्तेमाल करें</string>
+    <string name="region_manual">स्थान स्पष्ट नहीं है। स्वयं चुनें।</string>
+    <string name="region_change_state">राज्य बदलें · </string>
+    <string name="region_state">राज्य या केंद्र शासित प्रदेश</string>
+    <string name="region_district">ज़िला</string>
+    <string name="region_change">ज़िला बदलें · </string>
+    <string name="region_city">शहर, कस्बा या गाँव</string>
+    <string name="region_tehsil">मोहल्ला या तहसील (वैकल्पिक)</string>
+    <string name="region_pin">पिन कोड (वैकल्पिक)</string>
+    <string name="region_ward">स्थानीय निकाय या वार्ड (वैकल्पिक)</string>
+    <string name="region_privacy">पता जाँचें। निवास और निगरानी ज़िलों के कोड प्रोफ़ाइल से सिंक होंगे। बाकी पता फ़ोन पर रहेगा।</string>
+    <string name="region_confirm">पुष्टि करें</string>
+    <string name="region_clear">हटाएँ</string>
+    <string name="region_cancel">रद्द करें</string>
+    <string name="region_waiting">स्थान की प्रतीक्षा है</string>
+    <string name="region_empty">यहाँ की सुविधाओं का सत्यापित डेटा उपलब्ध नहीं है।</string>
+    <string name="region_notice">ज़िले की मौसम चेतावनियों के लिए स्थान जाँच रहे हैं</string>
+</resources>

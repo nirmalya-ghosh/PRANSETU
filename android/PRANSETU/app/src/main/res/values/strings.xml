@@ -46,7 +46,7 @@
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Welcome to PRANSETU</string>
-    <string name="onboarding_welcome_desc">Your offline-first disaster communication platform. Designed for Odisha, built for India.</string>
+    <string name="onboarding_welcome_desc">Pan-India · Multi-Hazard · Offline-First. One Nation. One Safety Network.</string>
     <string name="onboarding_language_title">Choose Your Language</string>
     <string name="onboarding_language_desc">PRANSETU speaks your language. You can change this anytime.</string>
     <string name="onboarding_capability_title">What PRANSETU Does</string>

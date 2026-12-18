@@ -75,6 +75,8 @@ fun TacticalTerminalScreen(
     val compassManager = remember { TacticalCompassManager(context) }
     val compassState by compassManager.compassState.collectAsStateWithLifecycle()
 
+    val site by com.pransetu.app.India.selectedSite.collectAsStateWithLifecycle()
+    LaunchedEffect(site) { site?.let { compassManager.updateTargetShelter(it.lat,it.lon,it.name) } }
     LaunchedEffect(liveLocation) {
         liveLocation?.let {
             compassManager.updateUserLocation(it.latitude, it.longitude)
@@ -516,7 +518,9 @@ fun TacticalTerminalScreenContent(
                 }
             }
 
-            // 2. Offline Tactical Shelter Compass HUD
+            val destination by com.pransetu.app.India.selectedSite.collectAsStateWithLifecycle()
+            if (destination==null || liveLocation==null) Text("Select a verified shelter and acquire GPS for directions.")
+            else
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),

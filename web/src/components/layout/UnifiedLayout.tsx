@@ -50,7 +50,7 @@ export const UnifiedLayout: React.FC<UnifiedLayoutProps> = ({
 
   const [alertSeverity, setAlertSeverity] = useState<'RED_CRITICAL' | 'ORANGE_WARNING' | 'YELLOW_WATCH'>('RED_CRITICAL');
   const [alertMessage, setAlertMessage] = useState(
-    'Cyclone Alert: Coastal storm surge warning across Puri & Paradeep sectors. Move to designated shelters immediately.'
+    ''
   );
   const [currentTime, setCurrentTime] = useState<string>('');
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -126,7 +126,7 @@ export const UnifiedLayout: React.FC<UnifiedLayoutProps> = ({
     {
       label: 'Communications',
       items: [
-        { id: 'broadcast', label: 'Emergency Broadcast', icon: 'campaign', badge: 'SIREN', tone: 'error' },
+        { id: 'broadcast', label: 'Regional warnings', icon: 'campaign', badge: 'SIREN', tone: 'error' },
         { id: 'voice', label: 'IVR Voice Campaigns', icon: 'settings_phone', badge: 'EXO', tone: 'primary' },
         { id: 'alerts', label: 'Disaster Bulletins', icon: 'crisis_alert', badge: 'IMD', tone: 'neutral' }
       ]
@@ -208,7 +208,7 @@ export const UnifiedLayout: React.FC<UnifiedLayoutProps> = ({
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
         onNavigate={onNavigate}
-        onOpenAlertModal={() => setAlertModalOpen(true)}
+        onOpenAlertModal={() => onNavigate('broadcast')}
       />
 
       {/* Raise Emergency Alert Modal */}
@@ -432,7 +432,7 @@ export const UnifiedLayout: React.FC<UnifiedLayoutProps> = ({
           {/* Emergency Alert CTA */}
           <button
             type="button"
-            onClick={() => setAlertModalOpen(true)}
+            onClick={() => onNavigate('broadcast')}
             className="h-8 px-2.5 sm:px-3.5 rounded-xl bg-error/15 hover:bg-error/25 text-error border border-error/35 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
           >
             <Siren className="w-3.5 h-3.5" />

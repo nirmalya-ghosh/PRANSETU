@@ -1,3 +1,4 @@
+import india from '../india.json';
 import React, { useState, useEffect } from 'react';
 import { useEOC } from '../context/EOCContext';
 import { RescueDispatchModal } from './dispatch/RescueDispatchModal';
@@ -97,7 +98,7 @@ export const Resources: React.FC = () => {
       agency_type: 'NGO',
       organization: '',
       registration_number: '',
-      district: 'Puri',
+      district: '',
       contact_person: '',
       contact_phone: '',
       contact_email: '',
@@ -113,8 +114,8 @@ export const Resources: React.FC = () => {
   // New Shelter Form State
   const [newShelterForm, setNewShelterForm] = useState({
       name: '',
-      organization: 'OSDMA',
-      district: 'Puri',
+      organization: '',
+      district: '',
       capacity: 500,
       medical_capability: true,
       food_available: true,
@@ -122,7 +123,7 @@ export const Resources: React.FC = () => {
       toilets: 12,
       power: 'GENERATOR_SOLAR',
       accessibility: 'WHEELCHAIR_RAMP',
-      contact_reference: '+91 94370 12345'
+      contact_reference: ''
   });
 
   // Data State
@@ -141,7 +142,7 @@ export const Resources: React.FC = () => {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), 800);
           
-          const token = localStorage.getItem('access_token') || 'dummy-token';
+          const token = localStorage.getItem('access_token') || '';
           const headers = { 'Authorization': `Bearer ${token}` };
           const fetchOpts = { headers, signal: controller.signal };
           
@@ -174,92 +175,8 @@ export const Resources: React.FC = () => {
           }
           clearTimeout(timeoutId);
       } catch {
-          // Seed fleet used when the API is unreachable, so the console still
-          // has something to drive. Mirrors the OSDMA sample register.
-          setResources([
-              { 
-                id: "RES-AMB-01", name: "ALS Advanced Cardiac Ambulance", type: "AMBULANCE", 
-                status: "AVAILABLE", verification_status: "VERIFIED", agency_type: "HOSPITAL",
-                organization: "AIIMS Bhubaneswar", registration_number: "OD-02-AX-8910", district: "Khordha",
-                contact_person: "Dr. R. Mishra", contact_phone: "+91 94370 12345",
-                attributes: { oxygen_available: true, ventilator_available: true, paramedic_onboard: true }, 
-                is_multi_capacity: false 
-              },
-              { 
-                id: "RES-NDRF-01", name: "NDRF 03 Battalion Team Alpha", type: "RESCUE_TEAM", 
-                status: "AVAILABLE", verification_status: "VERIFIED", agency_type: "GOVERNMENT",
-                organization: "National Disaster Response Force", registration_number: "NDRF-OD-3BN", district: "Bhadrak",
-                contact_person: "Cmdt. A. K. Singh", contact_phone: "+91 94371 99887",
-                attributes: { team_size: 25, equipment: ["Zodiac Boats (4)", "Hydraulic Cutters", "Deep Diver Gear"] }, 
-                is_multi_capacity: false 
-              },
-              { 
-                id: "RES-BOAT-02", name: "ODRAF Coastal Flood Boat #4", type: "BOAT", 
-                status: "AVAILABLE", verification_status: "VERIFIED", agency_type: "GOVERNMENT",
-                organization: "ODRAF Unit 5", registration_number: "ODRAF-BT-04", district: "Puri",
-                contact_person: "Inspector D. Nayak", contact_phone: "+91 94372 44556",
-                attributes: { capacity: 12, engine_hp: 40, operator_available: true }, 
-                is_multi_capacity: false 
-              },
-              { 
-                id: "RES-FOOD-01", name: "OSDMA Central Ration Depot", type: "FOOD_SUPPLY", 
-                status: "AVAILABLE", verification_status: "VERIFIED", agency_type: "GOVERNMENT",
-                organization: "OSDMA Civil Supplies", district: "Puri",
-                contact_person: "Officer P. Panda", contact_phone: "+91 94373 88112",
-                attributes: { quantity: 8500, unit: "Dry Ration Packets", min_threshold: 1000 }, 
-                is_multi_capacity: true 
-              }
-          ]);
-
-          setPendingResources([
-              {
-                id: "RES-NGO-AMB-09", name: "Red Cross Mobile Trauma Unit", type: "AMBULANCE",
-                status: "UNAVAILABLE", verification_status: "PENDING", agency_type: "NGO",
-                organization: "Indian Red Cross Society", registration_number: "OD-05-RC-1004", district: "Cuttack",
-                contact_person: "Dr. S. Mohapatra", contact_phone: "+91 98610 55443", contact_email: "redcross.odisha@rescue.org",
-                attributes: { oxygen_available: true, ventilator_available: true, stretcher_count: 2 },
-                is_multi_capacity: false, created_at: new Date().toISOString()
-              }
-          ]);
-
-          setShelterList([
-              {
-                id: "SH-PURI-01", name: "Puri Multipurpose Cyclone Shelter", organization: "OSDMA", district: "Puri",
-                capacity: 1200, current_occupancy: 840, available_capacity: 360, occupancy_percentage: 70.0,
-                status: "PARTIALLY_OCCUPIED", medical_capability: true, food_available: true, water_available: true,
-                toilets: 24, power: "DUAL_GENERATOR_SOLAR", accessibility: "WHEELCHAIR_RAMP", contact_reference: "+91 94370 11223"
-              },
-              {
-                id: "SH-BHAD-02", name: "Dhamra Coastal Evacuation Centre", organization: "OSDMA / Port Auth", district: "Bhadrak",
-                capacity: 800, current_occupancy: 760, available_capacity: 40, occupancy_percentage: 95.0,
-                status: "PARTIALLY_OCCUPIED", medical_capability: true, food_available: true, water_available: true,
-                toilets: 16, power: "GENERATOR_ACTIVE", accessibility: "STANDARD", contact_reference: "+91 94371 44556"
-              },
-              {
-                id: "SH-BAL-03", name: "Chandipur Coastal Relief Camp", organization: "State Disaster Management", district: "Balasore",
-                capacity: 600, current_occupancy: 600, available_capacity: 0, occupancy_percentage: 100.0,
-                status: "FULL", medical_capability: false, food_available: true, water_available: true,
-                toilets: 12, power: "GRID_BACKUP", accessibility: "STANDARD", contact_reference: "+91 94372 77889"
-              },
-              {
-                id: "SH-GANJ-04", name: "Gopalpur High School Shelter Unit", organization: "School Authority", district: "Ganjam",
-                capacity: 500, current_occupancy: 0, available_capacity: 500, occupancy_percentage: 0.0,
-                status: "OPEN", medical_capability: false, food_available: true, water_available: true,
-                toilets: 10, power: "SOLAR_PANELS", accessibility: "STANDARD", contact_reference: "+91 94373 99001"
-              },
-              {
-                id: "SH-ASTR-05", name: "Astaranga Coastal Jetty Shelter", organization: "Fisheries Dept", district: "Puri",
-                capacity: 400, current_occupancy: 0, available_capacity: 0, occupancy_percentage: 0.0,
-                status: "DAMAGED", medical_capability: false, food_available: false, water_available: false,
-                toilets: 4, power: "OFFLINE", accessibility: "INACCESSIBLE", contact_reference: "+91 94374 22334"
-              }
-          ]);
-
-          setMetrics({
-              available_ambulances: 42, dispatched_ambulances: 14,
-              available_rescue_teams: 18, active_rescue_teams: 6,
-              available_boats: 30, available_medical_teams: 16
-          });
+          setResources([]);setPendingResources([]);setShelterList([]);
+          showToast('Resource service unavailable. Inventory and capacity are unknown.');
       }
   };
 
@@ -312,7 +229,7 @@ export const Resources: React.FC = () => {
       };
 
       try {
-          const token = localStorage.getItem('access_token') || 'dummy-token';
+          const token = localStorage.getItem('access_token') || '';
           const res = await fetch(`${API_BASE}/api/v1/resources/register`, {
               method: 'POST',
               headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -335,35 +252,10 @@ export const Resources: React.FC = () => {
   const handleCreateShelterSubmit = async (e: React.FormEvent) => {
       e.preventDefault();
 
-      // Same story as the asset register: the local-mock insert used to live only
-      // in the non-OK branch, which a refused connection never reaches, so an
-      // offline shelter registration vanished behind a success toast.
-      const addLocally = () => {
-          const created: Shelter = {
-              id: `SH-LOCAL-${newShelterForm.district.slice(0, 3).toUpperCase()}`,
-              name: newShelterForm.name,
-              organization: newShelterForm.organization,
-              district: newShelterForm.district,
-              capacity: Number(newShelterForm.capacity),
-              current_occupancy: 0,
-              available_capacity: Number(newShelterForm.capacity),
-              occupancy_percentage: 0,
-              status: 'OPEN',
-              medical_capability: newShelterForm.medical_capability,
-              food_available: newShelterForm.food_available,
-              water_available: newShelterForm.water_available,
-              toilets: newShelterForm.toilets,
-              power: newShelterForm.power,
-              accessibility: newShelterForm.accessibility,
-              contact_reference: newShelterForm.contact_reference
-          };
-          setShelterList(prev => [created, ...prev]);
-          showToast(`${created.name} added locally — not yet synced to the network.`);
-          setCreateShelterModalOpen(false);
-      };
+
 
       try {
-          const token = localStorage.getItem('access_token') || 'dummy-token';
+          const token = localStorage.getItem('access_token') || '';
           const res = await fetch(`${API_BASE}/api/v1/shelters/`, {
               method: 'POST',
               headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -374,10 +266,10 @@ export const Resources: React.FC = () => {
               setCreateShelterModalOpen(false);
               fetchData();
           } else {
-              addLocally();
+              showToast('No server confirmation. Verify the record before retrying.');
           }
       } catch {
-          addLocally();
+          showToast('No server confirmation. Verify the record before retrying.');
       }
   };
 
@@ -395,29 +287,9 @@ export const Resources: React.FC = () => {
           return;
       }
 
-      // Applied whenever the server can't confirm the intake. Has to be reachable
-      // from catch as well as the non-OK branch — offline, the old catch reported
-      // "Evacuees successfully recorded" while the occupancy bar never moved.
-      const applyLocally = () => {
-          const newOcc = selectedShelter.current_occupancy + count;
-          const newPct = Math.round((newOcc / selectedShelter.capacity) * 100);
-          const newStatus = newOcc === selectedShelter.capacity ? 'FULL' : 'PARTIALLY_OCCUPIED';
-          setShelterList(prev => prev.map(s => s.id === selectedShelter.id ? {
-              ...s,
-              current_occupancy: newOcc,
-              available_capacity: s.capacity - newOcc,
-              occupancy_percentage: newPct,
-              status: newStatus
-          } : s));
-          // Say what the badge says. Echoing the raw PARTIALLY_OCCUPIED enum here
-          // read as a contradiction next to a row badged "High Load (95%)".
-          const label = newStatus === 'FULL' ? 'full' : newPct >= 80 ? `at high load (${newPct}%)` : `at partial load (${newPct}%)`;
-          showToast(`${count} evacuees recorded locally — ${selectedShelter.name} is now ${label}, not yet synced.`);
-          setIntakeModalOpen(false);
-      };
 
       try {
-          const token = localStorage.getItem('access_token') || 'dummy-token';
+          const token = localStorage.getItem('access_token') || '';
           const res = await fetch(`${API_BASE}/api/v1/shelters/${selectedShelter.id}/intake`, {
               method: 'POST',
               headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -432,10 +304,10 @@ export const Resources: React.FC = () => {
               const err = await res.json().catch(() => ({ detail: 'shelter capacity conflict' }));
               showToast(`Intake rejected: ${err.detail}`);
           } else {
-              applyLocally();
+              showToast('No server confirmation. Verify the record before retrying.');
           }
       } catch {
-          applyLocally();
+          showToast('No server confirmation. Verify the record before retrying.');
       }
   };
 
@@ -444,20 +316,19 @@ export const Resources: React.FC = () => {
       e.preventDefault();
       if (!selectedShelter) return;
       try {
-          const token = localStorage.getItem('access_token') || 'dummy-token';
-          await fetch(`${API_BASE}/api/v1/shelters/${selectedShelter.id}/status`, {
+          const token = localStorage.getItem('access_token') || '';
+          const response=await fetch(`${API_BASE}/api/v1/shelters/${selectedShelter.id}/status`, {
               method: 'PATCH',
               headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
               body: JSON.stringify({ status: newShelterStatus })
           });
+          if(!response.ok) throw new Error("Unconfirmed");
           
           setShelterList(prev => prev.map(s => s.id === selectedShelter.id ? { ...s, status: newShelterStatus } : s));
           showToast(`Shelter ${selectedShelter.name} status updated to ${newShelterStatus}.`);
           setShelterStatusModalOpen(false);
       } catch {
-          setShelterList(prev => prev.map(s => s.id === selectedShelter.id ? { ...s, status: newShelterStatus } : s));
-          showToast(`Shelter status updated to ${newShelterStatus}.`);
-          setShelterStatusModalOpen(false);
+          showToast('Update unconfirmed. Check server state before retrying.');
       }
   };
 
@@ -466,17 +337,9 @@ export const Resources: React.FC = () => {
       const verifiedItem = pendingResources.find(p => p.id === resourceId);
       if (!verifiedItem) return;
 
-      // Moves the asset out of the pending queue into the live pool locally.
-      // Offline the old catch just said "Verification action processed." and the
-      // row stayed in the queue — the operator had no idea it hadn't taken.
-      const activateLocally = () => {
-          setPendingResources(prev => prev.filter(p => p.id !== resourceId));
-          setResources(prev => [{ ...verifiedItem, verification_status: 'VERIFIED', status: 'AVAILABLE' }, ...prev]);
-          showToast(`${verifiedItem.name} activated locally — not yet synced.`);
-      };
 
       try {
-          const token = localStorage.getItem('access_token') || 'dummy-token';
+          const token = localStorage.getItem('access_token') || '';
           const res = await fetch(`${API_BASE}/api/v1/resources/${resourceId}/verify`, {
               method: 'POST',
               headers: { 'Authorization': `Bearer ${token}` }
@@ -486,10 +349,10 @@ export const Resources: React.FC = () => {
               showToast(`${verifiedItem.name} verified — now in the available pool.`);
               fetchData();
           } else {
-              activateLocally();
+              showToast('No server confirmation. Verify the record before retrying.');
           }
       } catch {
-          activateLocally();
+          showToast('No server confirmation. Verify the record before retrying.');
       }
   };
 
@@ -498,21 +361,20 @@ export const Resources: React.FC = () => {
       e.preventDefault();
       if (!selectedResource) return;
       try {
-          const token = localStorage.getItem('access_token') || 'dummy-token';
-          await fetch(`${API_BASE}/api/v1/resources/${selectedResource.id}/reject`, {
+          const token = localStorage.getItem('access_token') || '';
+          const response=await fetch(`${API_BASE}/api/v1/resources/${selectedResource.id}/reject`, {
               method: 'POST',
               headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
               body: JSON.stringify({ reason: rejectReason })
           });
+          if(!response.ok) throw new Error("Unconfirmed");
           
           setPendingResources(prev => prev.filter(p => p.id !== selectedResource.id));
           showToast(`Registration for ${selectedResource.name} rejected.`);
           setRejectModalOpen(false);
           setSelectedResource(null);
       } catch {
-          setPendingResources(prev => prev.filter(p => p.id !== selectedResource.id));
-          showToast(`Registration rejected.`);
-          setRejectModalOpen(false);
+          showToast('Update unconfirmed. Check server state before retrying.');
       }
   };
 
@@ -521,16 +383,9 @@ export const Resources: React.FC = () => {
     e.preventDefault();
     if (!selectedResource) return;
 
-    // Flips the unit's status locally when the dispatch call doesn't land.
-    // Offline the old catch reported the unit dispatched but left it showing
-    // AVAILABLE, so it could be tasked to a second incident.
-    const markLocally = () => {
-        setResources(prev => prev.map(r => r.id === selectedResource.id ? { ...r, status: r.type === 'AMBULANCE' ? 'DISPATCHED' : 'ASSIGNED' } : r));
-        showToast(`${selectedResource.name} tasked to ${targetIncidentId} locally — not yet synced.`);
-    };
 
     try {
-        const token = localStorage.getItem('access_token') || 'dummy-token';
+        const token = localStorage.getItem('access_token') || '';
         const res = await fetch(`${API_BASE}/api/v1/resources/${selectedResource.id}/dispatch`, {
             method: 'POST',
             headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -541,10 +396,10 @@ export const Resources: React.FC = () => {
             showToast(`${selectedResource.name} dispatched to ${targetIncidentId}.`);
             fetchData();
         } else {
-            markLocally();
+            showToast('No server confirmation. Verify the record before retrying.');
         }
     } catch {
-        markLocally();
+        showToast('No server confirmation. Verify the record before retrying.');
     }
     setDispatchModalOpen(false);
     setSelectedResource(null);
@@ -648,7 +503,7 @@ export const Resources: React.FC = () => {
                     onChange={(e) => setRegForm({ ...regForm, agency_type: e.target.value })}
                     className="w-full bg-surface-container-lowest border border-outline-variant/30 rounded p-2.5 text-on-surface text-xs sm:text-sm focus:outline-none focus:border-primary"
                   >
-                    <option value="GOVERNMENT">Government Authority (OSDMA / NDRF / Police)</option>
+                    <option value="GOVERNMENT">Government Authority (authorized agencies)</option>
                     <option value="NGO">Non-Governmental Org (Red Cross / DFY)</option>
                     <option value="HOSPITAL">Hospital / Healthcare Facility</option>
                     <option value="ARMED_FORCES">Armed Forces / Coast Guard</option>
@@ -661,7 +516,7 @@ export const Resources: React.FC = () => {
                   <input 
                     type="text"
                     required
-                    placeholder="e.g. Indian Red Cross Society, Puri"
+                    placeholder="e.g. Organization name"
                     value={regForm.organization}
                     onChange={(e) => setRegForm({ ...regForm, organization: e.target.value })}
                     className="w-full bg-surface-container-lowest border border-outline-variant/30 rounded p-2.5 text-on-surface text-xs sm:text-sm focus:outline-none focus:border-primary"
@@ -876,12 +731,7 @@ export const Resources: React.FC = () => {
                     onChange={(e) => setNewShelterForm({ ...newShelterForm, district: e.target.value })}
                     className="w-full bg-surface-container-lowest border border-outline-variant/30 rounded p-2 text-xs text-on-surface"
                   >
-                    <option value="Puri">Puri</option>
-                    <option value="Cuttack">Cuttack</option>
-                    <option value="Bhadrak">Bhadrak</option>
-                    <option value="Balasore">Balasore</option>
-                    <option value="Ganjam">Ganjam</option>
-                    <option value="Kendrapara">Kendrapara</option>
+                    {india.map(d=><option value={d.name} key={d.code}>{d.stateName} · {d.name}</option>)}
                   </select>
                 </div>
               </div>
@@ -1166,11 +1016,8 @@ export const Resources: React.FC = () => {
                   className="bg-surface border border-outline-variant/30 text-on-surface rounded px-2.5 py-1 text-xs focus:outline-none"
                 >
                   <option value="ALL">All Districts</option>
-                  <option value="Puri">Puri</option>
-                  <option value="Bhadrak">Bhadrak</option>
-                  <option value="Balasore">Balasore</option>
-                  <option value="Ganjam">Ganjam</option>
-                </select>
+                  {india.map(d=><option value={d.name} key={d.code}>{d.stateName} · {d.name}</option>)}
+                  </select>
 
                 <select 
                   value={shelterStatusFilter}

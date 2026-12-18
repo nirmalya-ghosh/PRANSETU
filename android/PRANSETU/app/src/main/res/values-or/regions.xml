@@ -1,0 +1,30 @@
+<resources>
+    <string name="region_country">ଭାରତ · </string>
+    <string name="region_unknown">ବର୍ତ୍ତମାନର ଜିଲ୍ଲା ଉପଲବ୍ଧ ନାହିଁ</string>
+    <string name="region_residence">ବାସସ୍ଥାନ · </string>
+    <string name="region_select">ରାଜ୍ୟ ଓ ଜିଲ୍ଲା ବାଛନ୍ତୁ</string>
+    <string name="region_watch">ନଜର ରଖିବା ଅଞ୍ଚଳ · </string>
+    <string name="region_optional">ଇଚ୍ଛାଧୀନ</string>
+    <string name="region_background">ଆପ୍ ପୃଷ୍ଠଭୂମିରେ ଥିବାବେଳେ ପ୍ରତି ମିନିଟରେ ଅବସ୍ଥାନ ଯାଞ୍ଚ ପାଇଁ ଅନୁମତି ଦିଅନ୍ତୁ</string>
+    <string name="region_policy">ଘଟଣା ସ୍ଥଳ ଅନୁସାରେ SOS ପଠାଯାଏ। କେବଳ ବର୍ତ୍ତମାନର ଅଞ୍ଚଳର ଚେତାବନୀ ପାଇଁ ଶବ୍ଦ ହେବ।</string>
+    <string name="region_home">ବାସସ୍ଥାନ ଅଞ୍ଚଳ</string>
+    <string name="region_monitor">ନଜର ରଖିବା ଜିଲ୍ଲା</string>
+    <string name="region_busy">ଅବସ୍ଥାନ ଖୋଜୁଛି…</string>
+    <string name="region_gps">ମୋ ବର୍ତ୍ତମାନ ଅବସ୍ଥାନ ବ୍ୟବହାର କରନ୍ତୁ</string>
+    <string name="region_manual">ଅବସ୍ଥାନ ଅନିଶ୍ଚିତ। ନିଜେ ବାଛନ୍ତୁ।</string>
+    <string name="region_change_state">ରାଜ୍ୟ ବଦଳାନ୍ତୁ · </string>
+    <string name="region_state">ରାଜ୍ୟ ବା କେନ୍ଦ୍ରଶାସିତ ଅଞ୍ଚଳ</string>
+    <string name="region_district">ଜିଲ୍ଲା</string>
+    <string name="region_change">ଜିଲ୍ଲା ବଦଳାନ୍ତୁ · </string>
+    <string name="region_city">ସହର ବା ଗାଁ</string>
+    <string name="region_tehsil">ଅଞ୍ଚଳ ବା ତହସିଲ (ଇଚ୍ଛାଧୀନ)</string>
+    <string name="region_pin">ପିନ୍ କୋଡ୍ (ଇଚ୍ଛାଧୀନ)</string>
+    <string name="region_ward">ସ୍ଥାନୀୟ ସଂସ୍ଥା ବା ୱାର୍ଡ (ଇଚ୍ଛାଧୀନ)</string>
+    <string name="region_privacy">ଠିକଣା ଯାଞ୍ଚ କରନ୍ତୁ। ବାସସ୍ଥାନ ଓ ନଜର ରଖିବା ଜିଲ୍ଲାର କୋଡ୍ ପ୍ରୋଫାଇଲ୍ ସହ ସିଙ୍କ ହେବ। ବାକି ଠିକଣା ଫୋନରେ ରହିବ।</string>
+    <string name="region_confirm">ନିଶ୍ଚିତ କରନ୍ତୁ</string>
+    <string name="region_clear">ହଟାନ୍ତୁ</string>
+    <string name="region_cancel">ବାତିଲ୍ କରନ୍ତୁ</string>
+    <string name="region_waiting">ଅବସ୍ଥାନ ଅପେକ୍ଷାରେ</string>
+    <string name="region_empty">ଏହି ସ୍ଥାନ ପାଇଁ ଯାଞ୍ଚ ହୋଇଥିବା ସୁବିଧା ତଥ୍ୟ ଉପଲବ୍ଧ ନାହିଁ।</string>
+    <string name="region_notice">ଜିଲ୍ଲାର ପାଣିପାଗ ଚେତାବନୀ ପାଇଁ ଅବସ୍ଥାନ ଯାଞ୍ଚ ଚାଲିଛି</string>
+</resources>

@@ -90,9 +90,9 @@ See [location validation tests](web/scripts/verifiedFix.test.mjs), [incident map
 
 ### Command centre access
 
-Open the [operator portal](https://pransetu-command.vercel.app/) and verify your email in the same desktop browser profile. In this branch the verified owner opens the dashboard automatically. Everyone else requests access and waits for approval. Compare the request reference with the owner without sharing the email link. Only the owner can approve, decline or revoke an operator.
+Open the [operator portal](https://pransetu-command.vercel.app/) and verify your email via **PRANSETU Sentinel Access Protocol (PSAP)** (cross-device verification: confirm on your phone, continue automatically on your desktop browser). The verified founder opens the dashboard automatically with **Sentinel Authority** (`#sentinel`). Everyone else submits an access request and waits for founder approval.
 
-See [owner approval rollout](web/README.md#owner-approval-rollout) for the required server migration and client compatibility checks. The owner approval RPCs (`command_role`, `command_access`, `command_queue`, `command_decide`) and `weather_warnings` are activated on Supabase while keeping `sos_events` / `realtime_events` SELECT/INSERT compatible with existing Android clients.
+See [owner approval rollout](web/README.md#owner-approval-rollout) for the required server migration and client compatibility checks. The PSAP RPCs, `psap-exchange` Edge Function, and `weather_warnings` are activated on Supabase while keeping `sos_events` / `realtime_events` SELECT/INSERT compatible with existing Android clients.
 
 ## Weather warnings and nationwide routing
 

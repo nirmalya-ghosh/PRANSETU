@@ -1,6 +1,7 @@
 import { SentinelAuthority } from './components/psap/SentinelAuthority';
 import { useState, useEffect } from 'react';
 import { UnifiedLayout } from './components/layout/UnifiedLayout';
+import { WeatherDesk, Workspace } from './WeatherDesk';
 import { CommandCenter } from './components/CommandCenter';
 import { MissionMap } from './components/MissionMap';
 import { SOSLogs } from './components/SOSLogs';
@@ -8,13 +9,11 @@ import { IVRBroadcast } from './components/IVRBroadcast';
 import { SafeVerifyDashboard } from './components/dashboard/SafeVerifyDashboard';
 import { Resources } from './components/Resources';
 import { Support } from './components/Support';
-import { DisasterAlertsManager } from './components/alerts/DisasterAlertsManager';
 import { AuditLogsModule } from './components/modules/AuditLogsModule';
 import { useAuth } from './context/AuthContext';
 
 import { CitizenRegistry } from './components/dashboard/CitizenRegistry';
 import { GlobalSirenManager } from './components/common/GlobalSirenManager';
-import { EmergencyBroadcast } from './components/modules/EmergencyBroadcast';
 
 export default function App() {
   const { logout,user } = useAuth();
@@ -56,11 +55,11 @@ export default function App() {
       case 'resources':
         return <Resources />;
       case 'alerts':
-        return <DisasterAlertsManager />;
+        return <WeatherDesk />;
       case 'audit':
         return <AuditLogsModule />;
       case 'broadcast':
-        return <EmergencyBroadcast />;
+        return <WeatherDesk />;
       case 'sentinel':
         return user?.role === 'SUPER_ADMIN' ? <SentinelAuthority /> : <CommandCenter onNavigate={handleNavigate} />;
       case 'support':
@@ -79,6 +78,7 @@ export default function App() {
     >
       <GlobalSirenManager />
       <div key={activeNav} className="flex-1 flex flex-col animate-fade-in">
+        <Workspace />
         {renderActiveModule()}
       </div>
     </UnifiedLayout>

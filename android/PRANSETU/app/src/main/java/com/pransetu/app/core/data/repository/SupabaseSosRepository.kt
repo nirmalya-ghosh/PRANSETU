@@ -13,7 +13,7 @@ class SupabaseSosRepository(
 
     override suspend fun hasSos(sosId: String): Boolean {
         return try {
-            val result = supabase.get("sos_events", "sosId=eq.$sosId&select=sosId")
+            val result = supabase.post("rpc/incident_receipt", JSONObject().put("incident",sosId).toString())
             if (result.isSuccess) {
                 val jsonArray = JSONArray(result.getOrNull() ?: "[]")
                 jsonArray.length() == 1 && jsonArray.getJSONObject(0).getString("sosId") == sosId
@@ -31,7 +31,7 @@ class SupabaseSosRepository(
             if (sos.ttl <= 0) return Result.failure(Exception("TTL expired"))
 
             val payload = sos.serverPayload()
-            val postResult = supabase.post("sos_events", payload.toString())
+            val postResult = supabase.post("rpc/submit_incident", JSONObject().put("payload",payload).toString())
             if (postResult.isSuccess) {
                 val rows = JSONArray(postResult.getOrThrow())
                 check(rows.length() == 1 && rows.getJSONObject(0).getString("sosId") == sos.sosId) {
@@ -57,7 +57,7 @@ class SupabaseSosRepository(
 
     override suspend fun getSosStatus(sosId: String): Result<String> {
         return try {
-            val result = supabase.get("sos_events", "sosId=eq.$sosId&select=sosId,deliveryState")
+            val result = supabase.post("rpc/incident_receipt", JSONObject().put("incident",sosId).toString())
             if (result.isSuccess) {
                 val jsonArray = JSONArray(result.getOrNull() ?: "[]")
                 if (jsonArray.length() == 1 && jsonArray.getJSONObject(0).getString("sosId") == sosId) {

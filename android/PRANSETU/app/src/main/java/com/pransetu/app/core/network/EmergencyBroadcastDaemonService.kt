@@ -14,11 +14,7 @@ import androidx.core.app.NotificationCompat
 import com.pransetu.app.MainActivity
 import com.pransetu.app.R
 
-/**
- * 24/7 Background Daemon Service for PRANSETU Emergency Broadcasts.
- * Ensures the device is always listening for government disaster broadcasts
- * and rings with high-decibel alarm even when the application is closed.
- */
+// Started from the visible app after opt-in and precise location permission.
 class EmergencyBroadcastDaemonService : Service() {
 
     companion object {
@@ -28,6 +24,10 @@ class EmergencyBroadcastDaemonService : Service() {
 
         fun startDaemon(context: Context) {
             val intent = Intent(context, EmergencyBroadcastDaemonService::class.java)
+            if(!com.pransetu.app.India.background(context)) {
+                context.stopService(intent)
+                return
+            }
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(intent)
@@ -45,7 +45,13 @@ class EmergencyBroadcastDaemonService : Service() {
         super.onCreate()
         Log.d(TAG, "EmergencyBroadcastDaemonService created.")
         createDaemonChannel()
-        startForeground(DAEMON_NOTIFICATION_ID, buildDaemonNotification())
+        try {
+            if (!com.pransetu.app.India.background(this)) { stopSelf(); return }
+            startForeground(DAEMON_NOTIFICATION_ID, buildDaemonNotification())
+        } catch (e:SecurityException) {
+            stopSelf()
+            return
+        }
         // Start singleton emergency alert engine
         EmergencyAlertEngine.getInstance(this).startContinuousMonitoring()
     }
@@ -53,7 +59,7 @@ class EmergencyBroadcastDaemonService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "EmergencyBroadcastDaemonService running in background.")
         EmergencyAlertEngine.getInstance(this).startContinuousMonitoring()
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -63,7 +69,7 @@ class EmergencyBroadcastDaemonService : Service() {
             val channel = NotificationChannel(
                 DAEMON_CHANNEL_ID,
                 "PRANSETU Disaster Lifeline Daemon",
-                NotificationManager.IMPORTANCE_MIN
+                NotificationManager.IMPORTANCE_LOW
             ).apply {
                 description = "Monitors live emergency broadcasts in the background"
                 setShowBadge(false)
@@ -84,7 +90,7 @@ class EmergencyBroadcastDaemonService : Service() {
 
         return NotificationCompat.Builder(this, DAEMON_CHANNEL_ID).setSilent(true)
             .setContentTitle("PRANSETU Emergency Lifeline Active")
-            .setContentText("Listening for public disaster broadcasts 24/7")
+            .setContentText(applicationContext.getString(com.pransetu.app.R.string.region_notice))
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentIntent(pendingIntent)
             .setPriority(NotificationCompat.PRIORITY_MIN)

@@ -57,8 +57,8 @@ fun SafetyMap(startShelters:Boolean = false, inbox: () -> Unit) {
             setTileSource(TileSourceFactory.MAPNIK)
             setMultiTouchControls(true)
             setUseDataConnection(!cacheOnly)
-            controller.setZoom(7.0)
-            controller.setCenter(GeoPoint(20.4,85.2))
+            controller.setZoom(4.5)
+            controller.setCenter(GeoPoint(22.5,79.0))
         }
     }
     DisposableEffect(map) {
@@ -66,7 +66,8 @@ fun SafetyMap(startShelters:Boolean = false, inbox: () -> Unit) {
         onDispose { map.onPause(); map.onDetach() }
     }
     LaunchedEffect(map, cacheOnly) { map.setUseDataConnection(!cacheOnly); map.invalidate() }
-    LaunchedEffect(map, alerts, hazards, shelters, medical, people, family) {
+    val facilities by India.resources.collectAsStateWithLifecycle()
+    LaunchedEffect(map, facilities, alerts, hazards, shelters, medical, people, family) {
         site=null
         relative=null
         map.overlays.clear()
@@ -81,7 +82,7 @@ fun SafetyMap(startShelters:Boolean = false, inbox: () -> Unit) {
                 setOnMarkerClickListener { _, _ -> site=null; relative=null; selected = alert.alertId; true }
             })
         }
-        com.pransetu.app.feature.shelter.ODISHA_SHELTERS.filter {
+        facilities.filter {
             (shelters && it.type!="Hospital") || (medical && it.hasMedical)
         }.forEach { place ->
             map.overlays.add(Marker(map).apply {

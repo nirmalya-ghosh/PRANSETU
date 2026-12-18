@@ -76,24 +76,7 @@ data class Shelter(
     val contactPhone: String = "1077"
 )
 
-// Pre-cached Odisha Multi-purpose Cyclone & Emergency Shelters
-internal val ODISHA_SHELTERS = listOf(
-    Shelter("Dhamra Port Cyclone Relief Shelter", "Cyclone Shelter", "Bhadrak", 20.7850, 86.9600, 1200, 340, true),
-    Shelter("SCB Medical College & Hospital", "Hospital", "Cuttack", 20.4700, 85.8900, 200, 180, true),
-    Shelter("Cuttack Town Hall Relief Center", "Government Building", "Cuttack", 20.4625, 85.8830, 500, 312, true),
-    Shelter("Ravenshaw University Safe Campus", "School/College", "Cuttack", 20.4580, 85.8825, 800, 450, false),
-    Shelter("Bhubaneswar Transit Evacuation Camp", "Transit Hub", "Khordha", 20.2700, 85.8400, 1000, 623, false),
-    Shelter("KIIT University Disaster Shelter", "School/College", "Bhubaneswar", 20.3540, 85.8140, 2000, 890, true),
-    Shelter("Puri Multipurpose Cyclone Shelter (Near Sea Beach)", "Cyclone Shelter", "Puri", 19.8050, 85.8180, 1500, 1100, true),
-    Shelter("Astaranga Coastal High School Shelter", "Cyclone Shelter", "Puri", 19.9800, 86.2700, 600, 220, true),
-    Shelter("Paradip Port Emergency Relief Camp", "Cyclone Shelter", "Jagatsinghpur", 20.3164, 86.6085, 900, 520, true),
-    Shelter("Chandipur High School Cyclone Safe Home", "Cyclone Shelter", "Balasore", 21.4680, 87.0170, 750, 290, true),
-    Shelter("Balasore District Headquarter Hospital", "Hospital", "Balasore", 21.4934, 86.9337, 300, 210, true),
-    Shelter("Berhampur Municipal Disaster Center", "Government Building", "Ganjam", 19.3150, 84.7941, 400, 275, false),
-    Shelter("Sambalpur Stadium Flood Shelter", "Open Ground / Shelter", "Sambalpur", 21.4669, 83.9812, 3000, 1200, false),
-    Shelter("Rourkela Community Center", "Community Center", "Sundargarh", 22.2604, 84.8536, 600, 340, true),
-    Shelter("Kendrapara Kendra School Complex", "School/College", "Kendrapara", 20.5020, 86.4200, 450, 190, false)
-)
+
 
 /**
  * Launches Google Maps navigation or search for a shelter with its exact GPS coordinates.
@@ -139,15 +122,16 @@ fun ShelterFinderScreen(
     val userLocation = precisionLocation?.toAndroidLocation()
     var selectedFilter by remember { mutableStateOf("ALL") }
 
+    val facilities by com.pransetu.app.India.resources.collectAsStateWithLifecycle()
     val filterChips = listOf(
-        "ALL" to "All Shelters (${ODISHA_SHELTERS.size})",
+        "ALL" to "All Shelters (${facilities.size})",
         "CYCLONE" to "🌪️ Cyclone Shelters",
         "HOSPITAL" to "🏥 Hospitals",
         "SCHOOL" to "🏫 Schools & Colleges",
         "COMMUNITY" to "🏛️ Relief Camps"
     )
 
-    val filteredShelters = ODISHA_SHELTERS.filter { shelter ->
+    val filteredShelters = facilities.filter { shelter ->
         when (selectedFilter) {
             "CYCLONE" -> shelter.type.contains("Cyclone", ignoreCase = true)
             "HOSPITAL" -> shelter.type.contains("Hospital", ignoreCase = true)
@@ -206,7 +190,7 @@ fun ShelterFinderScreen(
                             val satInfo = if (currentLoc.satellitesUsedInFix > 0) " · ${currentLoc.satellitesUsedInFix} Sats Locked" else ""
                             "📍 Live 1s GPS: ${currentLoc.formatCoordinates()} (${currentLoc.formatAccuracy()}$satInfo)"
                         } else {
-                            "🗺️ Showing all pre-cached Odisha Disaster Shelters (Acquiring continuous GPS fix...)"
+                            context.getString(com.pransetu.app.R.string.region_waiting)
                         },
                         style = MaterialTheme.typography.bodySmall,
                         color = if (currentLoc != null) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -215,7 +199,7 @@ fun ShelterFinderScreen(
                 }
             }
 
-            // Filter Chips Row
+            if(facilities.isEmpty()) Text(context.getString(com.pransetu.app.R.string.region_empty), Modifier.padding(16.dp))
             LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -248,7 +232,7 @@ fun ShelterFinderScreen(
                         shelter = shelter,
                         userLocation = userLocation,
                         onOpenMap = { openShelterInGoogleMaps(context, shelter) },
-                        onNavigateCompass = onNavigateToTactical
+                        onNavigateCompass = { com.pransetu.app.India.selectedSite.value=shelter; onNavigateToTactical() }
                     )
                 }
                 item { Spacer(modifier = Modifier.height(24.dp)) }

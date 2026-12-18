@@ -75,6 +75,9 @@ fun OnboardingScreen(
     androidx.compose.runtime.LaunchedEffect(uiState.registrationComplete) {
         if (uiState.registrationComplete) onFinishOnboarding()
     }
+    val context=androidx.compose.ui.platform.LocalContext.current
+    val revision=com.pransetu.app.India.revision.collectAsStateWithLifecycle()
+    val confirmedHome=androidx.compose.runtime.remember(revision.value) { com.pransetu.app.India.home(context) }
     val activity = androidx.activity.compose.LocalActivityResultRegistryOwner.current as? android.app.Activity
     var simpleStep by androidx.compose.runtime.saveable.rememberSaveable { mutableIntStateOf(1) } // 1: Language, 2: Permissions, 3: Citizen Name
     var localOtpCode by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
@@ -214,6 +217,7 @@ fun OnboardingScreen(
 
                             Spacer(modifier = Modifier.height(24.dp))
 
+                            com.pransetu.app.RegionEditor()
                             OutlinedTextField(
                                 value = uiState.userName,
                                 onValueChange = { viewModel.handleIntent(OnboardingIntent.UpdateName(it)) },
@@ -395,7 +399,7 @@ fun OnboardingScreen(
                                         viewModel.handleIntent(OnboardingIntent.SendOtp(activity))
                                     }
                                 },
-                                enabled = uiState.userName.isNotBlank() && uiState.userPhone.isNotBlank(),
+                                enabled = confirmedHome!=null && uiState.userName.isNotBlank() && uiState.userPhone.isNotBlank(),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .fillMaxWidth()

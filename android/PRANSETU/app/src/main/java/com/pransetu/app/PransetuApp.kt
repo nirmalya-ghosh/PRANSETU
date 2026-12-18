@@ -53,6 +53,21 @@ import com.pransetu.app.feature.settings.SettingsViewModel
 import com.pransetu.app.feature.shelter.ShelterFinderScreen
 import com.pransetu.app.feature.tactical.TacticalTerminalScreen
 import com.pransetu.app.navigation.TopLevelDestination
+import androidx.compose.animation.*
+import androidx.compose.animation.core.tween
+
+private val immediateRoutes = setOf("sos_status", "incident/{id}", "text_sos", "voice_sos",
+    "group_sos", "first_aid_guide", "emergency_contacts", "alerts", "confirm_sos")
+
+private fun pageEnter(route: String?, back: Boolean): EnterTransition {
+    if (route in immediateRoutes) return EnterTransition.None
+    val fade = fadeIn(tween(150))
+    if (back || TopLevelDestination.entries.any { it.route == route }) return fade
+    return fade + slideInVertically(tween(180)) { it / 32 }
+}
+
+private fun pageExit(route: String?) =
+    if (route in immediateRoutes) ExitTransition.None else fadeOut(tween(100))
 
 @Composable
 fun MainAppScreen(
@@ -76,7 +91,11 @@ fun MainAppScreen(
         NavHost(
             navController = navController,
             startDestination = TopLevelDestination.HOME.route,
-            modifier = Modifier.padding(padding)
+            modifier = Modifier.padding(padding),
+            enterTransition = { pageEnter(targetState.destination.route, false) },
+            exitTransition = { pageExit(targetState.destination.route) },
+            popEnterTransition = { pageEnter(targetState.destination.route, true) },
+            popExitTransition = { pageExit(targetState.destination.route) }
         ) {
             composable(TopLevelDestination.HOME.route) {
                 HomeScreen(
@@ -304,14 +323,14 @@ private fun PransetuBottomBar(navController: NavHostController) {
                                 Icon(
                                     imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
                                     contentDescription = stringResource(destination.iconTextResId),
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(24.dp).selectionLift(selected)
                                 )
                             }
                         } else {
                             Icon(
                                 imageVector = if (selected) destination.selectedIcon else destination.unselectedIcon,
                                 contentDescription = stringResource(destination.iconTextResId),
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(24.dp).selectionLift(selected)
                             )
                         }
                     },

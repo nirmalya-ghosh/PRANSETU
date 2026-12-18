@@ -91,21 +91,10 @@ export const RescueDispatchModal: React.FC<RescueDispatchModalProps> = ({ incide
   // Pre-Dispatch Data
   const [incidentInfo, setIncidentInfo] = useState<any>({
     incident_id: incidentId,
-    priority_score: 96,
-    people_affected: 14,
-    medical_required: true,
-    hazard_severity: 'COASTAL_FLOOD_SURGE',
-    location_accuracy: '±12m',
-    coordinates: '19.8135° N, 85.8312° E',
-    district: 'Puri'
+    priority_score: '—', people_affected: '—', medical_required: null,
+    hazard_severity: 'Unverified', location_accuracy: '—', coordinates: '—', district: '—'
   });
-
-  const [inventory, setInventory] = useState({
-    ambulances: 42,
-    rescue_teams: 18,
-    boats: 30,
-    medical_teams: 16
-  });
+  const [inventory,setInventory]=useState({ambulances:0,rescue_teams:0,boats:0,medical_teams:0});
 
   const [recommendations, setRecommendations] = useState<DispatchRecommendation[]>([]);
   const [availableAssets, setAvailableAssets] = useState<AvailableAsset[]>([]);
@@ -120,7 +109,7 @@ export const RescueDispatchModal: React.FC<RescueDispatchModalProps> = ({ incide
   // Fetch Pre-Dispatch Recommendations & Readiness
   const fetchRecommendations = async () => {
     try {
-      const token = localStorage.getItem('access_token') || 'dummy-token';
+      const token = localStorage.getItem('access_token') || '';
       const res = await fetch(`${API_BASE}/api/v1/resources/dispatch-recommendations/${incidentId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
@@ -140,54 +129,16 @@ export const RescueDispatchModal: React.FC<RescueDispatchModalProps> = ({ incide
         }
       } else {
         // Fallback default recommendations
-        setDefaultMockData();
+        setAvailableAssets([]);setRecommendations([]);showToast('Dispatch inventory unavailable.');
       }
     } catch {
-      setDefaultMockData();
+      setAvailableAssets([]);setRecommendations([]);showToast('Dispatch inventory unavailable.');
     }
-  };
-
-  const setDefaultMockData = () => {
-    const mockRecs: DispatchRecommendation[] = [
-      {
-        resource_type: 'AMBULANCE',
-        recommended_asset_id: 'RES-AMB-01',
-        recommended_asset_name: 'ALS Advanced Cardiac Ambulance #01',
-        rationale: 'Critical respiratory & trauma care required on-scene',
-        priority_weight: '+35 pts'
-      },
-      {
-        resource_type: 'BOAT',
-        recommended_asset_id: 'RES-BOAT-01',
-        recommended_asset_name: 'Zodiac IRB Flood Rescue Boat #1',
-        rationale: 'Inundated coastal approach requires shallow-draft boat',
-        priority_weight: '+30 pts'
-      },
-      {
-        resource_type: 'RESCUE_TEAM',
-        recommended_asset_id: 'RES-NDRF-01',
-        recommended_asset_name: 'NDRF 03 Battalion Team Alpha',
-        rationale: 'Large group extraction (14 affected victims) requires full squad',
-        priority_weight: '+25 pts'
-      }
-    ];
-
-    const mockAssets: AvailableAsset[] = [
-      { id: 'RES-AMB-01', name: 'ALS Advanced Cardiac Ambulance #01', type: 'AMBULANCE', organization: 'AIIMS Bhubaneswar', status: 'AVAILABLE', distance_km: 3.2, eta_minutes: 6 },
-      { id: 'RES-BOAT-01', name: 'Zodiac IRB Flood Rescue Boat #1', type: 'BOAT', organization: 'ODRAF Unit 5', status: 'AVAILABLE', distance_km: 2.1, eta_minutes: 4 },
-      { id: 'RES-NDRF-01', name: 'NDRF 03 Battalion Team Alpha', type: 'RESCUE_TEAM', organization: 'NDRF 03 Battalion', status: 'AVAILABLE', distance_km: 4.8, eta_minutes: 8 },
-      { id: 'RES-MED-01', name: 'AIIMS Mobile Trauma Team 1', type: 'MEDICAL_TEAM', organization: 'AIIMS Emergency', status: 'AVAILABLE', distance_km: 3.5, eta_minutes: 7 },
-      { id: 'RES-AMB-04', name: 'BLS Rapid Response Ambulance #04', type: 'AMBULANCE', organization: 'District Red Cross', status: 'AVAILABLE', distance_km: 5.0, eta_minutes: 9 }
-    ];
-
-    setRecommendations(mockRecs);
-    setAvailableAssets(mockAssets);
-    setSelectedAssetIds(['RES-AMB-01', 'RES-BOAT-01', 'RES-NDRF-01']);
   };
 
   const fetchActiveAssignmentsAndAudit = async () => {
     try {
-      const token = localStorage.getItem('access_token') || 'dummy-token';
+      const token = localStorage.getItem('access_token') || '';
       const [assignRes, auditRes] = await Promise.all([
         fetch(`${API_BASE}/api/v1/resources/assignments/active?incident_id=${incidentId}`, { headers: { 'Authorization': `Bearer ${token}` } }),
         fetch(`${API_BASE}/api/v1/resources/audit-trail?incident_id=${incidentId}`, { headers: { 'Authorization': `Bearer ${token}` } })
@@ -205,24 +156,6 @@ export const RescueDispatchModal: React.FC<RescueDispatchModalProps> = ({ incide
       // Retain local state
     }
   };
-
-  // Provide mock audit logs if empty
-  useEffect(() => {
-    if (auditLogs.length === 0) {
-      setAuditLogs([
-        {
-          id: 'AUDIT-INIT',
-          resource_id: 'SYSTEM',
-          incident_id: incidentId,
-          old_status: 'NONE',
-          new_status: 'INITIALIZED',
-          changed_by: 'EOC_AUTO_SYSTEM',
-          changed_at: new Date(Date.now() - 10 * 60000).toISOString(),
-          notes: 'Incident created and intelligence gathering initiated.'
-        }
-      ]);
-    }
-  }, [incidentId]);
 
   useEffect(() => {
     fetchRecommendations();
@@ -245,46 +178,8 @@ export const RescueDispatchModal: React.FC<RescueDispatchModalProps> = ({ incide
 
     setIsSubmitting(true);
 
-    // Records the batch against the local assignment list when the server can't
-    // confirm it. Needed from catch as well as the non-OK branch: a refused
-    // connection throws straight past this, and the old catch just switched to
-    // Active Operations with a success toast over an empty list.
-    const assignLocally = () => {
-      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      const newAssignments = selectedAssetIds.map((id, i) => {
-        const asset = availableAssets.find(a => a.id === id);
-        return {
-          assignment_id: `ASSIGN-LOCAL-${id}-${activeAssignments.length + i + 1}`,
-          resource_id: id,
-          resource_name: asset?.name || id,
-          resource_type: asset?.type || 'ASSET',
-          status: 'EN_ROUTE',
-          dispatch_time: stamp
-        };
-      });
-      
-      setActiveAssignments(prev => [...newAssignments, ...prev]);
-
-      // Functional Auto Audit Logging
-      const newLogs: AuditLogEntry[] = newAssignments.map((a, i) => ({
-        id: `AUDIT-LOCAL-${Date.now()}-${i}`,
-        resource_id: a.resource_name,
-        incident_id: incidentId,
-        old_status: 'AVAILABLE',
-        new_status: 'EN_ROUTE',
-        changed_by: 'EOC_RESCUE_COORDINATOR',
-        changed_at: new Date().toISOString(),
-        notes: dispatchNotes || 'Immediate emergency deployment authorized.'
-      }));
-      setAuditLogs(prev => [...newLogs, ...prev]);
-
-      showToast(`${selectedAssetIds.length} assets tasked locally — not yet synced.`);
-      setSelectedAssetIds([]);
-      setActiveTab('active_operations');
-    };
-
     try {
-      const token = localStorage.getItem('access_token') || 'dummy-token';
+      const token = localStorage.getItem('access_token') || '';
       const res = await fetch(`${API_BASE}/api/v1/resources/dispatch-batch`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -303,10 +198,10 @@ export const RescueDispatchModal: React.FC<RescueDispatchModalProps> = ({ incide
         setActiveTab('active_operations');
         fetchActiveAssignmentsAndAudit();
       } else {
-        assignLocally();
+        showToast('Dispatch unconfirmed. Verify server state before retrying.');
       }
     } catch {
-      assignLocally();
+      showToast('Dispatch unconfirmed. Verify server state before retrying.');
     } finally {
       setIsSubmitting(false);
     }
@@ -321,45 +216,8 @@ export const RescueDispatchModal: React.FC<RescueDispatchModalProps> = ({ incide
       COMPLETED: 'released'
     };
 
-    // The catch used to skip arrival_time/completion_time, so offline the badge
-    // flipped to ON SCENE while cell 2 still read "Awaiting arrival". One
-    // implementation for both branches keeps the row internally consistent.
-    const advanceLocally = () => {
-      const stamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      let resourceName = 'Unknown Asset';
-      let oldStatus = 'UNKNOWN';
-      
-      setActiveAssignments(prev => prev.map(a => {
-        if (a.assignment_id === assignmentId) {
-          resourceName = a.resource_name;
-          oldStatus = a.status;
-          return {
-            ...a,
-            status: nextStatus,
-            arrival_time: nextStatus === 'ON_SCENE' ? stamp : a.arrival_time,
-            completion_time: nextStatus === 'COMPLETED' ? stamp : a.completion_time
-          };
-        }
-        return a;
-      }));
-
-      // Functional Auto Audit Logging
-      setAuditLogs(prev => [{
-        id: `AUDIT-LOCAL-${Date.now()}`,
-        resource_id: resourceName,
-        incident_id: incidentId,
-        old_status: oldStatus,
-        new_status: nextStatus,
-        changed_by: 'EOC_FIELD_OFFICER',
-        changed_at: new Date().toISOString(),
-        notes: `Officer confirmed transition to ${nextStatus}`
-      }, ...prev]);
-
-      showToast(`Asset marked ${phrasing[nextStatus] || nextStatus.toLowerCase()} locally — not yet synced.`);
-    };
-
     try {
-      const token = localStorage.getItem('access_token') || 'dummy-token';
+      const token = localStorage.getItem('access_token') || '';
       const res = await fetch(`${API_BASE}/api/v1/resources/assignments/${assignmentId}/lifecycle`, {
         method: 'PATCH',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -373,10 +231,10 @@ export const RescueDispatchModal: React.FC<RescueDispatchModalProps> = ({ incide
         showToast(`Asset marked ${phrasing[nextStatus] || nextStatus.toLowerCase()}.`);
         fetchActiveAssignmentsAndAudit();
       } else {
-        advanceLocally();
+        showToast('Assignment update unconfirmed.');
       }
     } catch {
-      advanceLocally();
+      showToast('Assignment update unconfirmed.');
     }
   };
 
