@@ -1,4 +1,4 @@
-import {OwnerPanel} from './context/OperatorAccess';
+import { SentinelAuthority } from './components/psap/SentinelAuthority';
 import { useState, useEffect } from 'react';
 import { UnifiedLayout } from './components/layout/UnifiedLayout';
 import { CommandCenter } from './components/CommandCenter';
@@ -61,6 +61,8 @@ export default function App() {
         return <AuditLogsModule />;
       case 'broadcast':
         return <EmergencyBroadcast />;
+      case 'sentinel':
+        return user?.role === 'SUPER_ADMIN' ? <SentinelAuthority /> : <CommandCenter onNavigate={handleNavigate} />;
       case 'support':
         return <Support />;
       default:
@@ -77,7 +79,6 @@ export default function App() {
     >
       <GlobalSirenManager />
       <div key={activeNav} className="flex-1 flex flex-col animate-fade-in">
-        {user?.role==='SUPER_ADMIN'&&<OwnerPanel/>}
         {renderActiveModule()}
       </div>
     </UnifiedLayout>

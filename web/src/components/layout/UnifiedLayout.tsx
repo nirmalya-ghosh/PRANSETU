@@ -138,6 +138,9 @@ export const UnifiedLayout: React.FC<UnifiedLayoutProps> = ({
         { id: 'resources', label: 'Shelters & Fleet', icon: 'local_shipping', badge: `${shelters.length}`, tone: 'neutral' },
         { id: 'safeverify', label: 'SafeVerify Audit', icon: 'verified_user', badge: 'SYNC', tone: 'neutral' },
         { id: 'audit', label: 'Security & Audit', icon: 'shield_lock', badge: 'RBAC', tone: 'neutral' },
+        ...(user?.role === 'SUPER_ADMIN'
+          ? [{ id: 'sentinel', label: 'Sentinel Authority', icon: 'admin_panel_settings', badge: 'OWNER', tone: 'primary' }]
+          : []),
         { id: 'support', label: 'Field Support & RF', icon: 'support_agent', badge: 'OPS', tone: 'neutral' }
       ]
     }
