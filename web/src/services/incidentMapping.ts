@@ -19,7 +19,7 @@ export const mapDatabaseToSOSSignal = (row: any): SOSSignal => {
     ACKNOWLEDGED: 'Urgent'
   };
   const statusStr: SOSSignal['status'] = statusMap[deliveryState] || (isCritical ? 'Critical' : 'Pending');
-  const rawId = row.sosId || row.sos_id || row.id || `SOS-${Math.random().toString(36).slice(2, 8)}`;
+  const rawId = row.sosId || row.sos_id || row.id || '';
   const rawCreatedAt = row.createdAt || row.created_at || row.payload?.createdAt || Date.now();
   const createdDate = parseInstant(rawCreatedAt) ?? new Date();
   const now = Date.now();
@@ -107,7 +107,7 @@ export const mapDatabaseToSOSSignal = (row: any): SOSSignal => {
     : ['Direct API Uplink'];
 
   return {
-    id: String(rawId),
+    id: String(rawId), stateCode:row.state_code, districtCode:row.district_code,
     deliveryState,
     protocolVersion: row.protocolVersion ?? row.protocol_version,
     ttl: row.ttl ?? undefined,

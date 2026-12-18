@@ -24,7 +24,7 @@ data class AlertEntity(
     val affectedDistricts: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
-    val locationName: String = "Odisha Region",
+    val locationName: String = "",
     val impactRadiusKm: Double = 50.0,
     val isUpcoming: Boolean = false, // false = Active/Issued, true = Upcoming/Forecasted
     val expectedImpactTime: Long? = null,
@@ -44,6 +44,9 @@ internal fun AlertEntity.forDisplay(): AlertEntity {
 
 @Dao
 interface AlertDao {
+    @Query("DELETE FROM alerts WHERE (alertId LIKE 'regional-%' OR alertId LIKE 'eoc-%' OR alertId LIKE 'watch-%') AND alertId NOT IN (:ids)")
+    fun removeWithdrawn(ids: List<String>)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     fun insertAlerts(alerts: @JvmSuppressWildcards List<AlertEntity>)
 

@@ -11,7 +11,7 @@ interface CommandPaletteProps {
 
 const NAV_COMMANDS = [
   { id: 'command', label: 'Command Center', subtitle: 'Real-time KPI deck, map & SOS stream', category: 'Navigation' },
-  { id: 'map', label: 'GIS Mission Map', subtitle: 'Full-screen Odisha sector map & fleet layers', category: 'Navigation' },
+  { id: 'map', label: 'GIS Mission Map', subtitle: 'India incident map & fleet layers', category: 'Navigation' },
   { id: 'sos', label: 'SOS Canonical Logs', subtitle: 'Multi-hop mesh packet & lifecycle inspector', category: 'Navigation' },
   { id: 'voice', label: 'IVR Voice Campaigns', subtitle: 'Exotel automated citizen welfare dialer', category: 'Communications' },
   { id: 'broadcast', label: 'Emergency Broadcast Center', subtitle: 'Trigger cell-broadcast sirens & view ACKs', category: 'Alerts' },

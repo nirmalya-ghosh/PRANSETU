@@ -329,20 +329,6 @@ fun OfficialContactsCard(onCall: (String) -> Unit) {
 
             val officialHelplines = listOf(
                 Pair("112", "National Emergency Response (Police / Fire / Medical)"),
-                Pair("1070", "OSDMA Odisha State Disaster Control Room"),
-                Pair("1077", "District Disaster Management Control"),
-                Pair("108", "Emergency Medical Ambulance Service"),
-                Pair("102", "Janani/Patient Transport Ambulance"),
-                Pair("101", "Odisha Fire & Emergency Services"),
-                Pair("100", "Police Control Room"),
-                Pair("181", "Women Helpline"),
-                Pair("1091", "Women in Distress Helpline"),
-                Pair("1098", "Child Helpline"),
-                Pair("14567", "Senior Citizen Helpline"),
-                Pair("104", "Health Helpline (General Counselling)"),
-                Pair("1073", "Road Accident Helpline"),
-                Pair("1554", "Coast Guard Search & Rescue"),
-                Pair("1930", "National Cyber Crime Helpline")
             )
 
             officialHelplines.forEach { (number, label) ->

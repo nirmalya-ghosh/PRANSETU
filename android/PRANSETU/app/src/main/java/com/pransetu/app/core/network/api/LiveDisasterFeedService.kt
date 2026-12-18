@@ -19,7 +19,7 @@ import java.util.Locale
  * Intelligent Real-Time Multi-Source Disaster & Meteorological Ingestion Service.
  * Ingests 100% LIVE feeds from:
  * 1. USGS Global Real-Time Seismic Grid (Past 24h M2.5+ Earthquakes with exact focal points)
- * 2. Open-Meteo Doppler Satellite & Marine Telemetry across user GPS sector & all key Odisha coastal regions
+ * 2. Open-Meteo data at device location
  * 3. IMD (India Meteorological Department) Severe Weather & Nowcast System
  */
 class LiveDisasterFeedService(
@@ -32,19 +32,6 @@ class LiveDisasterFeedService(
         val lat: Double,
         val lon: Double,
         val isCoastal: Boolean = true
-    )
-
-    private val KEY_MONITORED_SECTORS = listOf(
-        TargetSector("Puri Beach & Coastal Embankment", "Puri", 19.8135, 85.8312, isCoastal = true),
-        TargetSector("Dhamra Port & Chandbali Estuary", "Bhadrak", 20.7850, 86.9600, isCoastal = true),
-        TargetSector("Paradip Port & Industrial Coast", "Jagatsinghpur", 20.3164, 86.6085, isCoastal = true),
-        TargetSector("Chandipur Coastal Sector", "Balasore", 21.4934, 86.9337, isCoastal = true),
-        TargetSector("Gopalpur Marine Sector", "Ganjam", 19.2600, 84.9100, isCoastal = true),
-        TargetSector("Bhubaneswar Capital Smart Grid", "Khordha", 20.2961, 85.8245, isCoastal = false),
-        TargetSector("Cuttack Mahanadi Riverfront", "Cuttack", 20.4625, 85.8828, isCoastal = false),
-        TargetSector("Hirakud Dam Reservoir", "Sambalpur", 21.5200, 83.8700, isCoastal = false),
-        TargetSector("Rourkela Steel City Sector", "Sundargarh", 22.2604, 84.8536, isCoastal = false),
-        TargetSector("Koraput Eastern Ghats Sector", "Koraput", 18.8135, 82.7118, isCoastal = false)
     )
 
     suspend fun fetchAndIngestLiveAlerts(userLocation: Location?): Result<Int> = withContext(Dispatchers.IO) {
@@ -83,6 +70,10 @@ class LiveDisasterFeedService(
                         val eqLon = coordinates?.optDouble(0) ?: continue
                         val eqLat = coordinates.optDouble(1)
                         if (!eqLon.isFinite() || !eqLat.isFinite()) continue
+                        if (userLocation == null) continue
+                        val distance=FloatArray(1)
+                        Location.distanceBetween(userLocation.latitude,userLocation.longitude,eqLat,eqLon,distance)
+                        if(distance[0]>300000) continue
                         val depthKm = coordinates.optDouble(2, 0.0)
                         val eventId = feature.optString("id", "usgs_${time}_$i")
                         // Seismic measurements are not public warning declarations.
@@ -123,7 +114,7 @@ class LiveDisasterFeedService(
         if (userLocation != null) allSectors.add(TargetSector(
             name = "Device location", district = "GPS", lat = userLocation.latitude,
             lon = userLocation.longitude, isCoastal = false))
-        allSectors.addAll(KEY_MONITORED_SECTORS)
+
 
         // Query weather for all sectors in parallel
         val weatherJobs = allSectors.map { sector ->
@@ -203,7 +194,7 @@ class LiveDisasterFeedService(
                         category = "WEATHER",
                         windSpeed = "${String.format(Locale.US, "%.1f", windSpeed)} km/h (Gusts: ${String.format(Locale.US, "%.1f", windGusts)} km/h)",
                         rainfall = "${String.format(Locale.US, "%.1f", precipitation)} mm",
-                        affectedDistricts = "${sector.district}, Odisha",
+                        affectedDistricts = "${sector.district}",
                         latitude = sector.lat,
                         longitude = sector.lon,
                         locationName = "${sector.name} (${sector.district})",

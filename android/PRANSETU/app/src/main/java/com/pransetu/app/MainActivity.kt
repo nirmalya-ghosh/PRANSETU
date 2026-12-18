@@ -158,6 +158,7 @@ class MainActivity : ComponentActivity() {
                             familyCircleViewModel = familyCircleViewModel,
                             onLogout = {
                                 coroutineScope.launch {
+                                    India.clear(this@MainActivity)
                                     try { app.authRepository.signOut() } catch (_: Exception) {}
                                     try { app.userProfileStore.clearUserProfile() } catch (_: Exception) {}
                                     onboardingViewModel.resetOnboarding()
@@ -185,6 +186,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         app.locationProvider.startContinuousTracking()
+        com.pransetu.app.core.network.EmergencyBroadcastDaemonService.startDaemon(this)
+    }
+
+    override fun onStop() {
+        if(!India.background(this)) app.locationProvider.stopContinuousTracking()
+        super.onStop()
     }
 
 }

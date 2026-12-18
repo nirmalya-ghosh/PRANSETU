@@ -1,3 +1,11 @@
+# PRANSETU — India's Digital Lifeline
+
+**Pan-India · Multi-Hazard · Offline-First**
+
+One Nation. One Safety Network.
+
+[Read the nationwide development report](NATIONAL.md) for coverage, migrations, tests and release blockers. The 1.3.0-dev branch requires staging and physical-device validation. The links below refer to the earlier field review build.
+
 ## Android 1.2.0 · Field review build
 
 [Screen coverage](docs/ANDROID_SCREENS.md) · [Download QR](web/public/assets/pransetu-1.2.0.png)

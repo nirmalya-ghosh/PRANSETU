@@ -19,12 +19,10 @@ import { useEOC } from '../context/EOCContext';
 import { InteractiveEOCMap } from './map/InteractiveEOCMap';
 import { ErrorBoundary } from './common/ErrorBoundary';
 import { AIRouteInspector } from './modules/AIRouteInspector';
-import { LiveWeatherWidget } from './modules/LiveWeatherWidget';
 import { DisasterDominoEffect } from './modules/DisasterDominoEffect';
 import { RescueDispatchModal } from './dispatch/RescueDispatchModal';
 import { RegisteredCitizensWidget } from './modules/RegisteredCitizensWidget';
 import { EmergencyIntelligencePanel } from './modules/EmergencyIntelligencePanel';
-import { RescueSimulationPanel } from './modules/RescueSimulationPanel';
 import { AnimatedNumber } from './common/AnimatedNumber';
 import { analyzeClusters, calculateEmergencyPriority, type SOSEvent } from '../services/sosProcessingService';
 import { apiFetch, isBackendOffline } from '../services/api';
@@ -207,7 +205,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ onNavigate }) => {
     );
   });
 
-  const [currentWeather, setCurrentWeather] = useState<any>(null);
+  const [currentWeather] = useState<any>(null);
 
   const sosEventsForAnalysis: SOSEvent[] = useMemo(
     () =>
@@ -261,7 +259,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ onNavigate }) => {
         const status = cluster.thresholdReached ? 'DISPATCH RECOMMENDED' : 'MONITORING';
         await supabase.from('incidents').upsert({
           id: cluster.clusterId,
-          district: currentWeather?.district || 'Odisha Coastal',
+          district: currentWeather?.district || 'District unavailable',
           status: existingMatch
             ? existingMatch.status === 'MONITORING' && cluster.thresholdReached
               ? 'DISPATCH RECOMMENDED'
@@ -361,11 +359,11 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ onNavigate }) => {
                   }`}
                 >
                   <span className={`w-1.5 h-1.5 rounded-full ${autoSimulate ? 'bg-error' : 'bg-secondary'}`} />
-                  {autoSimulate ? 'ISOLATED SIMULATION' : 'LIVE PRODUCTION EOC'}
+                  {autoSimulate ? 'ISOLATED SIMULATION' : 'COMMAND CENTRE'}
                 </span>
               </div>
               <p className="text-xs text-on-surface-variant mt-1">
-                Odisha Coastal Sector · Multi-Hop BLE/Wi-Fi Direct Mesh + Exotel IVR + Supabase Realtime Telemetry
+                India · Authorized incident queue
               </p>
             </div>
           </div>
@@ -768,29 +766,9 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ onNavigate }) => {
       <div className="grid grid-cols-12 gap-6">
         <div className="col-span-12 xl:col-span-4 flex flex-col gap-4">
           <EmergencyIntelligencePanel clusters={clusters} />
-          <RescueSimulationPanel highestRiskCluster={highestRiskCluster} />
-
-          <div className="glass-card rounded-2xl p-4 flex justify-between items-center">
-            <div>
-              <h3 className="font-display font-bold text-sm text-on-surface">Simulation Sandbox</h3>
-              <p className="text-[11px] text-on-surface-variant">Isolated synthetic beacon &amp; shelter generator</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setAutoSimulate(!autoSimulate)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                autoSimulate
-                  ? 'bg-error text-white shadow-lg'
-                  : 'bg-surface-container-high hover:bg-surface-container-highest text-on-surface border border-outline-variant'
-              }`}
-            >
-              {autoSimulate ? 'STOP SIMULATION' : 'START SIMULATION'}
-            </button>
-          </div>
-
           <button
             type="button"
-            onClick={() => setDispatchIncidentId(topCriticalSignal?.id || 'INC-2026-PURI-01')}
+            onClick={() => topCriticalSignal && setDispatchIncidentId(topCriticalSignal.id)}
             className={`w-full py-3 rounded-xl text-xs font-bold transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer ${
               highestRiskCluster?.thresholdReached
                 ? 'bg-error hover:bg-error/90 text-white animate-pulse'
@@ -800,7 +778,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ onNavigate }) => {
             <Truck className="w-4 h-4" />
             {highestRiskCluster?.thresholdReached
               ? 'AUTHORIZE EMERGENCY DISPATCH'
-              : `Open Dispatch Console (${topCriticalSignal?.id?.slice(0, 12) || 'Puri Sector'})`}
+              : `Open Dispatch Console (${topCriticalSignal?.id?.slice(0, 12) || 'Select an incident'})`}
           </button>
         </div>
 
@@ -878,7 +856,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({ onNavigate }) => {
 
         {/* Live Atmospheric Weather */}
         <div className="col-span-12 xl:col-span-4 glass-card rounded-2xl overflow-hidden flex">
-          <LiveWeatherWidget className="w-full h-full border-0 shadow-none bg-transparent" onWeatherUpdate={setCurrentWeather} />
+          <a href="#alerts" className="block p-6 font-bold">View seven-day district forecasts →</a>
         </div>
       </div>
 

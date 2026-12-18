@@ -62,14 +62,11 @@ class TacticalCompassManager(private val context: Context) : SensorEventListener
     private val headingAlpha = 0.12f
     private val tiltAlpha = 0.15f
 
-    // Target Shelter Coordinates (Default to Odisha Coastal Multi-Purpose Shelter)
-    private var targetLatitude = 20.3000
-    private var targetLongitude = 85.8300
-    private var shelterName = "Nearest High-Ground Cyclone Shelter"
-
-    // User GPS location (Defaults to Bhubaneswar coastal coordinates)
-    private var userLatitude = 20.2961
-    private var userLongitude = 85.8245
+    private var targetLatitude = Double.NaN
+    private var targetLongitude = Double.NaN
+    private var shelterName = ""
+    private var userLatitude = Double.NaN
+    private var userLongitude = Double.NaN
 
     fun start() {
         try {
@@ -180,6 +177,7 @@ class TacticalCompassManager(private val context: Context) : SensorEventListener
     }
 
     private fun recalculateVector() {
+        if(!targetLatitude.isFinite() || !userLatitude.isFinite()) return
         val userLoc = Location("User").apply {
             latitude = userLatitude
             longitude = userLongitude

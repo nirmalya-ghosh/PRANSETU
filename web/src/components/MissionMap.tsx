@@ -197,7 +197,7 @@ export const MissionMap: React.FC = () => {
                 Mission Operations
               </h2>
               <p className="font-sans text-on-surface-variant text-[11px]">
-                Odisha Coastal Sector ({signals.length} Active Signals)
+                Authorized regions ({signals.length} Active Signals)
               </p>
             </div>
             <div className="flex items-center gap-2">

@@ -86,8 +86,9 @@ object EmergencyAlertNotificationHelper {
             .setCategory(NotificationCompat.CATEGORY_EVENT)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setContentIntent(fullScreenPendingIntent)
-            .setOnlyAlertOnce(!alert.weatherWarning)
-            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setTimeoutAfter((alert.expires-System.currentTimeMillis()).coerceIn(1L,120000L))
+            .setOngoing(false)
             .setAutoCancel(false)
             .addAction(
                 android.R.drawable.ic_lock_idle_alarm,

@@ -41,7 +41,7 @@ enum class TransmissionStage {
  * High-impact, military-grade Animated Multi-Hop Flowchart & Interactive Topology Cockpit.
  * 
  * Visualizes the entire zero-cellular transmission lifecycle:
- * [Origin Phone] ➔ (Bluetooth/Wi-Fi Direct) ➔ [Discovered In-Range Peers] ➔ [Internet Gateway] ➔ [OSDMA / EOC Server]
+ * [Origin Phone] ➔ (Bluetooth/Wi-Fi Direct) ➔ [Discovered In-Range Peers] ➔ [Internet Gateway] ➔ [PRANSETU EOC Server]
  */
 @Composable
 fun MeshTransmissionFlowchart(
@@ -138,7 +138,7 @@ fun MeshTransmissionFlowchart(
 
             // Subtitle
             Text(
-                text = "Live store-and-forward packet flow across in-range devices until reaching an internet gateway to OSDMA / EOC:",
+                text = "Live store-and-forward packet flow across in-range devices until reaching an internet gateway to PRANSETU EOC:",
                 style = MaterialTheme.typography.bodySmall,
                 color = Color(0xFF94A3B8)
             )
@@ -213,10 +213,10 @@ fun MeshTransmissionFlowchart(
                     isActive = currentStage >= TransmissionStage.GATEWAY_UPLINKING
                 )
 
-                // Node 4: OSDMA / EOC Command Platform
+                // Node 4: PRANSETU EOC Command Platform
                 FlowchartNodeCard(
-                    title = "4. OSDMA / EOC COMMAND",
-                    subtitle = "Odisha State Disaster Management Authority • EOC Live Dashboard",
+                    title = "4. PRANSETU EOC COMMAND",
+                    subtitle = "Regional command centre • EOC Live Dashboard",
                     badgeText = if (currentStage == TransmissionStage.EOC_DELIVERED) "DELIVERED" else "READY",
                     badgeColor = Color(0xFF10B981),
                     icon = Icons.Default.CloudDone,

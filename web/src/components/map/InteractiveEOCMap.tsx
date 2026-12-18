@@ -523,30 +523,8 @@ const SOSPopupContent: React.FC<{
   );
 };
 
-const FLEET_UNITS = {
-  ambulances: [
-    { id: 'AMB-01', name: 'ALS Trauma Amb #01', kind: 'AMBULANCE' as const, status: 'AVAILABLE', lat: 19.825, lng: 85.845, incidentId: 'Standby', district: 'Puri' },
-    { id: 'AMB-02', name: 'BLS Rapid Amb #04', kind: 'AMBULANCE' as const, status: 'DISPATCHED', lat: 19.808, lng: 85.820, incidentId: 'INC-2026-PURI-01', district: 'Puri' }
-  ],
-  rescueTeams: [
-    { id: 'NDRF-03', name: 'NDRF Battalion 03 Alpha', kind: 'RESCUE_TEAM' as const, status: 'ON_SCENE', lat: 19.819, lng: 85.836, incidentId: 'INC-2026-PURI-01', size: 25 },
-    { id: 'ODRAF-07', name: 'ODRAF Unit 07 Bravo', kind: 'RESCUE_TEAM' as const, status: 'AVAILABLE', lat: 19.795, lng: 85.815, incidentId: 'Standby', size: 18 }
-  ],
-  boats: [
-    { id: 'BOAT-01', name: 'Zodiac IRB Flood Boat #1', kind: 'BOAT' as const, status: 'ASSIGNED', lat: 19.805, lng: 85.828, incidentId: 'INC-2026-PURI-01', capacity: 12 },
-    { id: 'BOAT-02', name: 'Inflatable Rescue Boat #4', kind: 'BOAT' as const, status: 'AVAILABLE', lat: 19.832, lng: 85.850, incidentId: 'Standby', capacity: 8 }
-  ],
-  medicalTeams: [
-    { id: 'MED-01', name: 'AIIMS Mobile Trauma Team 1', kind: 'MEDICAL' as const, status: 'AVAILABLE', lat: 19.821, lng: 85.840, incidentId: 'Standby', doctors: 3 }
-  ],
-  vehicles: [
-    { id: 'VEH-01', name: 'Amphibious All-Terrain 02', kind: 'VEHICLE' as const, status: 'ON_SCENE', lat: 19.812, lng: 85.826, incidentId: 'INC-2026-PURI-01' }
-  ],
-  depots: [
-    { id: 'DEPOT-01', name: 'OSDMA Central Ration Depot', lat: 19.829, lng: 85.835, stock: '8500 Packets' }
-  ]
-};
-
+type Unit = FleetAssetCandidate & {name:string,status:string,district?:string,size?:number,capacity?:number,stock?:string,personnel?:number,doctors?:number,incidentId?:string}
+const FLEET_UNITS:Record<string,Unit[]>={ambulances:[],rescueTeams:[],boats:[],medicalTeams:[],vehicles:[],depots:[]}
 const ALL_FLEET_CANDIDATES: FleetAssetCandidate[] = [
   ...FLEET_UNITS.ambulances,
   ...FLEET_UNITS.rescueTeams,
@@ -555,21 +533,9 @@ const ALL_FLEET_CANDIDATES: FleetAssetCandidate[] = [
   ...FLEET_UNITS.vehicles
 ];
 
-const PURI_FLOOD_POLYGON: [number, number][] = [
-  [19.805, 85.820],
-  [19.820, 85.845],
-  [19.815, 85.860],
-  [19.795, 85.835],
-  [19.805, 85.820]
-];
 
-const DISASTER_ZONE_POLYGON: [number, number][] = [
-  [19.780, 85.800],
-  [19.840, 85.830],
-  [19.830, 85.880],
-  [19.770, 85.850],
-  [19.780, 85.800]
-];
+
+
 
 export type MapStyleMode = 'light' | 'dark' | 'satellite' | 'streets' | 'topo' | 'terrain';
 
@@ -604,13 +570,9 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
   showRescueVehicles = false,
   showShelters = false,
   showEmergencyResources = false,
-  showDisasterZones = false,
-  showFloodZones = false,
-  showRoutes = false,
   clusters,
   mapType = 'dark',
   onMapTypeToggle,
-  onInspectRoute,
   height = '100%'
 }) => {
   const {
@@ -622,12 +584,11 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
     locationTrails,
     dispatchTeamToSignal,
     sendCitizenMessage,
-    publishLiveGpsSos,
     showToast
   } = useEOC();
 
   const wrapperRef = useRef<HTMLDivElement>(null);
-  const [liveCoords, setLiveCoords] = useState<{ lat: number; lng: number }>({ lat: 19.8135, lng: 85.8312 });
+  const [liveCoords, setLiveCoords] = useState<{ lat: number; lng: number }>({ lat: 22.5, lng: 79.0 });
   const [styleOverride, setStyleOverride] = useState<'streets' | 'topo' | 'terrain' | null>(null);
   const activeMapType: MapStyleMode = styleOverride || mapType;
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
@@ -644,7 +605,7 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
   const [locatingSelf, setLocatingSelf] = useState<boolean>(false);
   const [watchingGps, setWatchingGps] = useState<boolean>(false);
   const watchIdRef = useRef<number | null>(null);
-  const liveSosIdRef = useRef<string | undefined>(undefined);
+  const [operatorFix,setOperatorFix]=useState<[number,number]>()
 
   // Measure Ruler State (Turf geodesic distance between 2 clicked points)
   const [measureMode, setMeasureMode] = useState<boolean>(false);
@@ -777,11 +738,11 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
       }));
     }
     if (incidents && incidents.length > 0) {
-      return incidents.map((inc) => ({
+      return incidents.filter(i=>Number.isFinite(i.lat)&&Number.isFinite(i.lng)).map((inc) => ({
         id: inc.id,
         district: inc.district,
-        lat: inc.lat || 19.814,
-        lng: inc.lng || 85.832,
+        lat: inc.lat!,
+        lng: inc.lng!,
         radiusM: (inc.radiusKm || 1.5) * 1000,
         sosCount: inc.sosCount || 1,
         affectedPeople: inc.affectedPeople || 1,
@@ -805,7 +766,7 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
     if (watchingGps && watchIdRef.current !== null) {
       navigator.geolocation.clearWatch(watchIdRef.current);
       watchIdRef.current = null;
-      setWatchingGps(false);
+      setWatchingGps(false);setOperatorFix(undefined);
       setLocatingSelf(false);
       showToast('Stopped continuous live GPS tracking.', {
         severity: 'info',
@@ -816,26 +777,16 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
 
     setLocatingSelf(true);
     setWatchingGps(true);
-    liveSosIdRef.current = undefined;
+    setOperatorFix(undefined);
 
     watchIdRef.current = navigator.geolocation.watchPosition(
       async (pos) => {
         setLocatingSelf(false);
-        const updated = await publishLiveGpsSos({
-          lat: pos.coords.latitude,
-          lng: pos.coords.longitude,
-          accuracyM: pos.coords.accuracy,
-          message: 'Live self-updating GNSS distress stream active.',
-          existingId: liveSosIdRef.current
-        });
-        if (!liveSosIdRef.current) {
-          liveSosIdRef.current = updated.id;
-          setFitNonce((n) => n + 1);
-        }
+        setOperatorFix([pos.coords.latitude,pos.coords.longitude])
       },
       (err) => {
         setLocatingSelf(false);
-        setWatchingGps(false);
+        setWatchingGps(false);setOperatorFix(undefined);
         if (watchIdRef.current !== null) {
           navigator.geolocation.clearWatch(watchIdRef.current);
           watchIdRef.current = null;
@@ -862,7 +813,7 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
     }
   };
 
-  const center: [number, number] = useMemo(() => [19.8135, 85.8312], []);
+  const center: [number, number] = useMemo(() => [22.5, 79.0], []);
 
   const tileUrls: Record<MapStyleMode, string> = {
     dark: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
@@ -882,7 +833,7 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
       style={{ height: isFullscreen ? '100vh' : height }}
     >
       <div className="w-full h-full">
-        <MapContainer center={center} zoom={13} zoomControl={false} className="w-full h-full z-0">
+        <MapContainer center={center} zoom={5} zoomControl={false} className="w-full h-full z-0">
           <ZoomControl position="bottomright" />
           <MapAutoResizer />
           <MapFocusController
@@ -982,47 +933,7 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
             </Polygon>
           )}
 
-          {/* 1. Disaster High Risk Zone */}
-          {showDisasterZones && (
-            <Polygon
-              positions={DISASTER_ZONE_POLYGON}
-              pathOptions={{
-                color: '#dc2626',
-                weight: 1.5,
-                dashArray: '6, 6',
-                fillColor: '#ef4444',
-                fillOpacity: 0.08
-              }}
-            >
-              <Popup>
-                <div className="text-xs font-sans p-1">
-                  <strong className="text-error block font-semibold">Critical disaster zone — Sector 4-B</strong>
-                  <span className="text-on-surface-variant text-[11px]">Cyclone Inundation Risk &amp; Power Grid Alert</span>
-                </div>
-              </Popup>
-            </Polygon>
-          )}
-
-          {/* 2. Flood Polygons */}
-          {showFloodZones && (
-            <Polygon
-              positions={PURI_FLOOD_POLYGON}
-              pathOptions={{
-                color: '#0284c7',
-                weight: 2,
-                fillColor: '#38bdf8',
-                fillOpacity: 0.22
-              }}
-            >
-              <Popup>
-                <div className="text-xs font-sans p-1">
-                  <strong className="text-on-surface block font-semibold">Coastal surge inundation (+3.2 m)</strong>
-                  <span className="text-on-surface-variant text-[11px]">Active storm surge threat across Puri low-lying belt</span>
-                </div>
-              </Popup>
-            </Polygon>
-          )}
-
+          {operatorFix&&watchingGps&&<Marker position={operatorFix}><Popup>Operator GPS · visible only on this map</Popup></Marker>}
           {/* 3. PostGIS / DBSCAN Incident Clusters */}
           {showIncidents &&
             incidentClusters.map((inc) => (
@@ -1059,36 +970,6 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
                 </Marker>
               </React.Fragment>
             ))}
-
-          {/* 4. Evacuation Corridors */}
-          {showRoutes && (
-            <Polyline
-              positions={[
-                [19.805, 85.815],
-                [19.812, 85.830],
-                [19.825, 85.845],
-                [19.835, 85.865]
-              ]}
-              pathOptions={{ color: '#10b981', weight: 4, dashArray: '8, 8' }}
-            >
-              <Popup>
-                <div className="text-xs font-sans p-1">
-                  <strong className="text-secondary block font-bold">Evacuation corridor — NH-316</strong>
-                  <span className="text-on-surface-variant text-[11px] block mb-2">
-                    Raised Embankment (+6.2m) · 98.8% Optimal
-                  </span>
-                  {onInspectRoute && (
-                    <button
-                      onClick={() => onInspectRoute('nh-316')}
-                      className="w-full bg-secondary/15 hover:bg-secondary/25 border border-secondary/30 text-secondary py-1 px-2 rounded text-[11px] font-bold cursor-pointer"
-                    >
-                      Inspect AI Safety Corridor
-                    </button>
-                  )}
-                </div>
-              </Popup>
-            </Polyline>
-          )}
 
           {/* 5. Geodesic Rescue & Shelter Vectors (only shown alongside rescue units/radar) */}
           {showRadar && selectedSignal && nearestMatchForSelected?.nearestUnit && (
@@ -1333,7 +1214,7 @@ export const InteractiveEOCMap: React.FC<InteractiveEOCMapProps> = ({
           className={`px-2.5 py-1 rounded-lg text-[11px] font-bold text-white flex items-center gap-1.5 cursor-pointer transition-all disabled:opacity-60 ${
             watchingGps ? 'bg-secondary hover:bg-secondary/90' : 'bg-error hover:bg-error/90'
           }`}
-          title="Stream live self-updating GNSS coordinates onto the map"
+          title="Show my position locally without sending an SOS"
         >
           <LocateFixed className={`w-3.5 h-3.5 ${locatingSelf || watchingGps ? 'animate-spin' : ''}`} />
           {locatingSelf ? 'Locating...' : watchingGps ? 'Live GPS ON' : 'Live GPS'}

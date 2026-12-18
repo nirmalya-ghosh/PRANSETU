@@ -1,0 +1,30 @@
+<resources>
+    <string name="region_country">India · </string>
+    <string name="region_unknown">Current district unavailable</string>
+    <string name="region_residence">Residence · </string>
+    <string name="region_select">Select state and district</string>
+    <string name="region_watch">Watch region · </string>
+    <string name="region_optional">Optional</string>
+    <string name="region_background">Allow location checks every minute while the app is in the background</string>
+    <string name="region_policy">SOS routing uses the incident location. Only current local warnings can sound.</string>
+    <string name="region_home">Residential area</string>
+    <string name="region_monitor">Watch district</string>
+    <string name="region_busy">Locating…</string>
+    <string name="region_gps">Use my current location</string>
+    <string name="region_manual">Location uncertain. Select manually.</string>
+    <string name="region_change_state">Change state · </string>
+    <string name="region_state">State or UT</string>
+    <string name="region_district">District</string>
+    <string name="region_change">Change district · </string>
+    <string name="region_city">City, town or village</string>
+    <string name="region_tehsil">Locality or tehsil (optional)</string>
+    <string name="region_pin">PIN code (optional)</string>
+    <string name="region_ward">Local body / ward (optional)</string>
+    <string name="region_privacy">Review address suggestions. Residence and watch district codes sync with your profile. Other address details stay on this phone.</string>
+    <string name="region_confirm">Confirm</string>
+    <string name="region_clear">Clear</string>
+    <string name="region_cancel">Cancel</string>
+    <string name="region_waiting">Waiting for location</string>
+    <string name="region_empty">No verified facility data available for this location.</string>
+    <string name="region_notice">Checking location for district weather warnings</string>
+</resources>

@@ -90,8 +90,7 @@ class PransetuApplication : Application() {
         // Initialize all Notification Channels (Disaster Sirens, SOS, Mesh, System)
         com.pransetu.app.core.network.AppNotificationManager.initChannels(this)
 
-        // Launch 24/7 Emergency Broadcast Daemon so sirens trigger even if app is closed
-        com.pransetu.app.core.network.EmergencyBroadcastDaemonService.startDaemon(this)
+        com.pransetu.app.core.network.EmergencyAlertEngine.getInstance(this)
 
         // Auto-start mesh when network connectivity is lost so SOS relay is always ready
         registerAutoMeshNetworkCallback()
@@ -117,13 +116,11 @@ class PransetuApplication : Application() {
             cm.registerNetworkCallback(request, object : ConnectivityManager.NetworkCallback() {
                 override fun onLost(network: Network) {
                     Log.d(TAG, "🔴 Internet LOST. Auto-activating emergency mesh relay.")
-                    com.pransetu.app.core.network.AppNotificationManager.notifyNetworkStatus(this@PransetuApplication, false)
                     if (this@PransetuApplication.getSharedPreferences("relay", 0).getBoolean("enabled", false)) nearbyConnectionsManager.startMesh()
                 }
 
                 override fun onAvailable(network: Network) {
                     Log.d(TAG, "🟢 Internet RESTORED. Mesh relay will flush pending SOS via gateway uplink.")
-                    com.pransetu.app.core.network.AppNotificationManager.notifyNetworkStatus(this@PransetuApplication, true)
                     
                     // Trigger immediate one-time sync to push any locally queued SOS to Supabase backend immediately
                     com.pransetu.app.core.network.sync.SyncManager.enqueueOneTimeSync(this@PransetuApplication)

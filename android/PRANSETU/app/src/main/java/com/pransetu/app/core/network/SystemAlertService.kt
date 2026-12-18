@@ -1,42 +1,39 @@
 package com.pransetu.app.core.network
 
 import android.content.Context
-import android.util.Log
 import com.pransetu.app.core.network.supabase.SupabaseClient
-import com.pransetu.app.feature.alert.AlertViewModel
-import io.github.jan.supabase.createSupabaseClient
-import io.github.jan.supabase.realtime.PostgresAction
-import io.github.jan.supabase.realtime.Realtime
-import io.github.jan.supabase.realtime.channel
-import io.github.jan.supabase.realtime.postgresChangeFlow
-import io.github.jan.supabase.realtime.realtime
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.flowOn
+import com.pransetu.app.India
+import com.pransetu.app.PransetuApplication
 import org.json.JSONArray
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.TimeZone
 
 data class SystemAlert(
     val sosId: String,
     val message: String,
     val severityCode: Int,
     val createdAt: Long,
-    val weatherWarning: Boolean = false
+    val weatherWarning: Boolean = false,
+    val expires:Long=0
 )
 
-internal fun weatherWarning(row: JSONObject, now: Long): SystemAlert? {
-    val time = row.optLong("issued_ms")
-    val id = row.optString("id")
-    val message = row.optString("message").trim()
-    if (time <= 0 || now - time !in 0L..60000L || message.isBlank() || id.isBlank() ||
-        row.optString("category") != "WEATHER" || row.optInt("severity") !in 4..5) return null
-    return SystemAlert(id, message, row.getInt("severity"), time, true)
+internal fun regionalWarning(row:JSONObject, district:String, now:Long):SystemAlert? {
+    if (district.isBlank() || row.optString("district_code") != district ||
+        row.optBoolean("cancelled",true) || row.optLong("expires_ms") <= now ||
+        row.optString("source_id").isBlank() || !row.optString("source_url").startsWith("https://")) return null
+    val hazard=row.optString("hazard")
+    if (hazard !in setOf("cyclone","heavy_rain","storm","extreme_heat","extreme_cold","flood","snow","wind") ||
+        row.optInt("severe_days") !in (if(hazard=="cyclone") 1..7 else 5..7)) return null
+    val id=row.optString("id")
+    val issued=row.optLong("issued_ms")
+    val message=row.optString("message").trim()
+    val severity=row.optInt("severity")
+    if (issued<=0 || issued>now || severity !in 4..5 || message.isBlank() || id.isBlank()) return null
+    return SystemAlert(id,message,severity,issued,true,row.getLong("expires_ms"))
 }
 
 internal fun broadcastId(event: JSONObject): String =
@@ -53,223 +50,81 @@ class SystemAlertService(
     private val context: Context,
     private val supabase: SupabaseClient = SupabaseClient
 ) {
-    private val TAG = "SystemAlertService"
-    private val alertStore = EmergencyAlertStore(context)
-    private val seenSessionAlertIds = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-    
-    // Valid time window: Only alerts dispatched in the last 3 minutes (180,000 ms) are active
-    private val MAX_ALERT_AGE_MS = 180_000L
+    private val app=context.applicationContext as PransetuApplication
+    private val seen=context.getSharedPreferences("regional-warning-history",Context.MODE_PRIVATE)
 
-    private val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
-        timeZone = TimeZone.getTimeZone("UTC")
-    }
+    private fun resolve() = app.locationProvider.getBestLiveLocation()?.takeIf {
+        context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION)==0 &&
+        System.currentTimeMillis()-it.time in 0L..60000L && !it.isFromMockProvider
+    }?.let { India.locate(context,it.latitude,it.longitude,it.accuracy) }
 
-    private fun parseTimestampMillis(dateStr: String): Long {
-        if (dateStr.isBlank()) return 0L
-        return try {
-            val cleanStr = if (dateStr.length >= 19) dateStr.substring(0, 19) else dateStr
-            isoFormat.parse(cleanStr)?.time ?: 0L
-        } catch (_: Exception) {
-            0L
-        }
-    }
-
-    private suspend fun fetchMissedAlerts(effectiveCutoff: Long, now: Long, trySend: (SystemAlert) -> Unit) {
-        try {
-            // 1. Check for EMERGENCY_BROADCAST_CANCELLED
-            val cancelResult = supabase.get(
-                "realtime_events",
-                "event_type=eq.EMERGENCY_BROADCAST_CANCELLED&order=created_at.desc&limit=50"
-            )
-            if (cancelResult.isSuccess) {
-                val cancelArray = JSONArray(cancelResult.getOrNull() ?: "[]")
-                for (index in 0 until cancelArray.length()) {
-                    val cancelObj = cancelArray.getJSONObject(index)
-                    val cancelledId = cancelObj.optJSONObject("payload")?.optString("broadcast_id").orEmpty()
-                    if (cancelledId.isNotBlank()) {
-                        alertStore.markAlertAcknowledged(cancelledId)
-                        EmergencyAlertEngine.globalDismiss(cancelledId)
-                        continue
+    fun pollForAlerts(intervalMs:Long=60000L):Flow<SystemAlert> = kotlinx.coroutines.flow.flow {
+        var active:String?=null
+        com.pransetu.app.feature.alert.EmergencyAlertNotificationHelper.cancelNotification(context)
+        while(true) {
+            val start=android.os.SystemClock.elapsedRealtime()
+            val area=runCatching { resolve() }.getOrNull()
+            if (area!=India.current.value) {
+                India.resources.value=emptyList()
+                India.selectedSite.value=null
+            }
+            India.current.value=area
+            if(area!=null) India.last.value=area to System.currentTimeMillis()
+            val districts=listOfNotNull(area?.code,India.home(context),India.monitor(context))
+                .distinct().filter { it.matches(Regex("D[0-9]+")) }
+            val cache=mutableListOf<com.pransetu.app.core.data.local.AlertEntity>()
+            val eligible=runCatching {
+                if(districts.isEmpty()) emptyList() else {
+                    val data=JSONArray(supabase.get("regional_warnings",
+                        "select=id,source_id,source_url,district_code,hazard,severe_days,severity,message,issued_ms,expires_ms,cancelled&district_code=in.("+districts.joinToString(",")+")&order=severity.desc,issued_ms.desc").getOrThrow())
+                    val now=System.currentTimeMillis()
+                    val rows=List(data.length()){data.getJSONObject(it)}
+                    val alerts=mutableListOf<SystemAlert>()
+                    for(row in rows) {
+                        val code=row.getString("district_code")
+                        val warning=regionalWarning(row,code,now) ?: continue
+                        if(code !in districts) continue
+                        val name=India.list(context).find { it.code==code }?.toString() ?: continue
+                        val local=code==area?.code
+                        if(local) alerts.add(warning.copy(message=name+" · "+warning.message))
+                        cache.add(com.pransetu.app.core.data.local.AlertEntity("regional-"+warning.sosId,
+                            warning.message,warning.severityCode-2,warning.createdAt,"PRANSETU EOC",
+                            category=if(local)"BROADCAST" else "WATCH",locationName=name,affectedDistricts=name,
+                            impactRadiusKm=0.0,actionInstruction=row.getString("source_url")))
                     }
-                    val cancelTimeStr = cancelObj.optString("created_at", cancelObj.optString("occurred_at", ""))
-                    val cancelTime = parseTimestampMillis(cancelTimeStr)
-                    if (cancelTime > alertStore.getLastStandDownTime() && (now - cancelTime) < MAX_ALERT_AGE_MS) {
-                        Log.d(TAG, "🛑 ALL-CLEAR missed while offline. Silencing.")
-                        alertStore.recordStandDownTime(cancelTime)
-                        com.pransetu.app.core.network.EmergencyAlertEngine.globalDismiss()
+                    alerts
+                }
+            }.getOrElse { cache.clear(); emptyList() }
+            runCatching {
+                val dao=app.database.alertDao()
+                dao.removeWithdrawn(cache.map { it.alertId } + "reserved")
+                if(cache.isNotEmpty()) dao.mergeFeed(cache)
+            }
+            active?.let { id -> if(eligible.none {it.sosId==id}) {
+                EmergencyAlertEngine.globalDismiss(id)
+                active=null
+            }}
+            if(area!=null && eligible.isNotEmpty() && runCatching { resolve()==area }.getOrDefault(false)) {
+                val first=eligible.first()
+                val fresh=!seen.contains(first.sosId)
+                val editor=seen.edit()
+                eligible.forEach { editor.putBoolean(it.sosId,true) }
+                if(editor.commit() && fresh && first.expires>System.currentTimeMillis()) {
+                    active=first.sosId
+                    emit(first)
+                }
+            }
+            India.resources.value=runCatching {
+                if(area==null) emptyList() else {
+                    val rows=JSONArray(supabase.get("regional_resources","select=*&region_code=eq."+area.code+"&kind=in.(Hospital,Shelter,Cyclone%20Shelter)").getOrThrow())
+                    List(rows.length()){rows.getJSONObject(it)}.mapNotNull { r ->
+                        if(r.isNull("latitude") || r.isNull("longitude")) null else
+                        com.pransetu.app.feature.shelter.Shelter(r.getString("name"),r.getString("kind"),area.name,
+                            r.getDouble("latitude"),r.getDouble("longitude"),0,0,false,false,r.optString("phone",""))
                     }
                 }
-            }
-
-            // 2. Query realtime_events
-            val realtimeResult = supabase.get(
-                "realtime_events", 
-                "event_type=eq.EMERGENCY_DISASTER_BROADCAST&order=created_at.desc&limit=3"
-            )
-            if (realtimeResult.isSuccess) {
-                val eventsArray = JSONArray(realtimeResult.getOrNull() ?: "[]")
-                for (i in 0 until eventsArray.length()) {
-                    val eventObj = eventsArray.getJSONObject(i)
-                    val eventId = broadcastId(eventObj)
-                    if (eventId.isBlank() || alertStore.isAlertAcknowledged(eventId) || seenSessionAlertIds.contains(eventId)) continue
-
-                    val timeStr = eventObj.optString("created_at", eventObj.optString("occurred_at", ""))
-                    val eventTime = parseTimestampMillis(timeStr)
-                    if (eventTime > 0L && eventTime < effectiveCutoff) continue
-
-                    val payloadObj = eventObj.optJSONObject("payload") ?: JSONObject()
-                    val text = payloadObj.optString("disaster_text").ifBlank { eventObj.optString("message") }
-                    if (!seenSessionAlertIds.add(eventId)) continue
-                    trySend(SystemAlert(eventId, text.ifBlank { "CRITICAL ALERT" }, broadcastSeverity(payloadObj), if (eventTime > 0L) eventTime else now))
-                }
-            }
-
-            // 3. Query sos_events
-            val sosResult = supabase.get(
-                "sos_events", 
-                "source=eq.SYSTEM_ALERT&deliveryState=neq.CLOSED&order=createdAt.desc&limit=3"
-            )
-            if (sosResult.isSuccess) {
-                val sosArray = JSONArray(sosResult.getOrNull() ?: "[]")
-                for (i in 0 until sosArray.length()) {
-                    val obj = sosArray.getJSONObject(i)
-                    val id = obj.optString("sosId").ifBlank { obj.optString("id") }
-                    if (id.isBlank() || alertStore.isAlertAcknowledged(id) || seenSessionAlertIds.contains(id)) continue
-
-                    val createdAtMillis = obj.optLong("createdAt", 0L)
-                    if (createdAtMillis > 0L && createdAtMillis < effectiveCutoff) continue
-
-                    val text = obj.optString("message").ifBlank { obj.optString("notes") }
-                    if (!seenSessionAlertIds.add(id)) continue
-                    trySend(SystemAlert(id, text.ifBlank { "SYSTEM ALERT" }, obj.optInt("severityCode", 5), if (createdAtMillis > 0L) createdAtMillis else now))
-                }
-            }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed fetching missed alerts", e)
+            }.getOrDefault(emptyList())
+            delay((intervalMs-(android.os.SystemClock.elapsedRealtime()-start)).coerceAtLeast(1000L))
         }
-    }
-
-    fun pollForAlerts(intervalMs: Long = 1000L): Flow<SystemAlert> = callbackFlow {
-        Log.d(TAG, "Starting System Alert Realtime WebSocket Connection...")
-        
-        launch(Dispatchers.IO) {
-            val now = System.currentTimeMillis()
-            val cutoffTime = now - MAX_ALERT_AGE_MS
-            val effectiveCutoff = maxOf(cutoffTime, alertStore.getLastStandDownTime())
-            fetchMissedAlerts(effectiveCutoff, now) { trySend(it) }
-        }
-
-        val realtimeClient = createSupabaseClient(
-            supabaseUrl = SupabaseClient.supabaseUrl,
-            supabaseKey = SupabaseClient.supabaseAnonKey
-        ) {
-            install(Realtime)
-        }
-
-        val channel = realtimeClient.realtime.channel("public-alerts")
-        var isConnected = false
-
-        // Only the role-restricted weather table can opt into audible notifications.
-        launch(Dispatchers.IO) {
-            channel.postgresChangeFlow<PostgresAction.Insert>(schema = "public") {
-                table = "weather_warnings"
-            }.collect { action ->
-                val warning = weatherWarning(JSONObject(action.record.toString()), System.currentTimeMillis()) ?: return@collect
-                if (alertStore.isAlertAcknowledged(warning.sosId) || !seenSessionAlertIds.add(warning.sosId)) return@collect
-                val prefs = context.getSharedPreferences("weather_notice", Context.MODE_PRIVATE)
-                if (warning.createdAt <= prefs.getLong("latest", 0L)) return@collect
-                if (prefs.edit().putLong("latest", warning.createdAt).commit()) trySend(warning)
-            }
-        }
-
-        launch(Dispatchers.IO) {
-            try {
-                channel.postgresChangeFlow<PostgresAction.Insert>(schema = "public") {
-                    table = "realtime_events"
-                }.collect { action ->
-                    val recordStr = action.record.toString()
-                    try {
-                        val eventObj = JSONObject(recordStr)
-                        val eventType = eventObj.optString("event_type", "")
-                        
-                        if (eventType == "EMERGENCY_BROADCAST_CANCELLED") {
-                            val cancelledId = eventObj.optJSONObject("payload")?.optString("broadcast_id").orEmpty()
-                            if (cancelledId.isNotBlank()) {
-                                alertStore.markAlertAcknowledged(cancelledId)
-                                EmergencyAlertEngine.globalDismiss(cancelledId)
-                                return@collect
-                            }
-                            val cancelTimeStr = eventObj.optString("created_at", eventObj.optString("occurred_at", ""))
-                            val cancelTime = parseTimestampMillis(cancelTimeStr)
-                            if (cancelTime > alertStore.getLastStandDownTime()) {
-                                alertStore.recordStandDownTime(cancelTime)
-                                com.pransetu.app.core.network.EmergencyAlertEngine.globalDismiss()
-                            }
-                        } else if (eventType == "EMERGENCY_DISASTER_BROADCAST") {
-                            val eventId = broadcastId(eventObj)
-                            if (eventId.isNotBlank() && !alertStore.isAlertAcknowledged(eventId) && !seenSessionAlertIds.contains(eventId)) {
-                                val payloadObj = eventObj.optJSONObject("payload") ?: JSONObject()
-                                val text = payloadObj.optString("disaster_text").ifBlank { eventObj.optString("message") }
-                                if (!seenSessionAlertIds.add(eventId)) return@collect
-                                trySend(SystemAlert(eventId, text.ifBlank { "CRITICAL EMERGENCY" }, broadcastSeverity(payloadObj), System.currentTimeMillis()))
-                            }
-                        }
-                    } catch (e: Exception) { Log.e(TAG, "Error parsing realtime_events", e) }
-                }
-            } catch (e: Exception) { Log.e(TAG, "realtime_events flow failed", e) }
-        }
-
-        launch(Dispatchers.IO) {
-            try {
-                channel.postgresChangeFlow<PostgresAction.Insert>(schema = "public") {
-                    table = "sos_events"
-                }.collect { action ->
-                    val recordStr = action.record.toString()
-                    try {
-                        val eventObj = JSONObject(recordStr)
-                        val source = eventObj.optString("source", "")
-                        if (source == "SYSTEM_ALERT") {
-                            val eventId = eventObj.optString("sosId").ifBlank { eventObj.optString("id") }
-                            if (eventId.isNotBlank() && !alertStore.isAlertAcknowledged(eventId) && !seenSessionAlertIds.contains(eventId)) {
-                                val text = eventObj.optString("message").ifBlank { "SYSTEM ALERT" }
-                                if (!seenSessionAlertIds.add(eventId)) return@collect
-                                trySend(SystemAlert(eventId, text, eventObj.optInt("severityCode", 5), System.currentTimeMillis()))
-                            }
-                        }
-                    } catch (e: Exception) { Log.e(TAG, "Error parsing sos_events", e) }
-                }
-            } catch (e: Exception) { Log.e(TAG, "sos_events flow failed", e) }
-        }
-
-        launch(Dispatchers.IO) {
-            var backoff = 1000L
-            while (true) {
-                try {
-                    if (!isConnected) {
-                        realtimeClient.realtime.connect()
-                        channel.subscribe()
-                        isConnected = true
-                        Log.d(TAG, "✅ Supabase Realtime connected!")
-                        backoff = 1000L
-                    }
-                } catch (e: Exception) {
-                    Log.e(TAG, "Realtime disconnect. Retry in ${backoff}ms", e)
-                    isConnected = false
-                    delay(backoff)
-                    backoff = (backoff * 2).coerceAtMost(30000L)
-                }
-                delay(5000L)
-            }
-        }
-
-        awaitClose {
-            Log.d(TAG, "Closing System Alert Realtime WebSocket Connection...")
-            kotlinx.coroutines.CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    channel.unsubscribe()
-                    realtimeClient.realtime.disconnect()
-                } catch (_: Exception) {}
-            }
-        }
-    }
+    }.flowOn(Dispatchers.IO)
 }

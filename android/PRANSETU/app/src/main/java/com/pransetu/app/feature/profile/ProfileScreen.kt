@@ -109,6 +109,7 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
+            com.pransetu.app.RegionEditor()
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
@@ -189,6 +190,7 @@ fun ProfileScreen(
                         onClick = {
                             showLogoutDialog = false
                             try {
+                                com.pransetu.app.India.clear(context)
                                 app?.authRepository?.signOut()
                             } catch (_: Exception) {}
                             onLogout()

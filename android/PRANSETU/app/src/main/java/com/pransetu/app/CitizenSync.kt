@@ -23,10 +23,12 @@ object CitizenSync {
             auth.addAuthStateListener(listener)
             awaitClose { auth.removeAuthStateListener(listener) }
         }
-        val account = combine(users, app.userProfileStore.identity, app.languageRepository.selectedLanguageFlow) { user, identity, language ->
+        val account = combine(users, app.userProfileStore.identity, app.languageRepository.selectedLanguageFlow, India.revision) { user, identity, language, _ ->
             val phone = user?.phoneNumber
             if (phone.isNullOrBlank() || identity.first.isBlank() || identity.second != phone) null
-            else Snapshot(user.uid, phone, JSONObject().put("p_name", identity.first).put("p_language", language).toString())
+            else Snapshot(user.uid, phone, JSONObject().put("p_name", identity.first).put("p_language", language)
+                .put("p_home",India.home(app) ?: JSONObject.NULL)
+                .put("p_watch",India.monitor(app) ?: JSONObject.NULL).toString())
         }
         combine(account, app.sosRepository.observeAllSos(), app.locationProvider.liveLocationFlow, sharing) { owner, incidents, fix, share ->
             if (owner == null || owner.uid.isBlank()) return@combine null
@@ -49,7 +51,7 @@ object CitizenSync {
                 val token = user.getIdToken(false).await().token ?: error("Missing token")
                 if (auth.currentUser?.uid != snapshot.uid) return@collect
                 if (JSONObject(snapshot.body).has("p_fix") && !sharing.value) return@collect
-                val response = SupabaseClient.post("rpc/sync_citizen", snapshot.body, token).getOrThrow()
+                val response = SupabaseClient.post("rpc/sync_regional_profile", snapshot.body, token).getOrThrow()
                 check(response.isNotBlank() && response.trim() != "null")
                 state.value = R.string.sync_ok
                 delay(3000)

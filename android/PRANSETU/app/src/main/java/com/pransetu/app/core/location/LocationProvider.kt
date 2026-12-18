@@ -272,7 +272,7 @@ class LocationProvider(private val context: Context) : SensorEventListener {
         if (!incoming.hasAccuracy() || !incoming.accuracy.isFinite() || incoming.accuracy <= 0 ||
             incoming.latitude !in -90.0..90.0 || incoming.longitude !in -180.0..180.0 ||
             (incoming.latitude == 0.0 && incoming.longitude == 0.0) ||
-            System.currentTimeMillis() - incoming.time !in 0..30000L) return
+            incoming.isFromMockProvider || System.currentTimeMillis() - incoming.time !in 0..30000L) return
         val currentBest = _liveLocationFlow.value
         val now = System.currentTimeMillis()
 
