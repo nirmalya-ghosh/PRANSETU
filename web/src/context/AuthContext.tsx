@@ -15,7 +15,7 @@ import {
   type PsapTransaction,
 } from '../lib/psap';
 import { supabase } from '../lib/supabase';
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { User, Role, Permission } from '../types/role';
 
@@ -89,7 +89,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [link, setLink] = useState(true);
   const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [rateLimitInfo, setRateLimitInfo] = useState<string | null>(null);
+  const [cooldownSec, setCooldownSec] = useState(0);
   const [pendingTx, setPendingTx] = useState<PsapTransaction | null>(() => loadPendingTx());
+
+  useEffect(() => {
+    if (cooldownSec <= 0) return;
+    const t = setInterval(() => setCooldownSec((s) => (s > 0 ? s - 1 : 0)), 1000);
+    return () => clearInterval(t);
+  }, [cooldownSec]);
 
   if (!ready) {
     return (
@@ -188,11 +196,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
           <section className="bg-white p-6 sm:p-10">
             <h2 className="font-bold text-2xl">Sentinel sign-in</h2>
-            <p className="text-sm text-slate-600 mt-2">
+            <p className="text-sm text-slate-600 mt-1.5">
               Enter your email. Confirm on your phone — this desktop tab continues automatically.
             </p>
+            <div className="mt-4 grid grid-cols-3 gap-1.5 text-[10px] font-mono uppercase tracking-wide text-slate-600">
+              <div className="rounded-lg bg-blue-50 border border-blue-200 px-2 py-1.5 text-center text-blue-800 font-semibold">1. Verify email</div>
+              <div className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1.5 text-center">2. Pair device</div>
+              <div className="rounded-lg bg-slate-50 border border-slate-200 px-2 py-1.5 text-center">3. Access</div>
+            </div>
             <form
-              className="grid gap-4 mt-6"
+              className="grid gap-4 mt-5"
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (busy) return;
@@ -200,6 +213,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 const email = String(form.get('email')).trim().toLowerCase();
                 setBusy(true);
                 setNotice('');
+                setRateLimitInfo(null);
                 try {
                   if (link) {
                     const desktopSecret = generateDesktopSecret();
@@ -224,11 +238,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                       options: { shouldCreateUser: true, emailRedirectTo: redirectTo },
                     });
                     if (otpErr) {
-                      setNotice(
-                        otpErr.status === 429
-                          ? 'Too many email attempts. Please wait before trying again.'
-                          : otpErr.message || 'Unable to send verification link.'
-                      );
+                      // Clean up aborted transaction immediately so no orphan pending rows linger
+                      void supabase.rpc('psap_cancel_transaction', {
+                        p_tx_id: txInfo.tx_id,
+                        p_desktop_secret: desktopSecret,
+                      });
+                      const isRateLimit =
+                        otpErr.status === 429 ||
+                        /rate limit|too many|over_email_send_rate_limit/i.test(otpErr.message || '');
+                      if (isRateLimit) {
+                        setCooldownSec(60);
+                        setRateLimitInfo(
+                          otpErr.message ||
+                            'Email delivery quota reached on Supabase’s built-in sender.'
+                        );
+                      } else {
+                        setNotice(otpErr.message || 'Unable to send verification link.');
+                      }
                       return;
                     }
 
@@ -265,7 +291,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                   name="email"
                   autoComplete="username"
                   disabled={busy}
-                  onChange={() => setNotice('')}
+                  onChange={() => {
+                    setNotice('');
+                    setRateLimitInfo(null);
+                    setCooldownSec(0);
+                  }}
                   className="block w-full mt-2 p-3 rounded-lg border border-slate-300 focus:outline-blue-600"
                 />
               </label>
@@ -296,6 +326,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 </div>
               )}
 
+              {rateLimitInfo && (
+                <div role="status" className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 space-y-1.5 text-xs text-amber-900">
+                  <div className="font-semibold">Email provider temporarily throttled</div>
+                  <p className="text-amber-800 leading-relaxed">
+                    Supabase’s built-in email sender caps total project emails per hour. {cooldownSec > 0 ? `Retry available in ${cooldownSec}s.` : 'You can try again now.'}{' '}
+                    To support unlimited concurrent users, connect Custom SMTP (Gmail / Brevo / Resend) in Supabase Auth → SMTP Settings.
+                  </p>
+                </div>
+              )}
+
               {notice && (
                 <p role="alert" className="text-red-800 text-sm">
                   {notice}
@@ -303,10 +343,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               )}
 
               <button
-                disabled={busy}
+                disabled={busy || (link && cooldownSec > 0)}
                 className="bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white p-3 rounded-lg flex justify-center items-center gap-2 font-medium cursor-pointer"
               >
-                {busy ? 'Initializing Sentinel…' : link ? 'Send verification link' : 'Sign in'}
+                {busy
+                  ? 'Initializing Sentinel…'
+                  : link
+                    ? cooldownSec > 0
+                      ? `Retry in ${cooldownSec}s`
+                      : 'Send verification link'
+                    : 'Sign in'}
                 <ArrowRight size={18} />
               </button>
 

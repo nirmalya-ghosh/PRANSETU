@@ -195,6 +195,10 @@ export function DesktopWaitingScreen({ tx, onCancel, onAuthenticated }: DesktopW
             <button
               type="button"
               onClick={() => {
+                void supabase.rpc('psap_cancel_transaction', {
+                  p_tx_id: tx.txId,
+                  p_desktop_secret: tx.desktopSecret,
+                });
                 clearPendingTx();
                 onCancel();
               }}

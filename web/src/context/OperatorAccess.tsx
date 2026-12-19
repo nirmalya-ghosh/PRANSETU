@@ -161,14 +161,16 @@ export function useOperatorAccess() {
       void check();
     };
     refresh();
-    const timer = setInterval(refresh, 15000);
+    // Poll faster while waiting for founder approval so dashboard unlocks automatically within seconds
+    const intervalMs = grant.status === 'pending' || grant.status === 'info_requested' ? 5000 : 15000;
+    const timer = setInterval(refresh, intervalMs);
     window.addEventListener('focus', refresh);
     return () => {
       generation.current++;
       clearInterval(timer);
       window.removeEventListener('focus', refresh);
     };
-  }, [check, attempt, session]);
+  }, [check, attempt, session, grant.status]);
 
   const logout = () => {
     generation.current++;

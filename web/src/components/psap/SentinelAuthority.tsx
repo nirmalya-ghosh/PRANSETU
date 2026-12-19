@@ -108,7 +108,7 @@ export function SentinelAuthority() {
 
   useEffect(() => {
     void refresh();
-    const timer = setInterval(() => void refresh(), 15000);
+    const timer = setInterval(() => void refresh(), 8000);
     return () => clearInterval(timer);
   }, [refresh]);
 
@@ -366,8 +366,45 @@ export function SentinelAuthority() {
                   className="px-3.5 py-2 rounded-xl bg-primary hover:opacity-90 text-on-primary text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  Authorize
+                  Custom Authorize
                 </button>
+                {req.status === 'pending' && (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void decide(req.account, req.email, 'approved', {
+                          role: req.requested_role && req.requested_role !== 'SUPER_ADMIN' ? req.requested_role : 'OBSERVER',
+                          state: req.requested_state || undefined,
+                          district: req.requested_district || undefined,
+                          municipality: req.requested_municipality || undefined,
+                          validHours: 0,
+                          note: 'Approved as requested',
+                        })
+                      }
+                      className="px-3.5 py-2 rounded-xl bg-secondary/15 hover:bg-secondary/25 border border-secondary/35 text-secondary text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Quick Approve ({req.requested_role || 'OBSERVER'})
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() =>
+                        void decide(req.account, req.email, 'approved', {
+                          role: 'OBSERVER',
+                          state: req.requested_state || undefined,
+                          validHours: 168,
+                          note: 'Temporary 7-day observer access',
+                        })
+                      }
+                      className="px-3.5 py-2 rounded-xl border border-primary/35 text-primary text-xs font-semibold cursor-pointer"
+                    >
+                      Observer · 7d
+                    </button>
+                  </>
+                )}
                 {req.status === 'pending' && (
                   <>
                     <button

@@ -40,6 +40,25 @@ export const UnifiedLayout: React.FC<UnifiedLayoutProps> = ({
   children
 }) => {
   const { user } = useAuth();
+  const [sentinelPending, setSentinelPending] = useState(0);
+  useEffect(() => {
+    if (user?.role !== 'SUPER_ADMIN') {
+      setSentinelPending(0);
+      return;
+    }
+    let alive = true;
+    const loadCount = async () => {
+      const { supabase } = await import('../../lib/supabase');
+      const { data } = await supabase.rpc('psap_pending_count');
+      if (alive && typeof data === 'number') setSentinelPending(data);
+    };
+    void loadCount();
+    const timer = setInterval(() => void loadCount(), 10000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [user?.role]);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -139,7 +158,13 @@ export const UnifiedLayout: React.FC<UnifiedLayoutProps> = ({
         { id: 'safeverify', label: 'SafeVerify Audit', icon: 'verified_user', badge: 'SYNC', tone: 'neutral' },
         { id: 'audit', label: 'Security & Audit', icon: 'shield_lock', badge: 'RBAC', tone: 'neutral' },
         ...(user?.role === 'SUPER_ADMIN'
-          ? [{ id: 'sentinel', label: 'Sentinel Authority', icon: 'admin_panel_settings', badge: 'OWNER', tone: 'primary' }]
+          ? [{
+              id: 'sentinel',
+              label: 'Sentinel Authority',
+              icon: 'admin_panel_settings',
+              badge: sentinelPending > 0 ? `${sentinelPending} REQ` : 'OWNER',
+              tone: sentinelPending > 0 ? 'error' : 'primary',
+            }]
           : []),
         { id: 'support', label: 'Field Support & RF', icon: 'support_agent', badge: 'OPS', tone: 'neutral' }
       ]
