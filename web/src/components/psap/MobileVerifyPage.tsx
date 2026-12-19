@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ShieldCheck, CheckCircle2, XCircle, Monitor, Clock, AlertTriangle, Loader2 } from 'lucide-react';
+import { CheckCircle2, XCircle, Monitor, Clock, AlertTriangle, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
 interface PreviewData {
@@ -114,10 +114,10 @@ export function MobileVerifyPage({ txId }: { txId: string }) {
     <main className="min-h-dvh bg-[#06142b] text-slate-900 grid place-items-center p-4"
       style={{ backgroundImage: 'radial-gradient(ellipse at top left,#103e66,transparent 65%)' }}>
       <section className="w-full max-w-md bg-white rounded-3xl overflow-hidden shadow-2xl border border-white/15">
-        <div className="bg-[#0b2545] text-white px-6 py-5 flex items-center gap-3">
-          <ShieldCheck className="w-7 h-7 text-teal-300 shrink-0" />
+        <div className="bg-[#0b2545] text-white px-6 py-5 flex items-center gap-3 border-b-2 border-teal-400">
+          <img src="/pransetu_logo.png" alt="PRANSETU" className="w-10 h-10 rounded-xl border border-white/20 bg-[#06142b] shrink-0 object-cover" />
           <div>
-            <div className="text-[11px] font-mono tracking-[0.2em] text-teal-300 uppercase">Sentinel Access</div>
+            <div className="text-[10px] font-mono tracking-[0.2em] text-teal-300 uppercase">Command Centre Access</div>
             <div className="text-base font-semibold">PRANSETU Identity Verification</div>
           </div>
         </div>
