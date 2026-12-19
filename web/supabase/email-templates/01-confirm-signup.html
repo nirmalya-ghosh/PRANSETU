@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verify Your PRANSETU Sentinel Identity</title>
+</head>
+<body style="margin:0;padding:0;background-color:#06142b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Inter,Arial,sans-serif;color:#0f172a;">
+  <!-- Hidden inbox preview text -->
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">
+    Confirm this PRANSETU Command Centre sign-in request — match your desktop verification code before approving.
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#06142b;padding:32px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background-color:#ffffff;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+          <!-- Header Banner -->
+          <tr>
+            <td style="background:linear-gradient(135deg,#0b2545 0%,#0f355f 100%);background-color:#0b2545;padding:28px 32px;border-bottom:3px solid #2dd4bf;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td width="52" valign="middle">
+                    <img src="https://pransetu-command.vercel.app/pransetu_logo.png" width="44" height="44" alt="PRANSETU" style="display:block;border-radius:10px;border:1px solid rgba(255,255,255,0.2);" />
+                  </td>
+                  <td valign="middle" style="padding-left:12px;">
+                    <div style="font-size:10px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;color:#2dd4bf;">
+                      SENTINEL ACCESS PROTOCOL
+                    </div>
+                    <div style="font-size:18px;font-weight:800;letter-spacing:1.2px;color:#ffffff;margin-top:2px;">
+                      PRANSETU <span style="font-weight:400;color:#cbd5e1;font-size:14px;">· ପ୍ରାଣସେତୁ</span>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Main Body -->
+          <tr>
+            <td style="padding:32px;">
+              <div style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:#e0f2fe;color:#0369a1;font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:14px;">
+                Identity Verification · New Account
+              </div>
+
+              <h1 style="margin:0 0 12px 0;font-size:22px;line-height:1.3;font-weight:800;color:#0b2545;">
+                Verify your PRANSETU identity
+              </h1>
+
+              <p style="margin:0 0 16px 0;font-size:14px;line-height:1.6;color:#334155;">
+                A desktop Command Centre sign-in was initiated for <strong style="color:#0f172a;">{{ .Email }}</strong>.
+                Confirm your identity below to pair your verification device with your waiting desktop browser.
+              </p>
+
+              <!-- 3-Step Security Strip -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin:0 0 22px 0;">
+                <tr>
+                  <td style="padding:14px 16px;font-size:12px;line-height:1.6;color:#334155;">
+                    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:#0b2545;margin-bottom:6px;">
+                      What happens when you tap the button
+                    </div>
+                    <strong>1.</strong> A lightweight verification page opens on this device (no session stays on your phone).<br />
+                    <strong>2.</strong> Check that the <strong>device pairing code</strong> matches your desktop tab.<br />
+                    <strong>3.</strong> Tap <strong>Confirm desktop sign-in</strong> — your original desktop tab continues automatically.
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Primary CTA -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px 0;">
+                <tr>
+                  <td align="center">
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block;background-color:#1d4ed8;color:#ffffff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 28px;border-radius:12px;letter-spacing:0.2px;">
+                      Verify Identity &amp; Pair Desktop →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Authorization Disclaimer -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eff6ff;border-left:4px solid #1d4ed8;border-radius:8px;margin:0 0 18px 0;">
+                <tr>
+                  <td style="padding:12px 14px;font-size:12px;line-height:1.55;color:#1e3a8a;">
+                    <strong>Important:</strong> Verifying your email proves your identity only — it does <strong>not</strong> automatically grant Command Centre access. New operators submit an access request for explicit Founder approval in <strong>Sentinel Authority</strong>.
+                  </td>
+                </tr>
+              </table>
+
+              <!-- Fallback URL -->
+              <p style="margin:0 0 10px 0;font-size:11px;line-height:1.5;color:#64748b;">
+                If the button doesn’t open, copy and paste this single-use link into your browser:
+              </p>
+              <p style="margin:0 0 18px 0;font-size:11px;line-height:1.45;word-break:break-all;background-color:#f1f5f9;padding:10px 12px;border-radius:8px;color:#0369a1;">
+                {{ .ConfirmationURL }}
+              </p>
+
+              <!-- Security Warning -->
+              <p style="margin:0;font-size:11.5px;line-height:1.55;color:#64748b;border-top:1px solid #e2e8f0;padding-top:14px;">
+                <strong style="color:#b91c1c;">Didn’t request this?</strong> Ignore this email or open the link and tap <strong>Reject sign-in request</strong>. Never forward or share this verification link with anyone.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#f8fafc;padding:18px 32px;border-top:1px solid #e2e8f0;text-align:center;">
+              <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#0b2545;">
+                PRANSETU · One Nation · One Safety Network
+              </div>
+              <div style="font-size:11px;color:#64748b;margin-top:4px;">
+                Automated message from PRANSETU Sentinel Access Gateway · Do not reply
+              </div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
