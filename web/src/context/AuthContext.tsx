@@ -223,7 +223,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 if (isRateLimit) {
                   setCooldownSec(60);
                   setRateLimitInfo(
-                    otpErr.message || 'Email delivery quota reached on Supabase’s built-in sender.'
+                    otpErr.message || 'Too many verification emails were requested. Please wait a moment and try again.'
                   );
                 } else {
                   setNotice(otpErr.message || 'Unable to send verification link.');

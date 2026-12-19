@@ -2,11 +2,11 @@
 
 These templates replace the default generic **Supabase Auth / "Confirm your email address"** message with the official **PRANSETU Sentinel Access Protocol** branding.
 
-## 1. Replace the Sender Name (`Supabase Auth` → `PRANSETU Sentinel Access`)
+## 1. Replace the Sender Name (`Supabase Auth` → `PRANSETU Command Centre`)
 Supabase's built-in sender always displays **"Supabase Auth"** and caps the entire project to a few emails per hour.
 
 Go to **Supabase Dashboard → project `pransetu` (`jdgypmmixkzamzcqdewk`) → Authentication → Email → SMTP Settings** and enable **Custom SMTP**:
-- **Sender Name**: `PRANSETU Sentinel Access`
+- **Sender Name**: `PRANSETU Command Centre`
 - **Sender Email**: your custom domain (e.g. `sentinel@pransetu.in` via Resend/Brevo) **or** your Gmail address (`nirmalyaghosh2127@gmail.com`)
 - **Host / Port / User / Pass**:
   - **Gmail App Password (fastest, free)**: `smtp.gmail.com` · Port `465` · Username: your Gmail · Password: 16-char Google App Password

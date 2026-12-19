@@ -19,6 +19,7 @@ import {
 import { useEOC } from '../../context/EOCContext';
 import { useSound } from '../../context/SoundContext';
 import { useAuth } from '../../context/AuthContext';
+import { supabase } from '../../lib/supabase';
 import { ApkQrCode } from './ApkQrCode';
 import { ToastStack } from '../common/ToastStack';
 import { NotificationCenterDrawer } from '../common/NotificationCenterDrawer';
@@ -48,7 +49,6 @@ export const UnifiedLayout: React.FC<UnifiedLayoutProps> = ({
     }
     let alive = true;
     const loadCount = async () => {
-      const { supabase } = await import('../../lib/supabase');
       const { data } = await supabase.rpc('psap_pending_count');
       if (alive && typeof data === 'number') setSentinelPending(data);
     };

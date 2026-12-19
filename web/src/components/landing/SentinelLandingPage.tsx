@@ -371,12 +371,11 @@ export const SentinelLandingPage: React.FC<LandingPageProps> = ({
                       role="status"
                       className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 space-y-1 text-xs text-amber-900"
                     >
-                      <div className="font-semibold">Email sender temporarily throttled</div>
+                      <div className="font-semibold">Verification email temporarily paused</div>
                       <p className="text-amber-800 leading-relaxed">
                         {cooldownSec > 0
-                          ? `Please wait ${cooldownSec}s or enter a different email address.`
-                          : 'You can try again now.'}{' '}
-                        Connect Custom SMTP in Supabase Auth for unlimited concurrent sign-ins.
+                          ? `Too many recent requests were sent. Please wait ${cooldownSec}s before trying again.`
+                          : 'You can request a new verification link now.'}
                       </p>
                     </div>
                   )}

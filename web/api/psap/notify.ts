@@ -17,7 +17,7 @@ export default async function handler(req: any, res: any) {
   const supabaseUrl = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim().replace(/\/$/, '');
   const anonKey = (process.env.VITE_SUPABASE_ANON_KEY || '').trim();
   const resendKey = (process.env.RESEND_API_KEY || '').trim();
-  const fromEmail = (process.env.PSAP_FROM_EMAIL || 'PRANSETU Sentinel Access <noreply@pransetu.in>').trim();
+  const fromEmail = (process.env.PSAP_FROM_EMAIL || 'PRANSETU Command Centre <noreply@pransetu.in>').trim();
   const founderEmail = (process.env.PSAP_FOUNDER_EMAIL || 'nirmalyaghosh2127@gmail.com').trim();
 
   if (!supabaseUrl || !anonKey) return res.status(503).json({ skipped: true });
