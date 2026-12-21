@@ -18,42 +18,37 @@ export const PERMANENT_APK_URL =
   'https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk';
 export const PERMANENT_QR_IMAGE = '/assets/pransetu-latest-qr.png';
 
-const DEFAULT_MANIFEST: ApkManifest = {
-  versionName: '1.3.0-dev',
-  versionCode: 5,
-  releaseTag: 'v1.3.0-dev.20261219',
-  downloadUrl: PERMANENT_APK_URL,
-  qrImage: PERMANENT_QR_IMAGE,
-  sizeBytes: 46442294,
-  sizeLabel: '44.3 MB',
-  sha256: '5DE47D43666022FD1E5A8E5666CCC9A9CBCCB81286566697B2E83059F6DD1B4E',
-  minApi: 24,
-  updatedAt: '2026-12-19T00:08:00+05:30',
-};
+declare const __APK_BUILD__: ApkManifest;
 
 export function useApkManifest(): ApkManifest {
-  const [manifest, setManifest] = useState<ApkManifest>(DEFAULT_MANIFEST);
-
+  const [manifest, setManifest] = useState<ApkManifest>(__APK_BUILD__);
   useEffect(() => {
-    let active = true;
-    fetch(`/assets/apk-manifest.json?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data && typeof data.versionName === 'string') {
-          setManifest({
-            ...DEFAULT_MANIFEST,
-            ...data,
-            downloadUrl: PERMANENT_APK_URL,
-            qrImage: PERMANENT_QR_IMAGE,
-          });
-        }
-      })
-      .catch(() => {});
+    const controller = new AbortController();
+    async function refresh() {
+      if (document.hidden) return;
+      try {
+        const response = await fetch('/assets/apk-manifest.json', {
+          cache: 'no-store', signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const next: ApkManifest = await response.json();
+        if (next.downloadUrl !== PERMANENT_APK_URL || next.qrImage !== PERMANENT_QR_IMAGE ||
+            !Number.isSafeInteger(next.versionCode) || !next.versionName ||
+            !/^[a-f0-9]{64}$/i.test(next.sha256) || !(next.sizeBytes > 0)) return;
+        setManifest(previous => next.versionCode > previous.versionCode ? next : previous);
+      } catch {
+        // Offline tabs keep the metadata packaged with this deployment.
+      }
+    }
+    void refresh();
+    const timer = window.setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', refresh);
     return () => {
-      active = false;
+      controller.abort();
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
     };
   }, []);
-
   return manifest;
 }
 

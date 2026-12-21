@@ -7,7 +7,7 @@
 <p align="center">An offline-first Android app and emergency command centre for India</p>
 
 <p align="center">
-  <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk"><strong>Download Latest Android (1.3.0-dev)</strong></a>
+  <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk"><strong>Download latest Android APK</strong></a>
   &nbsp; · &nbsp; <a href="https://pransetu-command.vercel.app/"><strong>Operator sign-in</strong></a>
   &nbsp; · &nbsp; <a href="#how-an-sos-travels">Follow an SOS</a>
   &nbsp; · &nbsp; <a href="https://github.com/nirmalya-ghosh/PRANSETU/blob/feature/nationwide-jurisdictions/NATIONAL.md">Nationwide test report</a>
@@ -92,23 +92,23 @@ See [location validation tests](web/scripts/verifiedFix.test.mjs), [incident map
 
 Open the [operator portal](https://pransetu-command.vercel.app/) and verify your email via **PRANSETU Sentinel Access Protocol (PSAP)** (cross-device verification: confirm on your phone, continue automatically on your desktop browser). The verified founder opens the dashboard automatically with **Sentinel Authority** (`#sentinel`). Everyone else submits an access request and waits for founder approval.
 
-See [owner approval rollout](web/README.md#owner-approval-rollout) for the required server migration and client compatibility checks. The PSAP RPCs, `psap-exchange` Edge Function, and `weather_warnings` are activated on Supabase while keeping `sos_events` / `realtime_events` SELECT/INSERT compatible with existing Android clients.
+See [owner approval rollout](web/README.md#owner-approval-rollout) for the required server migration and client compatibility checks. The PSAP RPCs, `psap-exchange` Edge Function, and `weather_warnings` are activated on Supabase alongside the regional incident and profile RPCs. No verified facility inventory or bulletin feed is provisioned as of 21 December 2026.
 
 ## Weather warnings and nationwide routing
 
-Weather observations help operators assess conditions. **A forecast alone cannot authorize an audible warning.** The public evaluation build and the nationwide branch use different warning rules.
+Weather observations help operators assess conditions. **A forecast alone cannot authorize an audible warning.** The older and current builds use different warning rules.
 
-| Capability | Android 1.2.0 · public evaluation | 1.3.0-dev · nationwide branch |
+| Capability | Android 1.2.0 · historical | 1.3.0-dev · current evaluation |
 | --- | --- | --- |
 | Geography | Earlier regional experience with sample shelter data | Offline index with 783 district codes across 28 states and 8 Union Territories |
 | Routing | Shared incident service | PostGIS classifies the original incident fix. Uncertain positions require review. |
 | Weather | A fresh, high-severity command centre weather warning can request a brief tone. | A verified bulletin, administrator approval and a matching current district are required. |
 | Location | Foreground sharing for an active SOS | Optional background district checks target a one-minute interval, subject to Android restrictions. |
-| Release status | Debug-signed evaluation APK | Staging and physical-device validation pending |
+| Release status | Debug-signed evaluation APK | 36 states and territories loaded in Supabase. Physical-device validation pending. |
 
-In the development branch, a resident of Durgapur who travels to Mumbai keeps their home district. A new SOS uses the **incident location**. Home and watched districts can appear silently in the app. Only the current district qualifies for a weather tone.
+In the nationwide build, a resident of Durgapur who travels to Mumbai keeps their home district. A new SOS uses the **incident location**. Home and watched districts can appear silently in the app. Only the current district qualifies for a weather tone.
 
-The proposed rule requires severity 4 or 5 and five to seven consecutive severe days within a seven-day window. Cyclones may qualify from one day. This can exclude dangerous short-duration events and requires safety review before rollout. Android notification settings and Do Not Disturb still apply.
+The publication rule requires severity 4 or 5 and five to seven consecutive severe days within a seven-day window. Cyclones may qualify from one day. This can exclude dangerous short-duration events and requires safety review before rollout. Android notification settings and Do Not Disturb still apply.
 
 [Read the regional architecture and test results](https://github.com/nirmalya-ghosh/PRANSETU/blob/feature/nationwide-jurisdictions/NATIONAL.md) · [Inspect the staging migration](https://github.com/nirmalya-ghosh/PRANSETU/blob/feature/nationwide-jurisdictions/web/supabase/migrations/202612180003_nationwide.sql)
 
@@ -118,11 +118,11 @@ The proposed rule requires severity 4 or 5 and five to seven consecutive severe 
   <a href="https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk"><img src="web/public/assets/pransetu-latest-qr.png" width="172" height="172" alt="Scan to download the latest PRANSETU Android APK"></a>
 </p>
 
-**[Download Latest Android (1.3.0-dev · 44.3 MB)](https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk)** · Minimum Android API 24 · Debug signed
+**[Download the latest evaluation APK](https://github.com/nirmalya-ghosh/PRANSETU/releases/latest/download/PRANSETU-latest.apk)** · Minimum Android API 24 · Evaluation build
 
-SHA-256 `5DE47D43666022FD1E5A8E5666CCC9A9CBCCB81286566697B2E83059F6DD1B4E`
+[Check the current version, size and SHA-256](https://github.com/nirmalya-ghosh/PRANSETU/releases/latest) · [Save the printable QR](web/public/assets/pransetu-latest-qr.png)
 
-This permanent QR code and download URL always redirect to the newest published GitHub Release (`PRANSETU-latest.apk`). GitHub Actions automatically rebuilds and updates the latest release and `web/public/assets/apk-manifest.json` whenever `android/` changes on `main`.
+This permanent QR code and download URL always redirect to the newest published GitHub Release (`PRANSETU-latest.apk`). GitHub Actions automatically rebuilds and updates the latest release and `web/public/assets/apk-manifest.json` after Android changes on `main` pass the build and unit tests. The app uses a dedicated evaluation signing key and increasing CI version codes. Older debug signatures may prevent an in-place upgrade. Preserve unsent reports before changing installations.
 
 ## Run the project
 

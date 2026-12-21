@@ -26,3 +26,9 @@ The owner is bound to a confirmed Supabase email and then pinned to its account 
 6. Before release, test an owner, an applicant, a revoked session, currently deployed mobile clients and an unauthenticated client. Confirm row-level restrictions and preserve an audit of the decisions. The role refresh updates server-managed metadata for legacy policy compatibility.
 
 The isolated SQL test uses @electric-sql/pglite 0.6.3. From web run node scripts/operator-access.mjs supabase/migrations/202612180004_command_access.sql with the dependency available. No mail or external service is used by this test.
+
+## Android downloads
+
+The public landing page and both command centre layouts use the same permanent QR. GitHub Actions runs Android unit tests and builds the APK after pushes affecting android/ on main. Only a successful main build can publish. The publish job reads version information from the built APK, verifies its signature, publishes the binary with its SHA-256 and updates public/assets/apk-manifest.json against the current file revision. Keep the evaluation signing secrets and secure backup consistent across releases.
+
+The website bundles the manifest for offline display and checks for updates every minute in a visible tab and when the tab becomes visible. Use [this QR](public/assets/pransetu-latest-qr.png) for printed material. Previously printed codes pointing at a specific release need to be replaced once. Local edits and unmerged branches do not publish a release.

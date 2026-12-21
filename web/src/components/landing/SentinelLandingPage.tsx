@@ -578,11 +578,11 @@ export const SentinelLandingPage: React.FC<LandingPageProps> = ({
                 </span>
               </div>
 
-              <div className="flex items-center gap-5 bg-white rounded-2xl p-4 text-slate-900">
+              <div className="flex flex-col sm:flex-row items-center gap-5 bg-white rounded-2xl p-4 text-slate-900">
                 <img
                   src={apk.qrImage}
-                  width="116"
-                  height="116"
+                  width="164"
+                  height="164"
                   alt={`Scan to download PRANSETU Android v${apk.versionName}`}
                   className="rounded-lg shrink-0"
                 />
@@ -610,7 +610,7 @@ export const SentinelLandingPage: React.FC<LandingPageProps> = ({
               <div className="rounded-xl border border-amber-400/25 bg-amber-500/10 p-3 text-[11px] text-amber-200 leading-relaxed">
                 <strong>Evaluation build notice:</strong> For supervised testing and drills, open{' '}
                 <strong>Preparedness → Practice SOS</strong> inside the app. SHA-256:{' '}
-                <span className="font-mono break-all text-amber-100/90">{apk.sha256.slice(0, 20)}…</span>
+                <span className="font-mono break-all text-amber-100/90">{apk.sha256}</span>
               </div>
             </div>
           </div>

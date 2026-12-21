@@ -36,3 +36,6 @@ venv/
 # OS
 .DS_Store
 Thumbs.db
+
+# Supabase CLI workspace metadata
+/supabase/.temp/
