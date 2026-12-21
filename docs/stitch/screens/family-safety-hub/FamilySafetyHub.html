@@ -1,0 +1,354 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRANSETU — Family Safety Hub</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d5f396cb3b79a72d===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-primary': '#2563EB',
+        'brand-navy': '#172554',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-bg': '#FEF2F2',
+        'on-critical-bg': '#991B1B',
+        'warning': '#D97706',
+        'on-warning': '#0F172A',
+        'warning-bg': '#FFFBEB',
+        'on-warning-bg': '#92400E',
+        'safe': '#059669',
+        'on-safe': '#1C1C1C',
+        'safe-bg': '#ECFDF5',
+        'on-safe-bg': '#065F46',
+        'info': '#2563EB',
+        'on-info': '#FFFFFF',
+        'info-bg': '#EFF6FF',
+        'on-info-bg': '#1E40AF',
+        'unknown': '#64748B',
+        'on-unknown': '#FFFFFF',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EFF6FF',
+        'light-on-primary-container': '#172554',
+        'light-bg': '#F8FAFC',
+        'light-on-bg': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-secondary': '#F1F5F9',
+        'light-on-surface-secondary': '#475569',
+        'light-muted': '#64748B',
+        'light-border': '#E2E8F0',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0B1120',
+        'dark-primary-container': '#1E293B',
+        'dark-on-primary-container': '#F8FAFC',
+        'dark-bg': '#0B1120',
+        'dark-on-bg': '#F8FAFC',
+        'dark-surface': '#111827',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-secondary': '#1E293B',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-muted': '#94A3B8',
+        'dark-border': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'button': '12px',
+        'card': '16px',
+        'featured': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '4px',
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'card-pad': '16px',
+        'screen-pad': '20px',
+        'card-pad-lg': '24px',
+        'section-gap': '24px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'hero': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'telemetry': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'sos-display': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'sos-display-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'hero': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'telemetry': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'press': '150ms',
+        'sheet-enter': '250ms',
+        'sos-progress': '300ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'sheet-enter': '0ms',
+        'sos-progress': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sos-progress': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-bg text-light-on-bg font-body antialiased">
+  <div class="min-h-screen max-w-[430px] mx-auto bg-light-bg flex flex-col pb-24">
+
+    <!-- Top App Shell Header (Identical to Home) -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-border px-screen-pad py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-button bg-brand-navy flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M8.5 12.5C10.5 10.5 13.5 10.5 15.5 12.5" stroke="#60A5FA" stroke-width="2" stroke-linecap="round"></path>
+            <circle cx="12" cy="15" r="1.5" fill="#FFFFFF"></circle>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-md text-light-on-surface tracking-tight leading-none" data-design-text-token="title-md">PRANSETU</span>
+          <span class="font-label text-label-sm text-light-muted" data-design-text-token="label-sm">Connected. Protected.</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs min-w-0">
+        <div class="px-2 py-1 rounded-sm bg-safe-bg text-on-safe-bg inline-flex items-center gap-1" title="Internet and Mesh Active">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cell_tower</span>
+          <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4G</span>
+        </div>
+
+        <button type="button" aria-label="Language: English" class="min-w-touch-min min-h-touch-min px-2 rounded-button text-light-on-surface hover:bg-light-surface-secondary inline-flex items-center justify-center gap-0.5 transition-colors duration-press">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">translate</span>
+          <span class="font-label text-label-sm" data-design-text-token="label-sm">EN</span>
+        </button>
+
+        <button type="button" aria-label="Notifications, 2 unread" class="relative w-touch-min h-touch-min rounded-button text-light-on-surface hover:bg-light-surface-secondary inline-flex items-center justify-center transition-colors duration-press">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-critical" aria-hidden="true"></span>
+        </button>
+
+        <button type="button" aria-label="Profile and settings" class="w-9 h-9 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-sm inline-flex items-center justify-center ml-1">
+          RP
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 px-screen-pad pt-card-pad flex flex-col gap-gutter-lg">
+
+      <!-- Family Group Header -->
+      <section class="flex items-start justify-between gap-gutter-sm">
+        <div>
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Patnaik Family</h1>
+          <p class="font-body text-body-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="body-sm">Last synced 1 min ago · 4 members</p>
+        </div>
+        <button type="button" class="min-h-touch-min px-3 rounded-button bg-light-surface border border-light-border text-light-on-surface font-label text-label-sm inline-flex items-center gap-1.5 hover:bg-light-surface-secondary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+          <span data-design-text-token="label-sm">Invite</span>
+        </button>
+      </section>
+
+      <!-- Safety Check-in Summary Card -->
+      <article class="bg-light-surface border border-light-border rounded-featured p-card-pad flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <span class="font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">3 of 4 members checked in</span>
+            <span class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">1 awaiting confirmation (Aarav)</span>
+          </div>
+          <div class="w-10 h-10 rounded-button bg-safe-bg text-on-safe-bg flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">verified_user</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-touch-min px-3 bg-light-primary text-light-on-primary rounded-button font-label text-label-lg inline-flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            <span data-design-text-token="label-lg">I&#39;m Safe</span>
+          </button>
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="min-h-touch-min px-2 bg-light-surface text-light-on-surface border border-light-border rounded-button font-label text-body-sm inline-flex items-center justify-center gap-1">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+            <span data-design-text-token="body-sm">Request check-in</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Family Member Cards -->
+      <section aria-labelledby="members-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="members-heading" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Members</h2>
+
+        <!-- Member 1: Confirmed Safe -->
+        <article class="bg-light-surface border border-light-border rounded-card p-card-pad flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary-container font-title text-title-md flex items-center justify-center shrink-0">AP</div>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Ananya Patnaik</h3>
+                <span class="font-label text-label-sm text-light-muted" data-design-text-token="label-sm">· Mother</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">Koraput Town · 2 min ago</p>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-safe-bg text-on-safe-bg font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                  Confirmed safe
+                </span>
+                <span class="font-telemetry text-telemetry text-light-muted tabular-nums" data-design-text-token="telemetry">Wi-Fi · 84%</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" aria-label="Call Ananya Patnaik" class="w-touch-min h-touch-min rounded-button bg-light-surface-secondary text-light-on-surface inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
+          </button>
+        </article>
+
+        <!-- Member 2: Confirmed Safe -->
+        <article class="bg-light-surface border border-light-border rounded-card p-card-pad flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary-container font-title text-title-md flex items-center justify-center shrink-0">RP</div>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Rajesh Patnaik</h3>
+                <span class="font-label text-label-sm text-light-muted" data-design-text-token="label-sm">· Father</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">Jeypore · 5 min ago</p>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-safe-bg text-on-safe-bg font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                  Confirmed safe
+                </span>
+                <span class="font-telemetry text-telemetry text-light-muted tabular-nums" data-design-text-token="telemetry">4G · 71%</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" aria-label="Call Rajesh Patnaik" class="w-touch-min h-touch-min rounded-button bg-light-surface-secondary text-light-on-surface inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
+          </button>
+        </article>
+
+        <!-- Member 3: Awaiting Check-in -->
+        <article class="bg-light-surface border border-warning/30 rounded-card p-card-pad flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-full bg-warning-bg text-on-warning-bg font-title text-title-md flex items-center justify-center shrink-0">AP</div>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Aarav Patnaik</h3>
+                <span class="font-label text-label-sm text-light-muted" data-design-text-token="label-sm">· Brother</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">Semiliguda · Last seen 28 min ago</p>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-warning-bg text-on-warning-bg font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+                  Awaiting check-in
+                </span>
+                <span class="font-telemetry text-telemetry text-light-muted tabular-nums" data-design-text-token="telemetry">Weak · 32%</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" aria-label="Ping Aarav Patnaik" class="w-touch-min h-touch-min rounded-button bg-warning-bg text-on-warning-bg inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_active</span>
+          </button>
+        </article>
+
+        <!-- Member 4: Confirmed Safe via Mesh -->
+        <article class="bg-light-surface border border-light-border rounded-card p-card-pad flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary-container font-title text-title-md flex items-center justify-center shrink-0">MD</div>
+            <div class="flex flex-col gap-0.5">
+              <div class="flex items-center gap-gutter-xs">
+                <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Meera Devi</h3>
+                <span class="font-label text-label-sm text-light-muted" data-design-text-token="label-sm">· Grandmother</span>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">Home · 1 min ago</p>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-safe-bg text-on-safe-bg font-label text-label-sm" data-design-text-token="label-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                  Confirmed safe
+                </span>
+                <span class="font-telemetry text-telemetry text-light-muted tabular-nums" data-design-text-token="telemetry">Mesh · 92%</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" aria-label="Call Meera Devi" class="w-touch-min h-touch-min rounded-button bg-light-surface-secondary text-light-on-surface inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- Family Activity Timeline -->
+      <section aria-labelledby="timeline-heading" class="bg-light-surface border border-light-border rounded-card p-card-pad flex flex-col gap-gutter-md">
+        <h2 id="timeline-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Recent activity</h2>
+        <ul class="flex flex-col gap-gutter-sm">
+          <li class="flex items-start justify-between gap-2 text-body-sm">
+            <span class="text-light-on-surface" data-design-text-token="body-sm">Meera Devi checked in via Bluetooth Mesh</span>
+            <span class="font-telemetry text-telemetry text-light-muted tabular-nums shrink-0" data-design-text-token="telemetry">15:26</span>
+          </li>
+          <li class="flex items-start justify-between gap-2 text-body-sm border-t border-light-border pt-gutter-sm">
+            <span class="text-light-on-surface" data-design-text-token="body-sm">Ananya Patnaik confirmed safe at Koraput Town</span>
+            <span class="font-telemetry text-telemetry text-light-muted tabular-nums shrink-0" data-design-text-token="telemetry">15:25</span>
+          </li>
+          <li class="flex items-start justify-between gap-2 text-body-sm border-t border-light-border pt-gutter-sm">
+            <span class="text-light-on-surface" data-design-text-token="body-sm">Check-in request sent to Patnaik Family</span>
+            <span class="font-telemetry text-telemetry text-light-muted tabular-nums shrink-0" data-design-text-token="telemetry">15:20</span>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (5 Destinations) -->
+    <nav aria-label="Primary navigation" class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto z-40 bg-light-surface border-t border-light-border px-gutter-sm py-gutter-xs grid grid-cols-5 items-center">
+      <a href="#home" class="min-h-touch-min flex flex-col items-center justify-center gap-0.5 rounded-button text-light-on-surface-secondary hover:bg-light-surface-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span>
+      </a>
+      <a href="#alerts" class="min-h-touch-min flex flex-col items-center justify-center gap-0.5 rounded-button text-light-on-surface-secondary hover:bg-light-surface-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications_active</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Alerts</span>
+      </a>
+      <a href="#map" class="min-h-touch-min flex flex-col items-center justify-center gap-0.5 rounded-button text-light-on-surface-secondary hover:bg-light-surface-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">map</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Safety Map</span>
+      </a>
+      <a href="#family" aria-current="page" class="min-h-touch-min flex flex-col items-center justify-center gap-0.5 rounded-button bg-light-primary-container text-light-on-primary-container">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">group</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Family</span>
+      </a>
+      <a href="#more" class="min-h-touch-min flex flex-col items-center justify-center gap-0.5 rounded-button text-light-on-surface-secondary hover:bg-light-surface-secondary">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">grid_view</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">More</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

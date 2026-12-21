@@ -1,0 +1,269 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRANSETU — Notifications &amp; Updates</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d5f396cb3b79a72d===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-primary': '#2563EB',
+        'brand-navy': '#172554',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-bg': '#FEF2F2',
+        'on-critical-bg': '#991B1B',
+        'warning': '#D97706',
+        'on-warning': '#0F172A',
+        'warning-bg': '#FFFBEB',
+        'on-warning-bg': '#92400E',
+        'safe': '#059669',
+        'on-safe': '#1C1C1C',
+        'safe-bg': '#ECFDF5',
+        'on-safe-bg': '#065F46',
+        'info': '#2563EB',
+        'on-info': '#FFFFFF',
+        'info-bg': '#EFF6FF',
+        'on-info-bg': '#1E40AF',
+        'unknown': '#64748B',
+        'on-unknown': '#FFFFFF',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EFF6FF',
+        'light-on-primary-container': '#172554',
+        'light-bg': '#F8FAFC',
+        'light-on-bg': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-secondary': '#F1F5F9',
+        'light-on-surface-secondary': '#475569',
+        'light-muted': '#64748B',
+        'light-border': '#E2E8F0',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0B1120',
+        'dark-primary-container': '#1E293B',
+        'dark-on-primary-container': '#F8FAFC',
+        'dark-bg': '#0B1120',
+        'dark-on-bg': '#F8FAFC',
+        'dark-surface': '#111827',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-secondary': '#1E293B',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-muted': '#94A3B8',
+        'dark-border': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'button': '12px',
+        'card': '16px',
+        'featured': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '4px',
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'card-pad': '16px',
+        'screen-pad': '20px',
+        'card-pad-lg': '24px',
+        'section-gap': '24px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'hero': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'telemetry': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'sos-display': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'sos-display-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'hero': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'telemetry': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'press': '150ms',
+        'sheet-enter': '250ms',
+        'sos-progress': '300ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'sheet-enter': '0ms',
+        'sos-progress': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sos-progress': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-bg text-light-on-bg font-body antialiased">
+  <div class="min-h-screen max-w-[430px] mx-auto bg-light-bg flex flex-col pb-8">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-border px-screen-pad py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="#home" aria-label="Back to Safety Overview" class="w-touch-min h-touch-min rounded-button bg-light-surface-secondary text-light-on-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Notifications</h1>
+          <span id="unread-subtitle" class="font-label text-label-sm text-light-muted truncate" data-design-text-token="label-sm">2 unread · Koraput</span>
+        </div>
+      </div>
+
+      <button id="mark-all-btn" type="button" class="min-h-touch-min px-3 rounded-button bg-light-surface-secondary text-light-on-surface font-label text-label-sm shrink-0">
+        Mark all read
+      </button>
+    </header>
+
+    <main class="flex-1 px-screen-pad pt-card-pad flex flex-col gap-gutter-lg">
+
+      <!-- Category Filter Chips -->
+      <nav aria-label="Notification categories" class="flex items-center gap-gutter-sm overflow-x-auto pb-1">
+        <button type="button" data-filter="all" class="filter-chip min-h-touch-min px-3.5 rounded-button bg-light-primary text-light-on-primary font-label text-label-sm shrink-0">All</button>
+        <button type="button" data-filter="alerts" class="filter-chip min-h-touch-min px-3.5 rounded-button bg-light-surface border border-light-border text-light-on-surface font-label text-label-sm shrink-0">Alerts</button>
+        <button type="button" data-filter="family" class="filter-chip min-h-touch-min px-3.5 rounded-button bg-light-surface border border-light-border text-light-on-surface font-label text-label-sm shrink-0">Family</button>
+        <button type="button" data-filter="mesh" class="filter-chip min-h-touch-min px-3.5 rounded-button bg-light-surface border border-light-border text-light-on-surface font-label text-label-sm shrink-0">Mesh</button>
+      </nav>
+
+      <!-- Unread Section -->
+      <section aria-labelledby="unread-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="unread-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Unread</h2>
+
+        <article data-category="alerts" class="notif-card bg-light-surface border border-critical rounded-card p-card-pad flex items-start gap-gutter-md">
+          <div class="w-10 h-10 rounded-button bg-critical-bg text-on-critical-bg flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">flood</span>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm bg-critical-bg text-on-critical-bg px-2 py-0.5 rounded-sm" data-design-text-token="label-sm">Severe warning</span>
+              <span class="font-telemetry text-telemetry text-light-muted tabular-nums" data-design-text-token="telemetry">14m ago</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">IMD Severe Flood Warning</h3>
+            <p class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">Kolab River basin water level rising. Avoid low-lying bridges near NH-26.</p>
+          </div>
+          <span class="unread-dot w-2.5 h-2.5 rounded-full bg-critical shrink-0 mt-1.5" aria-label="Unread"></span>
+        </article>
+
+        <article data-category="family" class="notif-card bg-light-surface border border-warning rounded-card p-card-pad flex items-start gap-gutter-md">
+          <div class="w-10 h-10 rounded-button bg-warning-bg text-on-warning-bg flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person_alert</span>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm bg-warning-bg text-on-warning-bg px-2 py-0.5 rounded-sm" data-design-text-token="label-sm">Check-in pending</span>
+              <span class="font-telemetry text-telemetry text-light-muted tabular-nums" data-design-text-token="telemetry">22m ago</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Aarav Patnaik check-in requested</h3>
+            <p class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">Awaiting confirmation · Last known 1.4 km northeast of Koraput Town.</p>
+          </div>
+          <span class="unread-dot w-2.5 h-2.5 rounded-full bg-critical shrink-0 mt-1.5" aria-label="Unread"></span>
+        </article>
+      </section>
+
+      <!-- Earlier Section -->
+      <section aria-labelledby="earlier-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="earlier-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Earlier today</h2>
+
+        <article data-category="alerts" class="notif-card bg-light-surface border border-light-border rounded-card p-card-pad flex items-start gap-gutter-md">
+          <div class="w-10 h-10 rounded-button bg-info-bg text-on-info-bg flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_police</span>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm bg-info-bg text-on-info-bg px-2 py-0.5 rounded-sm" data-design-text-token="label-sm">EOC update</span>
+              <span class="font-telemetry text-telemetry text-light-muted tabular-nums" data-design-text-token="telemetry">2h ago</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Koraput EOC drill acknowledged</h3>
+            <p class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">Scheduled readiness test logged under INC-2026-KPT-0801.</p>
+          </div>
+        </article>
+
+        <article data-category="mesh" class="notif-card bg-light-surface border border-light-border rounded-card p-card-pad flex items-start gap-gutter-md">
+          <div class="w-10 h-10 rounded-button bg-safe-bg text-on-safe-bg flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">hub</span>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm bg-safe-bg text-on-safe-bg px-2 py-0.5 rounded-sm" data-design-text-token="label-sm">Mesh relay</span>
+              <span class="font-telemetry text-telemetry text-light-muted tabular-nums" data-design-text-token="telemetry">4h ago</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Relayed 2 offline packets</h3>
+            <p class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">Delivered via Node #KPT-412 with 0.4s peer-to-peer latency.</p>
+          </div>
+        </article>
+
+        <article data-category="alerts" class="notif-card bg-light-surface border border-light-border rounded-card p-card-pad flex items-start gap-gutter-md">
+          <div class="w-10 h-10 rounded-button bg-light-surface-secondary text-light-on-surface flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">download_done</span>
+          </div>
+          <div class="flex flex-col gap-1 min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span class="font-label text-label-sm bg-light-surface-secondary text-light-on-surface-secondary px-2 py-0.5 rounded-sm" data-design-text-token="label-sm">Offline maps</span>
+              <span class="font-telemetry text-telemetry text-light-muted tabular-nums" data-design-text-token="telemetry">Yesterday</span>
+            </div>
+            <h3 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Koraput offline map pack updated</h3>
+            <p class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">42 MB vector pack cached · Valid for 30 days without internet.</p>
+          </div>
+        </article>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const filterChips = document.querySelectorAll('.filter-chip');
+    const cards = document.querySelectorAll('.notif-card');
+    const markAllBtn = document.getElementById('mark-all-btn');
+    const unreadDots = document.querySelectorAll('.unread-dot');
+    const unreadSubtitle = document.getElementById('unread-subtitle');
+
+    filterChips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        filterChips.forEach((c) => {
+          c.className = 'filter-chip min-h-touch-min px-3.5 rounded-button bg-light-surface border border-light-border text-light-on-surface font-label text-label-sm shrink-0';
+        });
+        chip.className = 'filter-chip min-h-touch-min px-3.5 rounded-button bg-light-primary text-light-on-primary font-label text-label-sm shrink-0';
+        const filter = chip.dataset.filter;
+        cards.forEach((card) => {
+          card.hidden = filter !== 'all' && card.dataset.category !== filter;
+        });
+      });
+    });
+
+    markAllBtn.addEventListener('click', () => {
+      unreadDots.forEach((dot) => { dot.hidden = true; });
+      unreadSubtitle.textContent = '0 unread · Koraput';
+      markAllBtn.textContent = 'All read';
+    });
+  </script>
+
+
+</body></html>

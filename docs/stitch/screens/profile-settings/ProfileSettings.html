@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRANSETU — Profile &amp; Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d5f396cb3b79a72d===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-primary': '#2563EB',
+        'brand-navy': '#172554',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-bg': '#FEF2F2',
+        'on-critical-bg': '#991B1B',
+        'warning': '#D97706',
+        'on-warning': '#0F172A',
+        'warning-bg': '#FFFBEB',
+        'on-warning-bg': '#92400E',
+        'safe': '#059669',
+        'on-safe': '#1C1C1C',
+        'safe-bg': '#ECFDF5',
+        'on-safe-bg': '#065F46',
+        'info': '#2563EB',
+        'on-info': '#FFFFFF',
+        'info-bg': '#EFF6FF',
+        'on-info-bg': '#1E40AF',
+        'unknown': '#64748B',
+        'on-unknown': '#FFFFFF',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EFF6FF',
+        'light-on-primary-container': '#172554',
+        'light-bg': '#F8FAFC',
+        'light-on-bg': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-secondary': '#F1F5F9',
+        'light-on-surface-secondary': '#475569',
+        'light-muted': '#64748B',
+        'light-border': '#E2E8F0',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0B1120',
+        'dark-primary-container': '#1E293B',
+        'dark-on-primary-container': '#F8FAFC',
+        'dark-bg': '#0B1120',
+        'dark-on-bg': '#F8FAFC',
+        'dark-surface': '#111827',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-secondary': '#1E293B',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-muted': '#94A3B8',
+        'dark-border': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'button': '12px',
+        'card': '16px',
+        'featured': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '4px',
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'card-pad': '16px',
+        'screen-pad': '20px',
+        'card-pad-lg': '24px',
+        'section-gap': '24px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'hero': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'telemetry': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'sos-display': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'sos-display-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'hero': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'telemetry': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'press': '150ms',
+        'sheet-enter': '250ms',
+        'sos-progress': '300ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'sheet-enter': '0ms',
+        'sos-progress': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sos-progress': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-bg text-light-on-bg font-body antialiased">
+  <div class="min-h-screen max-w-[430px] mx-auto bg-light-bg flex flex-col pb-8">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-border px-screen-pad py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a href="#home" aria-label="Back to Safety Overview" class="w-touch-min h-touch-min rounded-button bg-light-surface-secondary text-light-on-surface inline-flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col min-w-0">
+          <h1 class="font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Profile &amp; Settings</h1>
+          <span class="font-label text-label-sm text-light-muted truncate" data-design-text-token="label-sm">Rohan Patnaik · Koraput</span>
+        </div>
+      </div>
+
+      <span class="font-telemetry text-telemetry bg-safe-bg text-on-safe-bg px-2.5 py-1 rounded-sm shrink-0" data-design-text-token="telemetry">ID Verified</span>
+    </header>
+
+    <main class="flex-1 px-screen-pad pt-card-pad flex flex-col gap-gutter-lg">
+
+      <!-- Emergency Medical ID Card -->
+      <section aria-labelledby="med-id-heading" class="bg-light-surface border border-light-border rounded-featured p-card-pad flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-12 h-12 rounded-full bg-light-primary-container text-light-on-primary-container font-headline text-title-md flex items-center justify-center shrink-0">
+              RP
+            </div>
+            <div class="flex flex-col min-w-0">
+              <h2 id="med-id-heading" class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Emergency Medical ID</h2>
+              <span class="font-telemetry text-telemetry text-light-muted tabular-nums truncate" data-design-text-token="telemetry">+91 XXXXX XXXXXge 34</span>
+            </div>
+          </div>
+          <button type="button" class="min-h-touch-min px-3 rounded-button bg-light-surface-secondary text-light-on-surface font-label text-label-sm shrink-0">
+            Edit
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="bg-light-surface-secondary rounded-card p-3 flex flex-col gap-0.5">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Blood group</span>
+            <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">O Positive (O+)</span>
+          </div>
+          <div class="bg-light-surface-secondary rounded-card p-3 flex flex-col gap-0.5">
+            <span class="font-label text-label-sm text-light-on-surface-secondary" data-design-text-token="label-sm">Allergies</span>
+            <span class="font-title text-title-md text-light-on-surface truncate" data-design-text-token="title-md">Penicillin</span>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-gutter-sm pt-1 border-t border-light-border">
+          <span class="font-body text-body-sm text-light-on-surface-secondary">Shared automatically with responders during active SOS</span>
+          <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0" aria-hidden="true">medical_information</span>
+        </div>
+      </section>
+
+      <!-- Language & Accessibility -->
+      <section aria-labelledby="lang-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="lang-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Language &amp; Accessibility</h2>
+        <div class="bg-light-surface border border-light-border rounded-card p-card-pad flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-sm text-light-muted" data-design-text-token="label-sm">Application language</span>
+            <div class="grid grid-cols-4 gap-gutter-xs" id="lang-group">
+              <button type="button" class="lang-btn min-h-touch-min px-2 rounded-button bg-light-primary text-light-on-primary font-label text-label-sm">English</button>
+              <button type="button" class="lang-btn min-h-touch-min px-2 rounded-button bg-light-surface-secondary text-light-on-surface font-label text-label-sm">हिन्दी</button>
+              <button type="button" class="lang-btn min-h-touch-min px-2 rounded-button bg-light-surface-secondary text-light-on-surface font-label text-label-sm">বাংলা</button>
+              <button type="button" class="lang-btn min-h-touch-min px-2 rounded-button bg-light-surface-secondary text-light-on-surface font-label text-label-sm">ଓଡ଼ିଆ</button>
+            </div>
+          </div>
+
+          <div class="divide-y divide-light-border border-t border-light-border">
+            <label class="min-h-touch-min py-2.5 flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span class="font-body text-body-md text-light-on-surface">Two-step tap SOS alternative</span>
+                <span class="font-body text-body-sm text-light-on-surface-secondary">Replaces 3-second hold for motor accessibility</span>
+              </div>
+              <input type="checkbox" class="w-5 h-5 rounded text-light-primary border-light-border focus:ring-light-primary shrink-0">
+            </label>
+
+            <label class="min-h-touch-min py-2.5 flex items-center justify-between gap-gutter-sm cursor-pointer">
+              <div class="flex flex-col">
+                <span class="font-body text-body-md text-light-on-surface">High-contrast outdoor mode</span>
+                <span class="font-body text-body-sm text-light-on-surface-secondary">Boosts border &amp; text contrast in bright sunlight</span>
+              </div>
+              <input type="checkbox" class="w-5 h-5 rounded text-light-primary border-light-border focus:ring-light-primary shrink-0">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Connectivity & Power -->
+      <section aria-labelledby="conn-heading" class="flex flex-col gap-gutter-sm">
+        <h2 id="conn-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Connectivity &amp; Power</h2>
+        <div class="bg-light-surface border border-light-border rounded-card divide-y divide-light-border">
+          <label class="min-h-touch-min p-card-pad flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-light-on-surface">Background Mesh Relay</span>
+              <span class="font-body text-body-sm text-light-on-surface-secondary">Forward nearby citizens&#39; offline SOS packets</span>
+            </div>
+            <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary border-light-border focus:ring-light-primary shrink-0">
+          </label>
+
+          <label class="min-h-touch-min p-card-pad flex items-center justify-between gap-gutter-sm cursor-pointer">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-light-on-surface">Low-Battery Survival Mode</span>
+              <span class="font-body text-body-sm text-light-on-surface-secondary">Auto-activate below 15% · Keeps GPS &amp; SOS alive</span>
+            </div>
+            <input type="checkbox" checked class="w-5 h-5 rounded text-light-primary border-light-border focus:ring-light-primary shrink-0">
+          </label>
+
+          <div class="min-h-touch-min p-card-pad flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col">
+              <span class="font-body text-body-md text-light-on-surface">Offline District Map Pack</span>
+              <span class="font-telemetry text-telemetry text-light-muted tabular-nums">Koraput · 42 MB cached</span>
+            </div>
+            <button type="button" class="min-h-touch-min px-3 rounded-button bg-light-surface-secondary text-light-on-surface font-label text-label-sm shrink-0">
+              Update
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const langBtns = document.querySelectorAll('.lang-btn');
+    langBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        langBtns.forEach((b) => {
+          b.className = 'lang-btn min-h-touch-min px-2 rounded-button bg-light-surface-secondary text-light-on-surface font-label text-label-sm';
+        });
+        btn.className = 'lang-btn min-h-touch-min px-2 rounded-button bg-light-primary text-light-on-primary font-label text-label-sm';
+      });
+    });
+  </script>
+
+
+</body></html>

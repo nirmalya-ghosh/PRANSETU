@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRANSETU — Voice SOS</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d5f396cb3b79a72d===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-primary': '#2563EB',
+        'brand-navy': '#172554',
+        'critical': '#DC2626',
+        'on-critical': '#FFFFFF',
+        'critical-bg': '#FEF2F2',
+        'on-critical-bg': '#991B1B',
+        'warning': '#D97706',
+        'on-warning': '#0F172A',
+        'warning-bg': '#FFFBEB',
+        'on-warning-bg': '#92400E',
+        'safe': '#059669',
+        'on-safe': '#1C1C1C',
+        'safe-bg': '#ECFDF5',
+        'on-safe-bg': '#065F46',
+        'info': '#2563EB',
+        'on-info': '#FFFFFF',
+        'info-bg': '#EFF6FF',
+        'on-info-bg': '#1E40AF',
+        'unknown': '#64748B',
+        'on-unknown': '#FFFFFF',
+        'light-primary': '#2563EB',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EFF6FF',
+        'light-on-primary-container': '#172554',
+        'light-bg': '#F8FAFC',
+        'light-on-bg': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0F172A',
+        'light-surface-secondary': '#F1F5F9',
+        'light-on-surface-secondary': '#475569',
+        'light-muted': '#64748B',
+        'light-border': '#E2E8F0',
+        'dark-primary': '#60A5FA',
+        'dark-on-primary': '#0B1120',
+        'dark-primary-container': '#1E293B',
+        'dark-on-primary-container': '#F8FAFC',
+        'dark-bg': '#0B1120',
+        'dark-on-bg': '#F8FAFC',
+        'dark-surface': '#111827',
+        'dark-on-surface': '#F8FAFC',
+        'dark-surface-secondary': '#1E293B',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-muted': '#94A3B8',
+        'dark-border': '#334155',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'button': '12px',
+        'card': '16px',
+        'featured': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'base': '4px',
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'card-pad': '16px',
+        'screen-pad': '20px',
+        'card-pad-lg': '24px',
+        'section-gap': '24px',
+        'touch-min': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'hero': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'telemetry': ['"JetBrains Mono"', 'sans-serif'],
+      },
+      fontSize: {
+        'sos-display': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'sos-display-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'hero': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'telemetry': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'press': '150ms',
+        'sheet-enter': '250ms',
+        'sos-progress': '300ms',
+      },
+      transitionDelay: {
+        'press': '0ms',
+        'sheet-enter': '0ms',
+        'sos-progress': '0ms',
+      },
+      transitionTimingFunction: {
+        'press': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sos-progress': 'linear',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-bg text-light-on-bg font-body antialiased">
+  <div class="min-h-screen max-w-[430px] mx-auto bg-light-bg flex flex-col pb-8">
+
+    <!-- Contextual Task Flow Header -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-border px-screen-pad py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="#home" aria-label="Back to Safety Overview" class="w-touch-min h-touch-min rounded-button bg-light-surface-secondary text-light-on-surface inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Voice SOS</h1>
+          <span class="font-label text-label-sm text-light-muted" data-design-text-token="label-sm">Works offline · Compressed audio</span>
+        </div>
+      </div>
+
+      <button type="button" class="min-h-touch-min px-3 rounded-button bg-light-surface-secondary text-light-on-surface font-label text-label-sm inline-flex items-center gap-1">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">translate</span>
+        <span data-design-text-token="label-sm">English</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-screen-pad pt-card-pad flex flex-col gap-gutter-lg">
+
+      <!-- Offline Transcription Notice -->
+      <div role="status" class="p-card-pad rounded-card bg-info-bg text-on-info-bg border border-info/20 flex items-start gap-gutter-md">
+        <span class="material-symbols-outlined text-[22px] shrink-0" aria-hidden="true">mic</span>
+        <div class="flex flex-col gap-0.5">
+          <span class="font-title text-body-md" data-design-text-token="body-md">Microphone permission active</span>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">If live transcription is unavailable offline, your compressed voice recording still sends directly to responders.</span>
+        </div>
+      </div>
+
+      <!-- Waveform & Microphone Card -->
+      <section aria-label="Voice recorder" class="bg-light-surface border border-light-border rounded-featured p-card-pad-lg flex flex-col items-center gap-gutter-lg">
+        <div class="flex items-center justify-between w-full">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-critical-bg text-on-critical-bg font-label text-label-sm" data-design-text-token="label-sm">
+            <span class="w-2 h-2 rounded-full bg-critical" aria-hidden="true"></span>
+            Recorded clip
+          </span>
+          <span class="font-telemetry text-headline-md text-light-on-surface tabular-nums" data-design-text-token="headline-md">00:14</span>
+        </div>
+
+        <!-- Audio Waveform Visualization -->
+        <div class="w-full h-20 bg-light-surface-secondary rounded-card px-4 flex items-center justify-between gap-1" aria-label="Audio waveform">
+          <span class="w-1.5 h-4 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-7 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-11 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-6 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-14 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-10 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-5 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-12 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-16 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-8 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-10 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-6 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-12 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-7 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-4 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-9 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-5 rounded-full bg-light-primary"></span>
+          <span class="w-1.5 h-3 rounded-full bg-light-muted"></span>
+          <span class="w-1.5 h-3 rounded-full bg-light-muted"></span>
+          <span class="w-1.5 h-3 rounded-full bg-light-muted"></span>
+        </div>
+
+        <!-- Primary Mic & Transport Controls -->
+        <div class="flex items-center justify-center gap-gutter-lg w-full">
+          <button type="button" aria-label="Delete and re-record" class="w-touch-min h-touch-min rounded-full bg-light-surface-secondary text-light-on-surface inline-flex items-center justify-center hover:bg-light-border">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">delete</span>
+          </button>
+
+          <button type="button" aria-label="Record or pause voice message" class="w-20 h-20 rounded-full bg-critical text-on-critical inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[34px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">mic</span>
+          </button>
+
+          <button type="button" aria-label="Play back recording" class="w-touch-min h-touch-min rounded-full bg-light-surface-secondary text-light-on-surface inline-flex items-center justify-center hover:bg-light-border">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Editable Transcript -->
+      <section aria-label="Editable transcript" class="flex flex-col gap-gutter-xs">
+        <div class="flex items-center justify-between">
+          <label for="voice-transcript" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Live transcript (editable)</label>
+          <span class="font-label text-label-sm text-light-muted" data-design-text-token="label-sm">Auto-saved</span>
+        </div>
+        <textarea id="voice-transcript" rows="3" class="w-full rounded-card bg-light-surface border border-light-border p-card-pad font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">We are on the second floor near Koraput bus stand. Road is flooded, need boat evacuation.</textarea>
+      </section>
+
+      <!-- Network & Send Action -->
+      <section class="flex flex-col gap-gutter-sm mt-auto">
+        <div class="flex items-center justify-between px-1">
+          <span class="font-body text-body-sm text-light-on-surface-secondary" data-design-text-token="body-sm">GPS: 18.8154° N, 82.7108° E</span>
+          <span class="font-label text-label-sm text-on-safe-bg bg-safe-bg px-2 py-0.5 rounded-sm" data-design-text-token="label-sm">4G Online</span>
+        </div>
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="min-h-[56px] w-full px-screen-pad bg-critical text-on-critical rounded-button font-label text-label-lg inline-flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">send</span>
+          <span data-design-text-token="label-lg">Send voice SOS</span>
+        </button>
+      </section>
+
+    </main>
+  </div>
+
+
+</body></html>

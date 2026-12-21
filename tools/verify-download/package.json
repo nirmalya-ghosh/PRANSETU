@@ -1,0 +1,12 @@
+{
+  "name": "pransetu-download-check",
+  "private": true,
+  "scripts": {
+    "test": "node check-qr.cjs"
+  },
+  "dependencies": {
+    "pngjs": "7.0.0",
+    "jsqr": "1.4.0",
+    "playwright-core": "1.66.1"
+  }
+}
