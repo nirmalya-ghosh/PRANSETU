@@ -13,8 +13,9 @@ android {
         applicationId = "com.pransetu.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.3.0-dev"
+        val build = providers.gradleProperty("evaluationBuild").orNull?.toInt()
+        versionCode = build?.let { 100 + it } ?: 5
+        versionName = "1.3.0-dev" + (build?.let { ".$it" } ?: "")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
